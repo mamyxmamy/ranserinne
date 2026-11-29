@@ -386,7 +386,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-1 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 60.0</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 61.0</span></div>
             </div>
 
             <div class="hidden">
@@ -826,8 +826,8 @@ body.pc-on #ranking-screen { font-size: 15px; }
                     <h3 class="text-green-300 font-bold mb-1 border-b border-green-900/50 pb-1">◆ 倍速とオートモード</h3>
                     <ul class="list-disc pl-4 space-y-1">
                         <li><strong class="text-white">倍速:</strong> 画面上の「速さ」ボタンで、歳月の進む速さを三段階（通常／速い／最速）に切り替えられます。ルーレットなどの演出の速さは変わりません。</li>
-                        <li><strong class="text-white">オートモード:</strong> 画面上の「オート」ボタンから伸ばしたい能力を一つ選ぶと、その能力が伸びる選択肢を自動で選んで進みます（何を選んだかはログに残ります）。</li>
-                        <li><strong class="text-white">必ず止まる場面:</strong> 大勝負、命に関わる決断、裏ルートの入口と段、判断できない選択肢では、自動で選ばず止まります。オート中は画面をタップすれば即座に止まり、手動に戻ります。</li>
+                        <li><strong class="text-white">オートモード:</strong> 画面上の「オート」ボタンを押すと「長生き」モードで始まります。体力を回復する選択、運が伸びる選択、安全な選択を自動で選んで進みます（何を選んだかはログに残ります）。家督を譲る場面では、大往生を確実にするため自動で譲ります。</li>
+                        <li><strong class="text-white">必ず止まる場面:</strong> 大勝負、裏ルートの入口と段、命に関わる選択肢しかない場面、安全な選択肢が見当たらない場面では、自動で選ばず止まります。戦場では命の保証はできません。オート中は画面をタップすれば即座に止まり、手動に戻ります。</li>
                         <li><strong class="text-yellow-400">代償:</strong> オートを使った人生では、オート中の出来事での能力上昇と、死後に得る冥銭が八割になります。寿命への加算（大往生の蓄積・共討戦の礼など）は減りません。</li>
                     </ul>
                 </section>
@@ -7832,14 +7832,24 @@ window.__guideTitleCheck = function(delay) { setTimeout(function() { try { var s
 </script>
 <script>
 // v60: 倍速モード＋オートモード（設計書 speed-auto-design-draft-2026-11-27、判断 S-1〜S-10）
+// v61: オートは「長生き」専用に一本化（設計書 longevity-auto-design-draft-2026-11-29、判断 L-1〜L-10）。
+//   能力オートは入口（目標選択パネルの表示と能力格付けの呼び出し）だけを閉じ、コードは残置する。
 // 倍速は scheduleNextAutoPlay 内の係数フック（window.__saSpeedDivisor）経由、
 // オートは presentEventChoices 末尾フック（window.__saOnChoices）と executeChoice 内の
 // ペナルティフック（window.__saAutoOn）経由で接続する。共討戦フローには触れない。
 (function () {
 var STAT_NAME = { valor: '武功', strategy: '知略', virtue: '人徳', karma: '悪逆', luck: '運'};
 var STAT_KEYS = ['valor', 'strategy', 'virtue', 'karma', 'luck'];
-// 即死級の選択肢を含むイベント（実測で hp<=-900 を確認した7件。大勝負は id 接尾辞で判定）
-var DEATH_EVENT_IDS = ['battle_front', 'encounter_shingen', 'battle_duel', 'battle_arson', 'ninja_mission', 'independence', 'inherit_50'];
+// v61（L-3）: effect の静的走査に基づく選択肢マップ。実装時に全216イベント／611選択肢を走査して生成した定数
+// （即死級38選択肢・30イベントが設計書の実測と一致することを確認済み）。
+// イベントや選択肢を追加・変更したら再走査して更新すること（手順は V61-IMPL-REPORT 参照）。
+// SA_DEATH_CHOICES: 即死級（hp<=-900 のリテラル、または deathCause を直接セットする effect）の選択肢の添字（ev.choices 内）
+// SA_MINUS_CHOICES: 体力が減る effect（負のリテラル、または動的な hp マイナス）を持つ選択肢の添字
+var SA_DEATH_CHOICES = {battle_arson:[0,1],battle_duel:[0],battle_fallen_warrior:[0],battle_flag_bearer:[0],battle_fog:[0,2],battle_front:[0,1,2],battle_messenger:[0],battle_night_raid:[0],battle_rain:[1],battle_rearguard:[0],battle_stray_horse:[1],checkpoint_break:[1],encounter_shingen:[0,1],famine:[4],hojo_fuma:[1],independence:[1],inherit_50:[0],mori_teaching:[1],ninja_mission:[1],plague:[2],route_karma_4:[0,1],route_luck_4:[1],route_valor_1:[0],route_valor_2:[0,2],route_valor_4:[0,1],sekigahara:[0],shimazu_tsuri:[0],takeda_council:[1],uesugi_gi:[1],wandering_swordsman:[0]};
+var SA_MINUS_CHOICES = {aging_40:[0,1],ambushed_cargo:[0,1],ashigaru_appeal:[0],ashigaru_guard:[0],ashigaru_march:[0,1,2],ashigaru_spear:[1],bandit_ambush_rich:[0],bandit_conflict:[0],bandit_purge:[0,1,2],bandit_rival:[0],bandit_tax_raid:[0],bandit_treasure:[0],battle_arson:[0,1],battle_duel:[0,1],battle_dying_friend:[2],battle_envoy:[0,1],battle_fallen_warrior:[0],battle_field_medic:[0],battle_flag_bearer:[0],battle_fog:[0,2],battle_front:[0,1,2],battle_messenger:[0],battle_night_raid:[0,1,2],battle_rain:[0,1],battle_rearguard:[0,1],battle_scout:[0,1],battle_stray_horse:[0,1],battle_supplies:[1],beiju_88:[3],checkpoint_break:[1,2],daimyo_border:[0],daimyo_council:[0],daimyo_era:[2],daimyo_whitedeer:[1],draft:[3],earthquake:[0,1,3],encounter_shingen:[0,1],escape_survival:[0],famine:[2,3,4],first_grandchild:[1],fugitive_abandoned_child:[0],fugitive_river:[1,2],goemon_raid:[0,1,2],hojo_fuma:[0,1],hyakuju_100:[3],independence:[1],inherit_50:[0,1],jisei_58:[2],kanreki_60:[3],katana_gari:[2],kiju_77:[3],koki_70:[2],kuge_goryou:[0],kuge_gyoukou:[0],kuge_seating:[0],lightning_strike:[0,1],loan_to_daimyo:[1],merchant_fire:[0],merchant_rice_market:[0],merchant_salvage:[0],monk_debate:[0],monk_ekibyou:[0],monk_seppou:[0],monk_souhei:[0],monk_takubatsu:[1],mori_teaching:[1],ninja_ansatsu:[0],ninja_byouma:[0,1],ninja_hensou:[0,2],ninja_kajutsu:[0],ninja_kikimimi:[0],ninja_mission:[0,1],ninja_teki:[0,1],old_rival:[1],peasant_headman:[0],peasant_kenchi:[0],peasant_locust:[2],peasant_revolt:[0],peasant_tax:[0],peasant_water:[0],peasant_well:[0,1],plague:[1,2],rakusou:[1],red_light_district:[0],road_fortune_teller:[0],ronin_bodyguard:[0],ronin_dojo:[0],ronin_duel:[0],ronin_saifu:[0],ronin_tavern:[1,2],ronin_wander:[0],route_karma_1:[0,1],route_karma_2:[0,1],route_karma_3:[1,2],route_karma_4:[0,1,2],route_luck_1:[0],route_luck_2:[0,1],route_luck_4:[1],route_strategy_3:[0],route_valor_1:[0,1],route_valor_2:[0,1,2],route_valor_4:[0,1],route_virtue_1:[0],route_virtue_2:[1],route_virtue_3:[0,2],route_virtue_4:[0],sekigahara:[0,1],shimazu_tsuri:[0,1,2],sukanpin_50:[1],sukanpin_broken_club:[1],sukanpin_dogs:[0,1],sukanpin_mushrooms:[1],sukanpin_nojuku:[0,1],sukanpin_storm:[0,1],sukanpin_takuhotsu:[1],sukanpin_training:[0],sukanpin_traveler:[0],sukanpin_winter:[0],suspicion:[0,2,3],tactician:[0,1],takeda_council:[0,1],tax_collection:[2],tournament:[0],uesugi_gi:[0,1],wandering_swordsman:[0],youth_dare:[0,1]};
+function saChoiceIdx(ev, choice) { return (ev && ev.choices) ? ev.choices.indexOf(choice) : -1;}
+function saIsDeathChoice(ev, choice) { var a = SA_DEATH_CHOICES[ev.id]; return!!a && a.indexOf(saChoiceIdx(ev, choice)) >= 0;}
+function saHasMinus(ev, choice) { var a = SA_MINUS_CHOICES[ev.id]; return!!a && a.indexOf(saChoiceIdx(ev, choice)) >= 0;}
 var PILL = 'absolute top-2 z-[80] h-9 px-2.5 flex items-center justify-center rounded-full bg-black/60 border border-[#3A322A] text-[10px] font-bold text-gray-300 shadow-md backdrop-blur-sm active:scale-95 transition-transform';
 
 // ---------- 倍速 ----------
@@ -7883,14 +7893,14 @@ function refreshAutoUI() {
 ['sa-auto-btn', 'sa-auto-btn-game'].forEach(function (id) {
 var b = document.getElementById(id);
 if (b) {
-b.textContent = auto.on? ('オート中:' + STAT_NAME[auto.target]): 'オート';
+b.textContent = auto.on? ('オート中:' + (auto.target === 'longevity' ? '長生き' : STAT_NAME[auto.target])): 'オート';
 b.style.borderColor = auto.on? '#E8C268': '#3A322A';
 b.style.color = auto.on? '#E8C268': '#D1D5DB';
 }
 });
 var bn = document.getElementById('sa-auto-banner');
 if (bn) {
-if (auto.on) { bn.textContent = 'オート中：目標・' + STAT_NAME[auto.target] + '（上昇・冥銭は8割）― 画面タップで停止'; bn.classList.remove('hidden');}
+if (auto.on) { bn.textContent = (auto.target === 'longevity') ? 'オート中：長生き（上昇・冥銭は8割）― 画面タップで停止' : ('オート中：目標・' + STAT_NAME[auto.target] + '（上昇・冥銭は8割）― 画面タップで停止'); bn.classList.remove('hidden');}
 else bn.classList.add('hidden');
 }
 }
@@ -7902,8 +7912,10 @@ refreshAutoUI();
 window.__saToggleAuto = function (e) {
 if (e && e.stopPropagation) e.stopPropagation();
 if (auto.on) { setAuto(false); saLog('<span class="text-gray-400">オート停止：手動に戻った</span>'); return;}
-var scr = document.getElementById('sa-target-screen');
-if (scr) { scr.classList.remove('hidden'); scr.classList.add('flex');}
+// v61（L-1）: 目標選択パネルは開かず、長生きモードで即時開始する（パネルと __saStartAuto のコード自体は残置）
+auto.target = 'longevity';
+setAuto(true);
+saLog('<span class="font-bold text-gold">【オート開始】</span>長生きを目ざし、安全な選択肢を自動で選びます（上昇・冥銭は8割）。');
 };
 window.__saCloseAutoPanel = function (e) {
 if (e && e.stopPropagation) e.stopPropagation();
@@ -7929,40 +7941,73 @@ if (hint.indexOf('判定') >= 0 || hint.indexOf('成功率') >= 0) return 2;
 return 0;
 }
 
+// v61: 長生き判定用の hint 分類（テストランで較正済みの分類式と同一）
+var SA_RECOVERY_WORDS = ['回復', '養生', '静養', '療養', '休養', '温存', '健康', '長生き', '寿命', '延命', '休む'];
+function saHintHpRecovery(h) { return /体力/.test(h) && (/回復/.test(h) || /上昇/.test(h) || /[+＋]\s*\d/.test(h));}
+function saHintRecoveryWord(h) { for (var i = 0; i < SA_RECOVERY_WORDS.length; i++) { if (h.indexOf(SA_RECOVERY_WORDS[i]) >= 0) return true;} return false;}
+function saHintHpDecrease(h) { return /体力[^、。・／/]{0,4}(減少|低下|消耗)/.test(h) || /体力\s*[-－]\s*\d/.test(h) || /体力(?:小|大)減少/.test(h);}
+function saHintJudgement(h) { return h.indexOf('判定') >= 0 || h.indexOf('成功率') >= 0;}
+function saCurrentAge() { var el = document.getElementById('ui-age'); var a = el ? parseInt(el.textContent, 10) : NaN; return isNaN(a) ? 0 : a;}
+// 長生き格付け（L-2）: 1=回復・養生／2=運の上昇／3=消極的安全／0=対象外（即死級 L-4・体力減少の明示・フェーズAの判定系 L-5）
+function longevityGrade(ev, entry, phaseB) {
+var h = entry.choice.hint || '';
+if (saIsDeathChoice(ev, entry.choice)) return 0;
+if (saHintHpDecrease(h)) return 0;
+if (saHintJudgement(h) && !phaseB) return 0;
+if (saHintHpRecovery(h) || saHintRecoveryWord(h)) return 1;
+if (gradeOf(h, '運') === 1) return 2;
+return 3;
+}
+
 window.__saOnChoices = function (ev, entries) {
 sceneStopped = false;
-if (!auto.on ||!auto.target) return;
+if (!auto.on || !auto.target) return;
 var gs = document.getElementById('game-screen');
 if (!gs || gs.classList.contains('hidden')) return;
 var stop = function (reason) { sceneStopped = true; saLog('<span class="text-gray-400">オート停止：' + reason + '</span>');};
 if (!ev ||!ev.id) return;
+var schedulePick = function (entry) {
+var delay = (speedMode === 3)? 300: (speedMode === 2)? 600: 800;
+auto.pendingBtn = entry.btn;
+try { entry.btn.style.boxShadow = '0 0 0 2px #E8C268 inset, 0 0 12px rgba(232,194,104,0.55)';} catch (e) {}
+auto.pendingTimer = setTimeout(function () {
+auto.pendingTimer = null; auto.pendingBtn = null;
+if (!auto.on) return;
+try { entry.btn.style.boxShadow = '';} catch (e) {}
+saLog('<span class="text-gray-400">（長生き）</span>「' + String(entry.choice.text || '').replace(/【.*?】/g, '') + '」を選んだ');
+entry.btn.click();
+}, delay);
+};
+// L-7: 家督イベントでは「家督を譲る」を自動で選ぶ（大往生が確定する唯一の選択肢のため）
+if (ev.id === 'inherit_50' && entries && entries.length) {
+for (var r = 0; r < entries.length; r++) {
+if ((entries[r].choice.hint || '').indexOf('即座に大往生') >= 0) { schedulePick(entries[r]); return;}
+}
+}
 if (ev.id.indexOf('route_') === 0) return stop('裏ルートの決断のため、手動で選んでください');
 if (/_grand_gamble$/.test(ev.id) || ev.id === 'battle_camp_gamble') return stop('大勝負のため、手動で選んでください');
-if (DEATH_EVENT_IDS.indexOf(ev.id) >= 0) return stop('命に関わる決断のため、手動で選んでください');
 if (!entries || entries.length === 0) return stop('選べる選択肢が見当たらないため、手動で確認してください');
-var name = STAT_NAME[auto.target];
 for (var i = 0; i < entries.length; i++) {
 var h = (entries[i].choice.hint || '').replace(/即死はない/g, '').replace(/即死なし/g, '');
 if (h.indexOf('即死') >= 0 || h.indexOf('大負傷') >= 0) return stop('命に関わる選択肢があるため、手動で選んでください');
 }
-var g1 = null, g2 = null;
+var phaseB = saCurrentAge() >= 60;
+var cands = [];
 for (var j = 0; j < entries.length; j++) {
-var g = gradeOf(entries[j].choice.hint || '', name);
-if (g === 1 &&!g1) g1 = entries[j];
-else if (g === 2 &&!g2) g2 = entries[j];
+var g = longevityGrade(ev, entries[j], phaseB);
+if (g > 0) cands.push({ entry: entries[j], grade: g, minus: saHasMinus(ev, entries[j].choice) });
 }
-var pick = g1 || g2;
-if (!pick) return stop(name + 'が伸びる選択肢が見当たらないため、手動で選んでください');
-var delay = (speedMode === 3)? 300: (speedMode === 2)? 600: 800;
-auto.pendingBtn = pick.btn;
-try { pick.btn.style.boxShadow = '0 0 0 2px #E8C268 inset, 0 0 12px rgba(232,194,104,0.55)';} catch (e) {}
-auto.pendingTimer = setTimeout(function () {
-auto.pendingTimer = null; auto.pendingBtn = null;
-if (!auto.on) return;
-try { pick.btn.style.boxShadow = '';} catch (e) {}
-saLog('<span class="text-gray-400">（目標：' + name + '）</span>「' + String(pick.choice.text || '').replace(/【.*?】/g, '') + '」を選んだ');
-pick.btn.click();
-}, delay);
+if (!cands.length) return stop('安全な選択肢が見当たらないため、手動で選んでください');
+// テストラン第2弾の改良（約+1.3pt）: 静的に安全な選択肢がある場面では、隠れ体力コストのある選択肢を格下げする
+var safeExists = false;
+for (var k = 0; k < cands.length; k++) { if (!cands[k].minus) { safeExists = true; break; } }
+var pick = null, pickKey = Infinity;
+for (var m = 0; m < cands.length; m++) {
+var key = cands[m].grade + ((safeExists && cands[m].minus) ? 10 : 0);
+if (key < pickKey) { pickKey = key; pick = cands[m].entry; }
+}
+if (!pick) return stop('安全な選択肢が見当たらないため、手動で選んでください');
+schedulePick(pick);
 };
 
 // ワンタップ停止：オート中、ゲーム画面へのタップで即座に手動へ戻る。
