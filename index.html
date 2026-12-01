@@ -386,7 +386,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-1 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 61.0</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 61.1</span></div>
             </div>
 
             <div class="hidden">
@@ -7239,6 +7239,11 @@ if (titleNew) { const t2 = document.getElementById('raid-res-title'); if (t2) t2
 window.__raidSceneKind = null; raidSetScene('boss');
 (function() { const cap = document.getElementById('raid-scene-cap'); if (cap) cap.textContent = res.victory? '― 番人の巨躯、崩れ落ちる ―': '― 魂は霧に溶け、霜の門は遠ざかる ―'; })();
 const panel = document.getElementById('raid-result'); if (panel) panel.classList.remove('hidden');
+// v61.1: 結果表示時のレイアウト救済。小さい画面では上部ブロック＋結果パネルの合計がビューポート高を超え、
+// overflow-hidden のままだとパネル末尾のボタン（共有／結果へ戻る）が画面外に切れて押せなかった（2026-12-01 nao 報告）。
+// 実況ログを畳み、画面をスクロール可能にし、パネル末尾へ自動スクロールする。戦闘中の表示・進行には触れない。
+window.__raidScrollToResult = function() { const p = document.getElementById('raid-result'); if (p && p.scrollIntoView) { try { p.scrollIntoView({ block: 'end' }); } catch (e) { p.scrollIntoView(false); } } };
+(function() { const lg = document.getElementById('raid-log'); if (lg && lg.parentElement) lg.parentElement.style.display = 'none'; const sc = document.getElementById('raid-screen'); if (sc) sc.style.overflowY = 'auto'; setTimeout(function() { if (window.__raidScrollToResult) window.__raidScrollToResult(); }, 80); })();
 if (window.__raidBossCache) { window.__raidBossCache = { gen: after.gen, hp: after.hp, maxHp: after.maxHp, shared: window.__raidBossCache.shared}; window.__raidCumDmg = 0; raidUpdateBars(); set('raid-my-dmg', res.totalDamage.toLocaleString()); }
 // v57.2 E-2: 結果パネルに、この回の累計ダメージと次の段階（奮戦 10,000／討伐級 50,000）までの残りを行で示す。取得できなければ行は出さない。
 (async function() {
@@ -7255,6 +7260,7 @@ else if (total >= 10000) tail = '討伐級まで あと ' + (50000 - total).toLo
 else tail = '奮戦まで あと ' + (10000 - total).toLocaleString();
 el.innerText = '今回の共討戦の累計ダメージは ' + total.toLocaleString() + ' ―― ' + tail;
 el.classList.remove('hidden');
+if (window.__raidScrollToResult) window.__raidScrollToResult();
 } catch (e) {}
 })();
 }
@@ -7273,6 +7279,8 @@ if (prem) prem.classList.add('hidden');
 const scr = document.getElementById('raid-screen'); if (scr) scr.classList.remove('hidden');
 try { window.setSceneBGM('raid'); } catch (e) {}
 const log = document.getElementById('raid-log'); if (log) { log.innerHTML = ''; }
+// v61.1: 結果表示時の救済（ログ畳み・スクロール許可）を戦闘開始時に戻す
+(function() { const lg = document.getElementById('raid-log'); if (lg && lg.parentElement) lg.parentElement.style.display = ''; const sc = document.getElementById('raid-screen'); if (sc) { sc.style.overflowY = ''; sc.scrollTop = 0; } })();
 window.__raidSceneKind = null; raidSetScene('art');
 (function() { const scn = document.getElementById('raid-scene'); if (scn) scn.classList.remove('raid-charging'); })();
 window.__raidLastBossPct = 100;
@@ -7298,6 +7306,8 @@ window.closeRaid = function(e) {
 if (e) { e.preventDefault(); e.stopPropagation();}
 if (window.__raidTimer) { clearInterval(window.__raidTimer); window.__raidTimer = null;}
 const scr = document.getElementById('raid-screen'); if (scr) scr.classList.add('hidden');
+// v61.1: 結果表示時の救済を戻す
+(function() { const lg = document.getElementById('raid-log'); if (lg && lg.parentElement) lg.parentElement.style.display = ''; const sc = document.getElementById('raid-screen'); if (sc) { sc.style.overflowY = ''; sc.scrollTop = 0; } })();
 try { window.setSceneBGM(window.__raidFromPremium ? 'daioujou' : 'death'); } catch (e) {}
 const target = window.__raidFromPremium? document.getElementById('premium-screen'): document.getElementById('gameover-screen');
 if (target) target.classList.remove('hidden');
