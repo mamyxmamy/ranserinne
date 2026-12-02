@@ -386,7 +386,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-1 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 61.1</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 61.2</span></div>
             </div>
 
             <div class="hidden">
@@ -6908,12 +6908,14 @@ let flavor = '';
 const kr = R();
 if (kr < 0.2) { mult *= 2; flavor = '卑劣な一手が冴える！ ';} else if (kr < 0.4) { mult *= 0.5; flavor = '放った一手は浅く入った。';}
 let special = '';
-if (R() < Math.min(0.4, (s.strategy || 0) / 300)) { mult *= 1.6; special = '会心';}
-if (R() < Math.min(0.5, (s.luck || 0) / 1000)) { mult *= 2.5; special = '強運の一撃';}
-if (special) flavor = ''; // 会心・強運のときは悪逆フレーバー（浅く入った等）を付けない（文章の矛盾防止）
+const critHit = R() < Math.min(0.4, (s.strategy || 0) / 300);
+if (critHit) { mult *= 2.4; special = '会心';}
+const luckyHit = R() < Math.min(0.5, (s.luck || 0) / 1000);
+if (luckyHit) { mult *= 2.5; if (!critHit) special = '強運の一撃';}
+if (special) { flavor = ''; if (kr >= 0.2 && kr < 0.4) mult *= 2; } // v61.2: 会心・強運のときは悪逆フレーバー（浅く入った等）を付けない（文章の矛盾防止）。あわせて半減そのものも無効化し、倍率は会心×2.4に引き上げ（一閃の格を最上位に）
 let dmg = Math.max(1, Math.round(P * mult));
 let floored = false;
-if (!(kr >= 0.2 && kr < 0.4)) {
+if (!(kr >= 0.2 && kr < 0.4) || special) {
 const fl = Math.round(P * Math.min(1.05, 0.88 + (s.valor || 0) * 0.0006));
 if (dmg < fl) { dmg = fl; floored = true;}
 }
