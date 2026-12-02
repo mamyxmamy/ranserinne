@@ -912,6 +912,7 @@
     { x0: -22, z0: 3, x1: 0, z1: -8, w: 2.6 },      // 本道：広場 (-22,3) → 大樹前 (0,-8)
     { x0: 0, z0: -8, x1: 12, z1: -0.5, w: 2.6 },    // 本道：大樹前 → 自宅前 (12,-0.5)
     { x0: 0, z0: -8, x1: 0, z1: -34, w: 2.6 },      // 北道：大樹前 → 森ダンジョン入口付近 (0,-34)
+    { x0: 0, z0: -8, x1: -32, z1: -19.6, w: 2.6 },  // 段階3・便C：西道：大樹前 → 洞窟口の前（到達点は CAVE_EXIT_OUT (-32,-19.2) の手前。洞窟口の中心 (-32,-22) 自体は歩行可能だが両脇と奥が岩で塞がれ、中心はインタラクト判定の場であって滞在点ではないため、出入りの動線として自然な南側の寄り付き点へ敷く。監査P-06／便C監査C-4で文言訂正）
     { x0: 16.5, z0: 7.5, x1: 21.5, z1: 7.5, w: 1.8 } // 農場区画の小道：スポーン付近 → 柵の南端
   ];
   function onRoad(x, z) {
@@ -1252,9 +1253,22 @@
   function statsFor(ch) { return ch === boy ? boyStats : S; }
   function myStats() { return statsFor(myChar()); }
   var NPC_DEFS = [
-    { tex: 'n1', name: '村長エルダ', x: VILLAGE.x, z: VILLAGE.z + 2.4, home: { x: VILLAGE.x, z: VILLAGE.z }, range: 3.2, speed: 2.1, scale: 1, lines: ['おお、よく来たね。畑の調子はどうだい？', '依頼ボードを見ておくれ。この村は助け合いでできておる。', '大樹のまわりは、昔は花畑だったそうじゃよ。'] },
-    { tex: 'n2', name: '露天商ミント', x: VILLAGE.x + 2.8, z: VILLAGE.z - 2.35, home: { x: VILLAGE.x + 2.8, z: VILLAGE.z - 2.35 }, range: 0.55, speed: 1.6, scale: 1, lines: ['いらっしゃい！種ならうちが一番よ。', '収穫物は買い取るから、どんどん持ってきてね。', 'ジャガイモが売れたら、珍しい種を仕入れてあげる。'] }, // 工程3：出現位置・ホームを露天商の正面（広場側）へ移動（従来は露天商の障害物リング内側にあり、目標選定が全て弾かれて徘徊できなかった）
-    { tex: 'n3', name: 'ポポ', x: VILLAGE.x + 2, z: VILLAGE.z + 3.7, home: { x: VILLAGE.x, z: VILLAGE.z + 0.7 }, range: 6, speed: 3.6, scale: 0.78, lines: ['ねえねえ、大樹の根もとの石碑、もう見た？', '大きくなったら私も畑やるんだ！', '焚き火のそば、夜はあったかいよ。'] }
+    { tex: 'n1', name: '村長エルダ', x: VILLAGE.x, z: VILLAGE.z + 2.4, home: { x: VILLAGE.x, z: VILLAGE.z }, range: 3.2, speed: 2.1, scale: 1, lines: ['おお、よく来たね。畑の調子はどうだい？', '依頼ボードを見ておくれ。この村は助け合いでできておる。', '大樹のまわりは、昔は花畑だったそうじゃよ。'],
+      // 段階3・便D（監査P-13／STAGE3-DESIGN §4.2）：時事の1文。events は節目が到達済みの時だけ lines の後ろに足される（文案と精査記録は STAGE3-D-REPORT）
+      events: [
+        { key: 'caveOpen', text: '森の龍が鎮まって、洞窟の水も引いたそうじゃな。村の者もほっとしておるよ。' },
+        { key: 'caveDragon', text: '洞窟の地竜まで鎮めたとは……。この村も、少しずつ昔の姿を取り戻しておるのかもしれん。' }
+      ] },
+    { tex: 'n2', name: '露天商ミント', x: VILLAGE.x + 2.8, z: VILLAGE.z - 2.35, home: { x: VILLAGE.x + 2.8, z: VILLAGE.z - 2.35 }, range: 0.55, speed: 1.6, scale: 1, lines: ['いらっしゃい！種ならうちが一番よ。', '収穫物は買い取るから、どんどん持ってきてね。', 'ジャガイモが売れたら、珍しい種を仕入れてあげる。'],
+      events: [
+        { key: 'caveOpen', text: '洞窟が開いたって聞いたよ！　鉱石が採れたら、うちでも買い取るからね。' },
+        { key: 'caveDragon', text: '地竜がおとなしくなったって？　それなら洞窟の鉱石も、安心して集められるね！' }
+      ] }, // 工程3：出現位置・ホームを露天商の正面（広場側）へ移動（従来は露天商の障害物リング内側にあり、目標選定が全て弾かれて徘徊できなかった）
+    { tex: 'n3', name: 'ポポ', x: VILLAGE.x + 2, z: VILLAGE.z + 3.7, home: { x: VILLAGE.x, z: VILLAGE.z + 0.7 }, range: 6, speed: 3.6, scale: 0.78, lines: ['ねえねえ、大樹の根もとの石碑、もう見た？', '大きくなったら私も畑やるんだ！', '焚き火のそば、夜はあったかいよ。'],
+      events: [
+        { key: 'caveOpen', text: 'ねえ、洞窟の水がなくなったんだって！　中は真っ暗なのかな？' },
+        { key: 'caveDragon', text: '洞窟の龍さん、もう怒ってないんだって！　すごいね、龍と仲直りしたんだ！' }
+      ] }
   ];
   var npcs = NPC_DEFS.map(function (d) {
     var ch = makeChar(d.tex, d.x, d.z, 1.1, 0.08, d.scale);
@@ -1262,6 +1276,17 @@
   });
   var boyTalk = { def: { name: 'パートナー', lines: ['畑はまず耕してから種だよ。水やりも忘れずに。', '収穫物は村の露天商で売れるよ。', '疲れたら家の前で休もう。明日になれば作物も育つ。'] }, ch: boy, lineIdx: 0 };
   var talkables = npcs.concat([boyTalk]);
+  // 段階3・便D（監査P-13）：NPC の現在の会話プール。基本 lines の後ろに、到達済みの節目の時事の1文だけを足す（STAGE3-DESIGN §4.2 の unlocks／boss 参照の薄い差し替え）。
+  // caveOpen＝洞窟解放（森ボス撃破で area_cave が開いた後）／caveDragon＝地竜鎮圧後。未到達の節目の文はプールに入らない
+  function npcCurrentLines(def) {
+    var lines = (def.lines || []).slice();
+    if (def.events) def.events.forEach(function (ev) {
+      var reached = (ev.key === 'caveOpen' && typeof S !== 'undefined' && S.unlocks && S.unlocks.area_cave) ||
+        (ev.key === 'caveDragon' && typeof S !== 'undefined' && S.boss && S.boss.cave);
+      if (reached) lines.push(ev.text);
+    });
+    return lines;
+  }
 
   // ---------- 入力 ----------
   var input = { x: 0, y: 0 };
@@ -1373,6 +1398,28 @@
     ore_iron: { name: '鉄鉱石', sell: 70, icon: '⛏️' },
     ore_crystal: { name: '水晶鉱石', sell: 110, icon: '🔮' }
   };
+  // 段階3・便E：武器の鍛冶強化（tools2 の実体化。暫定設計＝1段のみ。数値根拠は STAGE3-E-REPORT）
+  // 剣ダメージは従来 12 固定だったものを swordDamage() に集約し、doAttack／ゲスト代理判定の両経路がこれを使う
+  var FORGE_SWORD = { iron: 3, gold: 200, atkBefore: 12, atkAfter: 18 };
+  function swordDamage() { return (S.forge && S.forge.swordLv === 1) ? FORGE_SWORD.atkAfter : FORGE_SWORD.atkBefore; }
+  // 段階3・便E修正便（監査E-2）：保存／同期された forge を、tools2 の解放状態と突き合わせて検証する（便Dの validateDaily と同じ作法）。
+  // tools2 が解放されていなければ swordLv は 0 に是正し、swordLv として採用するのは厳密に 1 のときだけ（負値・文字列・2以上は全て 0 に是正する）。
+  // 正規セーブ（tools2 解放済み＋swordLv=1）はそのまま保持される。呼び出し時点では S.unlocks が適用済みであること
+  function validateForge(saved) {
+    if (!S.unlocks || !S.unlocks.tools2) return { swordLv: 0 };
+    return { swordLv: (saved && typeof saved === 'object' && saved.swordLv === 1) ? 1 : 0 };
+  }
+  // 鍛冶の実処理（ホスト／ソロの直接実行と、ホスト側の forge_sword イベント適用で共用。deliver と同じ作法）。成功可否と理由を返す
+  function applyForgeSwordCore() {
+    if (!S.unlocks.tools2) return { ok: false, reason: 'まだ鍛冶は開いていません' };
+    if (S.forge && S.forge.swordLv === 1) return { ok: false, reason: '剣はもう鍛え上げ済みです' };
+    if ((S.inv.ore_iron || 0) < FORGE_SWORD.iron) return { ok: false, reason: '鉄鉱石が足りません（あと' + (FORGE_SWORD.iron - (S.inv.ore_iron || 0)) + '個）' };
+    if (S.money < FORGE_SWORD.gold) return { ok: false, reason: 'お金が足りません（あと' + (FORGE_SWORD.gold - S.money) + 'G）' };
+    S.inv.ore_iron -= FORGE_SWORD.iron; S.money -= FORGE_SWORD.gold;
+    if (!S.forge) S.forge = { swordLv: 0 };
+    S.forge.swordLv = 1;
+    return { ok: true };
+  }
   // F1：店の種の購入行の表示条件はこの述語に集約する
   // F3：解禁チェーン本体。共有状態（quests／flags）からの純粋な導出に保ち、端末ローカルな解禁フラグは持たない
   function seedUnlocked(id) {
@@ -1393,7 +1440,11 @@
     // 段階3・便1で追加（解放の連鎖の状態）。キーは段階1の名残だが既存セーブを孤児にしないため据え置く
     unlocks: { start: true, area_forest: true }, shipTotals: {}, shipCount: 0, blessings: {}, boss: {}, storySeen: {}, flags: { guardianCalmed: false, bakuDefeated: false, nanohanaUnlocked: false },
     // 段階3・便Aで追加（道中ダンジョンの状態。ROUTE-DUNGEON §5.3）：宝箱の開封済みと採取ポイントの当日採取回数。gather は睡眠でリセット
-    route: { chests: {}, gather: {} } };
+    route: { chests: {}, gather: {} },
+    // 段階3・便Dで追加（反復依頼の当日分。03 §11 の日替わり生成）：{ day, list:[{id,kind,area,need,prog,status,reward}] }。旧セーブでは null→load で当日分を生成
+    daily: null,
+    // 段階3・便Eで追加（tools2 の実体化＝武器の鍛冶強化。暫定設計：1段のみ）：{ swordLv: 0=未強化／1=鍛え上げ済み }。旧セーブでは load でデフォルト補完
+    forge: { swordLv: 0 } };
   var SAVE_KEY = 'tfRemakeStage1';
   // ---------- F4：土の質（FARM-EXPANSION-PREP §3／現行版 02 §3.1〜3.3 の簡易移植。しつ・資材は入れない） ----------
   function defaultSoil() { return { health: 80, speed: 20, lastCrop: '', sameStreak: 0 }; }
@@ -1413,8 +1464,10 @@
       && (sa.lastCrop != null ? sa.lastCrop : da.lastCrop) === (sb.lastCrop != null ? sb.lastCrop : da.lastCrop)
       && (sa.sameStreak != null ? sa.sameStreak : da.sameStreak) === (sb.sameStreak != null ? sb.sameStreak : da.sameStreak);
   }
-  // 土の段階表示（3段階のみ。色帯などの常時表示は追加しない）
+  // 土の段階表示（3段階のみ）
   function soilStageText(p) { var h = ensureSoil(p).health; return h >= 60 ? '土が元気' : (h >= 30 ? '少し疲れ' : '土が疲れている'); }
+  // 段階3・便D（監査P-12）：土の段階の色。アクションラベルの段階文言と対応させる（元気＝緑／少し疲れ＝黄／疲れている＝赤）
+  function soilStageColor(p) { var h = ensureSoil(p).health; return h >= 60 ? 0x69c24a : (h >= 30 ? 0xf5d93c : 0xe84a5f); }
   // 収穫時の土の疲れ（現行版 src/game.html の更新規則そのまま）：同作物が lastCrop と一致すれば連作として sameStreak++ し −8 − 連作数×3、違えば lastCrop を差し替えて sameStreak=0 で −8
   function applyHarvestSoil(p) {
     var s = ensureSoil(p);
@@ -1423,7 +1476,7 @@
   }
   function save() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ day: S.day, money: S.money, rp: S.rp, hp: S.hp, inv: S.inv, selSeed: S.selSeed, quests: S.quests, unlockStrawberry: S.unlockStrawberry, unlocks: S.unlocks, shipTotals: S.shipTotals, shipCount: S.shipCount, blessings: S.blessings, boss: S.boss, storySeen: S.storySeen, flags: S.flags, route: S.route, plots: PLOTS.map(function (p) { return { st: p.st, crop: p.crop, prog: p.prog, watered: p.watered, soil: soilSnapshot(p) }; }) }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ day: S.day, money: S.money, rp: S.rp, hp: S.hp, inv: S.inv, selSeed: S.selSeed, quests: S.quests, unlockStrawberry: S.unlockStrawberry, unlocks: S.unlocks, shipTotals: S.shipTotals, shipCount: S.shipCount, blessings: S.blessings, boss: S.boss, storySeen: S.storySeen, flags: S.flags, route: S.route, daily: S.daily, forge: S.forge, plots: PLOTS.map(function (p) { return { st: p.st, crop: p.crop, prog: p.prog, watered: p.watered, soil: soilSnapshot(p) }; }) }));
     } catch (e) {}
     // 便3：S／PLOTS が変わる既存経路はほぼ全て save() を通るため、ここを共有同期のフックにする（ソロ時・同期コード未初期化時は内部で即 return）
     if (typeof syncOnSaveHook === 'function') syncOnSaveHook();
@@ -1463,6 +1516,13 @@
         if (d.route.chests && typeof d.route.chests === 'object') S.route.chests = d.route.chests;
         if (d.route.gather && typeof d.route.gather === 'object') S.route.gather = d.route.gather;
       }
+      // 段階3・便D：反復依頼の状態。無い／壊れた旧セーブは null に倒し、直後の ensureDaily() が当日分を決定的に生成する（前日分が残っていれば day 不一致で再生成される）
+      // 便D修正便（監査D-3）：有る場合は生成関数と突き合わせて検証してから採用する（validateDaily。改変・破損は正規の生成結果へ是正）
+      S.daily = (d.daily && typeof d.daily === 'object' && Array.isArray(d.daily.list)) ? validateDaily(d.daily) : null;
+      ensureDaily();
+      // 段階3・便E：鍛冶の状態。無い旧セーブ（tools2 解放済み・未強化を含む）は未強化として補完し、そのまま強化できるようにする
+      // 段階3・便E修正便（監査E-2）：unlocks の読込後に validateForge で検証してから採用する（tools2 未解放なら 0、swordLv は厳密に 1 のときだけ 1）
+      S.forge = validateForge(d.forge);
       if (S.inv.ore_copper == null) S.inv.ore_copper = 0; // 便A：素材キー（旧セーブで undefined にならないよう補完。dscale と同じ流儀）
       if (S.inv.wood == null) S.inv.wood = 0;
       if (S.inv.ore_iron == null) S.inv.ore_iron = 0; // 便B：洞窟の素材キー（同上）
@@ -1481,6 +1541,17 @@
         fu.position.set(0, 0.17, -0.55 + i * 0.55); p.cropGroup.add(fu);
       }
     }
+    // 段階3・便D（監査P-12）：土の質の常時表示。区画の手前縁に「土の調子帯」を常時出す（下地の暗帯＋段階色の帯。帯の長さ＝けんこうの割合）。
+    // アクションラベルは水やり済みの生育区画では出ないため、ラベルに頼らない常時表示を1つ足す。水やり済みでも色は変わらない（soilMat の水やり色とは独立）
+    (function () {
+      var h = Math.max(0, Math.min(100, ensureSoil(p).health));
+      var back = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.07, 0.2), new THREE.MeshLambertMaterial({ color: 0x2e2620 }));
+      back.position.set(0, 0.1, 0.92); p.cropGroup.add(back);
+      var bw = Math.max(0.12, 1.7 * h / 100);
+      p.soilBandMat = new THREE.MeshLambertMaterial({ color: soilStageColor(p) });
+      var band = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.09, 0.22), p.soilBandMat);
+      band.position.set(-0.85 + bw / 2, 0.1, 0.92); p.cropGroup.add(band);
+    })();
     function blob(x, z, s, col) {
       var b = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), new THREE.MeshLambertMaterial({ color: col, flatShading: true }));
       b.position.set(x, 0.3 + s * 0.6, z); p.cropGroup.add(b);
@@ -1590,6 +1661,19 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.style.opacity = '0'; }, 2400);
   }
+  // 段階3・便C修正便（監査C-2）：順次表示チャンネル。解放のように「同時に複数件が発火し、どれも伝えたい」通知専用で、
+  // 1件を 2.4 秒表示＋0.15 秒の間隔で順に流す（同期的に連続で呼ばれても先の件が上書きで消えない）。
+  // 通常の toast（被弾・収穫などの即時フィードバック）は従来どおり即時上書きのまま変えない
+  var toastSeqQueue = [], toastSeqBusy = false, toastSeqTimer = null;
+  function toastSeq(msg) { toastSeqQueue.push(msg); pumpToastSeq(); }
+  function pumpToastSeq() {
+    if (toastSeqBusy) return;
+    var msg = toastSeqQueue.shift();
+    if (msg === undefined) return;
+    toastSeqBusy = true;
+    toast(msg);
+    toastSeqTimer = setTimeout(function () { toastSeqBusy = false; pumpToastSeq(); }, 2550);
+  }
   function openPanel(title, html) {
     panelTitle.textContent = title; panelBody.innerHTML = html;
     panelEl.style.display = 'flex'; panelOpen = true;
@@ -1641,9 +1725,23 @@
       var m = MATERIALS[k];
       h += '<div class="prow"><span>' + m.icon + ' ' + m.name + 'を売る（' + m.sell + 'G）　所持×' + (S.inv[k] || 0) + '</span><button class="pbtn" onclick="TF1.sellMat(\'' + k + '\')">売る</button></div>';
     });
+    // 段階3・便E：鍛冶（tools2 の実体化）。置き場は既存の唯一の商取引パネルである店に集約する（理由は STAGE3-E-REPORT）。
+    // 未解放は種の未解禁行と同じ作法で「？？？」行だけ出し、解放後は「何が・いくつ要って・どう変わるか」が1行で見える行＋不足時はボタン経由で理由を伝える
+    h += '<hr><p class="pnote">―― 鍛冶 ――</p>';
+    if (!S.unlocks.tools2) {
+      h += '<div class="prow dim"><span>🔒 ？？？の鍛冶（まだ開いていない）</span></div>';
+    } else if (S.forge && S.forge.swordLv === 1) {
+      h += '<div class="prow"><span>✅ 剣は鍛え上げ済み（攻撃 ' + swordDamage() + '）</span></div>';
+      h += '<p class="pnote">ここで変わるのは剣の攻撃だけです。農具そのものは変わりません。</p>'; // 段階3・便E修正便（監査E-1）：店の鍛冶行は元々剣の行で正確だが、解放名との不一致を店でも明示して打ち消す
+    } else {
+      h += '<div class="prow"><span>⚔️ 剣を鍛える（攻撃 ' + FORGE_SWORD.atkBefore + ' → ' + FORGE_SWORD.atkAfter + '）　鉄鉱石×' + FORGE_SWORD.iron + '・' + FORGE_SWORD.gold + 'G　所持：鉄鉱石×' + (S.inv.ore_iron || 0) + '・' + S.money + 'G</span><button class="pbtn" onclick="TF1.forgeSword()">鍛える</button></div>';
+      h += '<p class="pnote">ここで変わるのは剣の攻撃だけです。農具そのものは変わりません。</p>'; // 段階3・便E修正便（監査E-1）：同上
+      h += '<p class="pnote">鉄鉱石は、蒼の洞窟の岩の採取・宝箱・敵の巣で手に入ります。</p>';
+    }
     h += '<p class="pnote">所持金 ' + S.money + 'G</p>';
     openPanel('露天商ミントのお店', h);
   }
+
   // ---------- 依頼ボード ----------
   function questRow(q) {
     var st = S.quests[q.id];
@@ -1655,7 +1753,12 @@
       (can ? '<br><button class="pbtn" onclick="TF1.deliver(\'' + q.id + '\')">納品する</button>' : '<br><span class="dim">（まだ足りない）</span>') + '</div>';
   }
   function openBoard() {
+    ensureDaily(); // 段階3・便D：日付が変わっていたら今日の反復依頼を生成してから出す
     openPanel('依頼ボード', QUESTS.map(questRow).join('') +
+      '<hr><p class="pnote">―― 今日の依頼（' + dispDay() + '日目・日替わり）――</p>' +
+      // 段階3・便D修正便（監査D-2）：日またぎで未報告の依頼が失効することの予告（文案の精査記録は STAGE3-D-REPORT 修正便の節）
+      '<p class="pnote">今日の依頼は、今日中に報告しないと、明日の朝には新しい依頼に替わります。</p>' +
+      S.daily.list.map(dailyRow).join('') +
       '<hr><div class="prow"><span>開かれたものと、次に開くもの</span><button class="pbtn" onclick="TF1.openUnlockMap()">🗺 解放マップ</button></div>');
   }
 
@@ -1704,6 +1807,18 @@
       closePanel(); doSleep();
     }
   };
+  // 段階3・便E：鍛冶の実行口（TF1.deliver と同じ作法：ゲストは直接変えず forge_sword イベントでホストへ申告し、ホストが共有の inv／money を確認して適用／棄却する）
+  TF1.forgeSword = function () {
+    if ((typeof syncIsGuestConnected === 'function') && syncIsGuestConnected()) {
+      if (typeof syncSendEvent === 'function') syncSendEvent({ type: 'forge_sword' });
+      toast('📨 鍛冶をホストへ申告しました（結果はトーストで届きます）');
+      return;
+    }
+    var res = applyForgeSwordCore();
+    if (!res.ok) { toast(res.reason); return; }
+    playSe('coin'); updateHUD(); save(); openShop();
+    toast('⚔️ 剣を鍛えた！ 攻撃 ' + FORGE_SWORD.atkBefore + ' → ' + FORGE_SWORD.atkAfter);
+  };
   // 段階3・便A：素材の売却（TF1.sell の素材版。作物の売却と同じ作法：ゲストは money／inv を即時書込で共有し、出荷実績は sell イベントでホストが集計する）
   TF1.sellMat = function (k) {
     var m = MATERIALS[k]; if (!m) return;
@@ -1733,36 +1848,169 @@
     return { ok: true, reward: q.reward, title: q.title };
   }
 
+  // ---------- 段階3・便D：反復依頼（討伐・採掘の日替わり依頼。監査P-05／03 §11 QUEST_TEMPLATES） ----------
+  // 正本（03 §11）：討伐＝解放済みエリアで敵3〜5体・80G／採掘＝鉱石ノード2〜4回・70G。生成は日付シード（dayHash）で決定的、1日3件。
+  // リメイクへの読み替え：討伐対象＝森・洞窟の通常敵（killEnemy の実績）、採掘対象＝森の岩・洞窟の鉱石の採取ポイント（applyRouteGatherCore の実績）。
+  // 納品系の反復は正本の作物名がリメイクの実在作物と合わないため入れない。03 §11 の「絆+4pt」はリメイクに絆システムが無いため付けない（新システムは作らない）。
+  // 状態 S.daily は共有ホワイトリストに載るホスト権威（進捗はホスト管理の実績＝敵撃破・採取にだけ接続し、ゲストは報告を daily_deliver イベントで申告する）。
+  var DAILY_REWARD = { slay: 80, mine: 70 }; // 03 §11 の正本値そのまま
+  var DAILY_AREA_NAME = { forest: '始まりの森', cave: '蒼の洞窟' };
+  function dayHash(n) { // 日付シード（03 §11 の作法）。同じ日は必ず同じ依頼になる決定的ハッシュ
+    var h = (Math.floor(Math.abs(n)) * 2654435761) >>> 0;
+    h ^= h >>> 15; h = (h * 2246822519) >>> 0; h ^= h >>> 13;
+    return h >>> 0;
+  }
+  function dailyTargetAreas() { // 解放済みエリアだけを対象にする（未解放の洞窟は絶対に出さない）
+    var a = ['forest'];
+    if (S.unlocks && S.unlocks.area_cave) a.push('cave');
+    return a;
+  }
+  // 段階3・便D修正便（監査D-1）：1日にこなせる実績の上限（討伐＝エリアの通常敵の数／採掘＝エリアの採取ポイント数×1日2回）。
+  // 森：敵8体・採取2点×2回＝4回／洞窟：敵8体（コウモリ4＋蒼スライム1＋ゴーレム3。巣の予備個体は除く）・採取3点×2回＝6回
+  var DAILY_CAP = { slay: { forest: 8, cave: 8 }, mine: { forest: 4, cave: 6 } };
+  function genDailyQuests(day) {
+    var areas = dailyTargetAreas();
+    var seed = dayHash(day);
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    // 便D修正便（監査D-1）：同種＋同エリアの重複を、達成可能な範囲に限る。
+    // ・エリアが2つあれば (kind, area) の組み合わせは4通りあるため、3件は全て異なる組み合わせにして重複自体を無くす。
+    // ・エリアが森だけの間は組み合わせが2通りしかなく重複は避けられないため、重複させるのは討伐だけにする
+    //   （森の採掘は上限4回/日しかなく、採掘2件は必要数合計が上限を超えて達成不能な日を作り得るため）。
+    //   討伐2件は必要数の合計が森の敵数（8）以下になるよう、2件目の必要数を残り枠で絞る。
+    var picks;
+    if (areas.length === 1) {
+      picks = [{ kind: 'slay', area: areas[0] }, { kind: 'mine', area: areas[0] }, { kind: 'slay', area: areas[0] }];
+    } else {
+      var combos = [];
+      areas.forEach(function (a) { combos.push({ kind: 'slay', area: a }); combos.push({ kind: 'mine', area: a }); });
+      for (var ci = combos.length - 1; ci > 0; ci--) { var cj = Math.floor(rnd() * (ci + 1)); var ct = combos[ci]; combos[ci] = combos[cj]; combos[cj] = ct; }
+      picks = combos.slice(0, 3);
+      // 組み合わせ4通りから3件を選ぶ限り両種は必ず含まれるが、将来エリアが増えた場合の保険として欠けた種別を補う
+      if (!picks.some(function (p) { return p.kind === 'slay'; }) || !picks.some(function (p) { return p.kind === 'mine'; })) {
+        var missing = picks.some(function (p) { return p.kind === 'slay'; }) ? 'mine' : 'slay';
+        var alt = combos.slice(3).filter(function (c) { return c.kind === missing; })[0];
+        if (alt) picks[2] = alt;
+      }
+    }
+    var used = {}; // (kind, area) ごとの必要数合計。上限（DAILY_CAP）を超えないよう2件目以降を絞る
+    var list = picks.map(function (p, i) {
+      var lo = p.kind === 'slay' ? 3 : 2, hi = p.kind === 'slay' ? 5 : 4; // 討伐3〜5／採掘2〜4（正本の範囲）
+      var key = p.kind + ':' + p.area;
+      var maxNeed = Math.min(hi, DAILY_CAP[p.kind][p.area] - (used[key] || 0));
+      if (maxNeed < lo) maxNeed = lo; // 上記の生成条件では起きない（重複は討伐のみで、1件目最大5でも残り3が残る）ための安全側ガード
+      var need = lo + Math.floor(rnd() * (maxNeed - lo + 1));
+      used[key] = (used[key] || 0) + need;
+      return { id: 'd' + day + '_' + i, kind: p.kind, area: p.area, need: need, prog: 0, status: 'open', reward: DAILY_REWARD[p.kind] };
+    });
+    return list;
+  }
+  // 段階3・便D修正便（監査D-3）：保存／同期された daily を、その日の決定的生成（genDailyQuests）と突き合わせて検証する。
+  // kind／area／need／reward／id は生成結果から再導出し、prog（必要数でクランプ）／status（'done' か否か）だけを保存値から引き継ぐ。
+  // 改変・破損した内容（報酬の水増し・存在しない種別など）は正規の生成結果へ置き換わり、正規セーブは従来どおり読み込める。
+  function validateDaily(saved) {
+    var canon = genDailyQuests(S.day);
+    if (!saved || typeof saved !== 'object' || saved.day !== S.day || !Array.isArray(saved.list) || saved.list.length !== canon.length) {
+      return { day: S.day, list: canon };
+    }
+    var list = canon.map(function (cq, i) {
+      var sv = (saved.list[i] && typeof saved.list[i] === 'object') ? saved.list[i] : {};
+      var prog = (typeof sv.prog === 'number' && isFinite(sv.prog)) ? Math.max(0, Math.min(cq.need, Math.floor(sv.prog))) : 0;
+      var status = sv.status === 'done' ? 'done' : 'open';
+      return { id: cq.id, kind: cq.kind, area: cq.area, need: cq.need, prog: prog, status: status, reward: cq.reward };
+    });
+    return { day: S.day, list: list };
+  }
+  function ensureDaily() {
+    if (!S.daily || typeof S.daily !== 'object' || S.daily.day !== S.day || !Array.isArray(S.daily.list)) {
+      S.daily = { day: S.day, list: genDailyQuests(S.day) };
+    }
+    return S.daily;
+  }
+  function dailyTitle(q) {
+    if (q.kind === 'slay') return q.area === 'cave' ? '洞窟の魔物退治' : '森の魔物退治';
+    return q.area === 'cave' ? '洞窟の採掘' : '森の岩くだき';
+  }
+  function dailyDesc(q) {
+    if (q.kind === 'slay') return DAILY_AREA_NAME[q.area] + 'の魔物が増えている。退治してきてほしい。';
+    return q.area === 'cave' ? '蒼の洞窟の鉱石を叩いて、素材を集める手伝いをしてほしい。' : '始まりの森の岩を叩いて、素材を集める手伝いをしてほしい。';
+  }
+  // 実績フック：討伐は killEnemy（ホスト／ソロ権威）、採掘は applyRouteGatherCore（ホスト適用の共通処理）からだけ呼ばれる。
+  // 保存は呼び出し側の既存経路（killEnemy／採取の各経路が save() する）に任せる
+  function dailyProgress(kind, area) {
+    // 便D修正便（監査D-1）：実績1回は、先頭の未達成の1件だけを進める（直列化。同種＋同エリアが重なる日でも二重取りにならない）。
+    // 達成済み（未報告）の件は prog<need でないため自動的に飛ばされ、実績は次の件へ流れる
+    var d = ensureDaily();
+    for (var i = 0; i < d.list.length; i++) {
+      var q = d.list[i];
+      if (q.status === 'open' && q.kind === kind && q.area === area && q.prog < q.need) { q.prog++; return true; }
+    }
+    return false;
+  }
+  function dailyRow(q, idx) {
+    var title = dailyTitle(q);
+    if (q.status === 'done') return '<div class="qrow done"><b>' + title + '</b> ✅ 報告済み（報酬 ' + q.reward + 'G）</div>';
+    var progTxt = (q.kind === 'slay' ? '討伐' : '採掘') + '：' + Math.min(q.prog, q.need) + ' / ' + q.need + '（' + DAILY_AREA_NAME[q.area] + '）';
+    var can = q.prog >= q.need;
+    return '<div class="qrow"><b>' + title + '</b> <span class="dim">（今日の依頼）</span><br>' + dailyDesc(q) + '<br>' + progTxt + '<br>報酬：' + q.reward + 'G' +
+      (can ? '<br><button class="pbtn" onclick="TF1.dailyDeliver(' + idx + ')">報告する</button>' : '<br><span class="dim">（まだ途中）</span>') + '</div>';
+  }
+  // 反復依頼の報告の実処理（ホスト／ソロの直接実行と、ホスト側の daily_deliver イベント適用で共用。applyDeliverCore と同じ作法）
+  function applyDailyDeliverCore(idx) {
+    var d = ensureDaily();
+    var q = d.list[idx];
+    if (!q) return { ok: false, reason: 'その依頼は今日のものではありません' };
+    if (q.status !== 'open') return { ok: false, reason: 'その依頼は報告済みです' };
+    if (q.prog < q.need) return { ok: false, reason: 'まだ達成していません（' + q.prog + ' / ' + q.need + '）' };
+    q.status = 'done'; S.money += q.reward;
+    return { ok: true, reward: q.reward, title: dailyTitle(q) };
+  }
+  TF1.dailyDeliver = function (idx) {
+    // ゲストは daily を直接変えず、daily_deliver イベントでホストへ申告する（deliver と同じ作法）
+    if ((typeof syncIsGuestConnected === 'function') && syncIsGuestConnected()) {
+      if (typeof syncSendEvent === 'function') syncSendEvent({ type: 'daily_deliver', idx: idx });
+      toast('📨 報告をホストへ申告しました（結果はトーストで届きます）');
+      return;
+    }
+    var res = applyDailyDeliverCore(idx);
+    if (!res.ok) { toast(res.reason); return; }
+    toast('達成！報酬 ' + res.reward + 'G');
+    updateHUD(); save(); openBoard();
+  };
+
   // ---------- 段階3・便1：解放の連鎖の基盤 ----------
   // ノード定義（名称・ヒントは現行版 UNLOCK_NODES の表示名が正本）。群分けは STAGE3-DESIGN §1.1
+  // 段階3・便C：phantom=true は「まだ実体のないノード」（エリア未実装／実効果なし／仕組み未実装）。
+  // 解放マップでは ✅ を付けず「まだ見ぬ先」表示に格下げし、解放カウントにも数えない（監査P-01(b)／P-11）。
+  // 実体が出来た便で phantom を外して表示を戻す（tools2 は便Eで実体化済み）。
+  // 実体ありは start／area_forest／area_cave／tools2 の4件（便C時点の棚卸しは STAGE3-C-REPORT、便Eの実体化は STAGE3-E-REPORT 参照）。
   var NODE_DEFS = [
     { id: 'start', name: '村での暮らしはじめ', hint: '最初から', group: 'A' },
-    { id: 'area_forest', name: '始まりの森', hint: '村長の最初の依頼を達成', group: 'A' },
+    { id: 'area_forest', name: '始まりの森', hint: '最初から開かれている', group: 'A' }, // 段階3・便C：監査P-11(a)。森は初期解放（S.unlocks の初期値）であり依頼達成は条件ではないため実態へ修正
     { id: 'area_cave', name: '蒼の洞窟', hint: '森の守り龍を鎮める', group: 'A' },
-    { id: 'tools2', name: '農具グレード2', hint: '岩窟の地竜を鎮める', group: 'B', pendingNote: '実効果は農具の仕組みが出来るまで保留。いまは記録のみ' }, // 段階3修正便：監査B指摘7（幽霊解放の解消。加護「鉱石の恵み」と同じ保留表記）
-    { id: 'area_ruins', name: 'いにしえ遺跡', hint: '洞窟の地竜を鎮める', group: 'A' },
-    { id: 'agents', name: '調合（農業資材）', hint: '遺跡の解放', group: 'B' },
-    { id: 'area_snow', name: '白雪の雪原', hint: '遺跡の砂の龍を鎮める', group: 'A' },
-    { id: 'tools3', name: '農具グレード3', hint: '雪原の解放', group: 'B' },
-    { id: 'area_root', name: '根の国', hint: '雪原の白雪の龍を鎮める', group: 'A' },
-    { id: 'dream', name: '夢の底', hint: '実りの間で最古の守り龍の試練を越える', group: 'A' },
-    { id: 'ending', name: '実りの果実の目覚め', hint: '夢の底で黒幕を追い払う', group: 'A' },
-    { id: 'recipe_warm', name: 'レシピ：温もりスープ', hint: 'ひのたま実を出荷', group: 'C' },
-    { id: 'recipe_moon', name: 'レシピ：月光茶', hint: '月読茸を出荷', group: 'C' },
-    { id: 'recipe_buff1', name: 'レシピ：バフ料理', hint: 'ドラゴンペッパーを出荷', group: 'C' },
-    { id: 'recipe_flour', name: 'レシピ：粉もの料理', hint: '遺跡の解放後、麦を出荷', group: 'C' },
-    { id: 'decor', name: '家の飾り', hint: '絆Lv2', group: 'D' },
-    { id: 'livestock', name: '畜産（家畜小屋）', hint: '村長の依頼「小屋を直そう」を達成', group: 'D' },
-    { id: 'fishing', name: '釣り', hint: '村長の依頼「釣りの手ほどき」で竿を受け取る', group: 'D' },
-    { id: 'furn_storage', name: '家具レシピ：共有倉庫', hint: '依頼を3回達成', group: 'D' },
-    { id: 'furn_kitchen', name: '家具レシピ：調理台', hint: '累計出荷15個', group: 'D' },
-    { id: 'furn_bookshelf', name: '家具レシピ：本棚', hint: '絆Lv3', group: 'D' },
-    { id: 'furn_painting', name: '家具レシピ：壁の絵画', hint: '絆Lv2', group: 'D' },
-    { id: 'furn_cushion', name: '家具レシピ：クッション', hint: '畜産の解放', group: 'D' },
-    { id: 'furn_tapestry', name: '家具レシピ：タペストリー', hint: '家畜を2頭迎える', group: 'D' },
-    { id: 'furn_shelf', name: '家具レシピ：壁の棚', hint: '蒼の洞窟の解放', group: 'D' },
-    { id: 'furn_lamp', name: '家具レシピ：壁掛けランプ', hint: 'いにしえ遺跡の解放', group: 'D' },
-    { id: 'contest', name: '品評会', hint: '各季節の最終日', group: 'D' }
+    { id: 'tools2', name: '農具グレード2', hint: '岩窟の地竜の加護「鉱石の恵み」を受ける（お店で剣を鍛えられる）。農具そのものは変わらない', group: 'B' }, // 段階3・便E：実体化（お店の鍛冶で剣を1段強化）。便C申し送り1どおり phantom／pendingNote を外し ✅ 表示とカウントへ復帰。ヒントは P-11(b) の加護側表現を保ちつつ実態（鍛冶が開くこと）を足した／段階3・便E修正便（監査E-1）：ノード名は設計正本（03 §13）の名称のため変更せず、ヒント末尾に「農具そのものは変わらない」を足して名称と実体（剣の鍛冶）の不一致を文案側で是正した（精査記録は STAGE3-E-REPORT 修正便の節）
+    { id: 'area_ruins', name: 'いにしえ遺跡', hint: '洞窟の地竜を鎮める', group: 'A', phantom: true }, // 段階3・便C：遺跡エリアは未実装のため phantom 格下げ（解放の記録 S.unlocks 自体は従来どおり残す）
+    { id: 'agents', name: '調合（農業資材）', hint: 'いにしえ遺跡の解放', group: 'B', phantom: true },
+    { id: 'area_snow', name: '白雪の雪原', hint: '遺跡の砂の龍を鎮める', group: 'A', phantom: true },
+    { id: 'tools3', name: '農具グレード3', hint: '白雪の雪原の解放', group: 'B', phantom: true },
+    { id: 'area_root', name: '根の国', hint: '雪原の白雪の龍を鎮める', group: 'A', phantom: true },
+    { id: 'dream', name: '夢の底', hint: '実りの間で最古の守り龍の試練を越える', group: 'A', phantom: true },
+    { id: 'ending', name: '実りの果実の目覚め', hint: '夢の底で黒幕を追い払う', group: 'A', phantom: true },
+    { id: 'recipe_warm', name: 'レシピ：温もりスープ', hint: 'ひのたま実を出荷', group: 'C', phantom: true },
+    { id: 'recipe_moon', name: 'レシピ：月光茶', hint: '月読茸を出荷', group: 'C', phantom: true },
+    { id: 'recipe_buff1', name: 'レシピ：バフ料理', hint: 'ドラゴンペッパーを出荷', group: 'C', phantom: true },
+    { id: 'recipe_flour', name: 'レシピ：粉もの料理', hint: '遺跡の解放後、麦を出荷', group: 'C', phantom: true },
+    { id: 'decor', name: '家の飾り', hint: '絆Lv2', group: 'D', phantom: true },
+    { id: 'livestock', name: '畜産（家畜小屋）', hint: '村長の依頼「小屋を直そう」を達成', group: 'D', phantom: true },
+    { id: 'fishing', name: '釣り', hint: '村長の依頼「釣りの手ほどき」で竿を受け取る', group: 'D', phantom: true },
+    { id: 'furn_storage', name: '家具レシピ：共有倉庫', hint: '依頼を3回達成', group: 'D', phantom: true },
+    { id: 'furn_kitchen', name: '家具レシピ：調理台', hint: '累計出荷15個', group: 'D', phantom: true },
+    { id: 'furn_bookshelf', name: '家具レシピ：本棚', hint: '絆Lv3', group: 'D', phantom: true },
+    { id: 'furn_painting', name: '家具レシピ：壁の絵画', hint: '絆Lv2', group: 'D', phantom: true },
+    { id: 'furn_cushion', name: '家具レシピ：クッション', hint: '畜産の解放', group: 'D', phantom: true },
+    { id: 'furn_tapestry', name: '家具レシピ：タペストリー', hint: '家畜を2頭迎える', group: 'D', phantom: true },
+    { id: 'furn_shelf', name: '家具レシピ：壁の棚', hint: '蒼の洞窟の解放', group: 'D', phantom: true },
+    { id: 'furn_lamp', name: '家具レシピ：壁掛けランプ', hint: 'いにしえ遺跡の解放', group: 'D', phantom: true },
+    { id: 'contest', name: '品評会', hint: '各季節の最終日', group: 'D', phantom: true }
   ];
   var NODE_BY_ID = {};
   NODE_DEFS.forEach(function (n) { NODE_BY_ID[n.id] = n; });
@@ -1773,8 +2021,12 @@
     S.unlocks[id] = true; save(); playSe('unlock');
     var extra = '';
     if (id === 'area_cave') extra = '（村の北西の岩場に、洞窟の口が開いた）'; // 段階3修正便：監査B指摘10（解放後の行き先案内）
+    if (id === 'tools2') extra = '（お店で剣を鍛えられるようになった。農具そのものは変わらない）'; // 段階3・便E修正便（監査E-1）：ノード名（正本名）はそのままに、解放トーストの隣で実体（剣の鍛冶）を伝える。加護名は入れない（加護との混同回避と、順次表示の順序判定を壊さないため）
     if (n.pendingNote) extra += '（' + n.pendingNote + '）';
-    toast('🎉 解放！「' + n.name + '」が開かれた' + extra);
+    // 段階3・便C：実体のないノード（phantom）は「開かれた」とは言わず、記録として記されたことだけを正直に伝える（監査P-01(b)）
+    // 段階3・便C修正便（監査C-2）：ボス決着では複数ノードが同期的に連続発火するため、通常 toast の即時上書きでは先の件が見えない。順次表示チャンネル（toastSeq）で1件ずつ流す
+    if (n.phantom) toastSeq('📜 「' + n.name + '」への道が記された（まだ見ぬ先 ― 実体はこれから）' + extra);
+    else toastSeq('🎉 解放！「' + n.name + '」が開かれた' + extra);
     if (typeof refreshCaveEntrance === 'function') refreshCaveEntrance(); // 便B：洞窟が開いたら入口の増水を引かせる
     return true;
   }
@@ -1803,14 +2055,21 @@
   // ---------- 解放マップ ----------
   function nodeRow(n) {
     if (n.group === 'D') return ''; // 段階4の領域は登録のみで非表示
+    // 段階3・便C：実体のないノード（phantom）は、記録（S.unlocks）があっても ✅ を付けず「まだ見ぬ先」に格下げする（監査P-01(b)）。
+    // 記録済みのものは到達の記念として名前と「記録はあるが実体はない」旨を出し、未記録のものは従来どおり名前を伏せる
+    if (n.phantom) {
+      if (S.unlocks[n.id]) return '<div class="qrow dim"><b>🌫 ' + n.name + '（まだ見ぬ先）</b><br><span class="dim">' + n.hint + ' ― 解放の記録はあるが、まだ実体はない' + (n.pendingNote ? '（' + n.pendingNote + '）' : '') + '</span></div>';
+      return '<div class="qrow dim"><b>🌫 まだ見ぬ先</b><br>ヒント：' + n.hint + '</div>';
+    }
     if (S.unlocks[n.id]) return '<div class="qrow done"><b>✅ ' + n.name + '</b><br><span class="dim">' + n.hint + (n.pendingNote ? '（' + n.pendingNote + '）' : '') + '</span></div>'; // 段階3修正便：保留ノードは解放済み表示にも断りを出す
-    if (n.group === 'C') return '<div class="qrow dim"><b>🔒 ？？？</b><br>まだ見ぬ実りの先にあるもの。ヒント：' + n.hint + '</div>';
     return '<div class="qrow dim"><b>🔒 ？？？</b><br>ヒント：' + n.hint + '</div>'; // 未解放は名前を伏せ、ヒントだけ出す
   }
   function openUnlockMap() {
     var shown = NODE_DEFS.filter(function (n) { return n.group !== 'D'; });
-    var done = shown.filter(function (n) { return S.unlocks[n.id]; }).length;
-    var h = '<p class="pnote">解放の連鎖 ― 開かれたもの ' + done + ' / ' + shown.length + '</p>';
+    var realShown = shown.filter(function (n) { return !n.phantom; }); // 段階3・便C：カウントは実体のあるノードだけで数える（監査P-01(b)）
+    var done = realShown.filter(function (n) { return S.unlocks[n.id]; }).length;
+    var h = '<p class="pnote">解放の連鎖 ― 開かれたもの ' + done + ' / ' + realShown.length + '</p>' +
+      '<p class="dim">「まだ見ぬ先」は、まだ実体のない行き先。開かれたものには数えていません。</p>';
     if (S.blessings.forest) h += '<p>🎉 加護「作物の恵み」：畑の作物がよく育つ（成長+10%）</p>';
     if (S.blessings.cave) h += '<p>🎉 加護「鉱石の恵み」：受けている（実効果は採掘の仕組みが出来るまで保留。いまは記録のみ）</p>';
     h += '<p>これまでの出荷実績：累計 ' + S.shipCount + ' 個</p><hr>';
@@ -1880,7 +2139,8 @@
     t03: [
       { sp: '村長エルダ', text: '畑の作法を教えておこう。まず空き地に近づいて「🪓 耕す」。次に「🌱 種をまく」、それから「💧 水をやる」。ここまでが1日の世話じゃ。' },
       { sp: '村長エルダ', text: '作物は、寝て朝を迎えると育つ。水をやり忘れた日は育たないから、寝る前の水やりを忘れずに。実ったら「🧺 収穫する」で籠いっぱいじゃ。' },
-      { sp: '村長エルダ', text: '畑に近づいたとき出る「土が元気」「少し疲れ」「土が疲れている」は、土の調子じゃ。同じ作物を続けて植えると土が疲れる。疲れたら、別の作物を植えるか、少し休ませておくれ。' }
+      { sp: '村長エルダ', text: '畑に近づいたとき出る「土が元気」「少し疲れ」「土が疲れている」は、土の調子じゃ。同じ作物を続けて植えると土が疲れる。疲れたら、別の作物を植えるか、少し休ませておくれ。' },
+      { sp: '村長エルダ', text: '畑の手前の縁にある色の帯も、土の調子じゃ。緑は元気、黄は少し疲れ、赤は疲れている。帯が短いほど疲れておる。水をやった後でも帯は見えるから、畑の様子は帯で確かめておくれ。' }
     ],
     t04: [
       { sp: '露天商ミント', text: 'いらっしゃい！　ここでは種を買って、育てた作物を売ることができるよ。上段が種のお買い物、下段が収穫物の買い取りね。' },
@@ -1920,6 +2180,12 @@
   function tutReadAll() { try { var d = JSON.parse(localStorage.getItem(TUT_KEY)); if (d && typeof d === 'object') return d; } catch (e) {} return {}; }
   function tutSeen(id) { return !!tutReadAll()[tutSeenKey(id)]; }
   function tutMark(id) { var d = tutReadAll(); d[tutSeenKey(id)] = true; try { localStorage.setItem(TUT_KEY, JSON.stringify(d)); } catch (e) {} }
+  // 段階3・便D修正便（監査D-5）：土の調子帯の凡例は T-03 の追加ページに入れたが、既読端末では自動表示されない。
+  // 既存プレイヤーへは「畑に近づいた初回だけ」1行トーストで届ける。一度出したら tfRemakeTut に印を残して二度と出さない（毎回出る煩わしさにしない）。
+  // T-03 をこれから読む新規プレイヤーはチュートリアル内で凡例に触れるため、endTutorial('t03') でも印を付けてトーストは出さない。
+  var SOIL_BAND_NOTE_KEY = 'soilBand1';
+  function soilBandNoteDone() { return !!tutReadAll()[SOIL_BAND_NOTE_KEY]; }
+  function soilBandNoteMark() { var d = tutReadAll(); d[SOIL_BAND_NOTE_KEY] = true; try { localStorage.setItem(TUT_KEY, JSON.stringify(d)); } catch (e) {} }
   // 経過措置（§5.2）：導入を見終わった旧セーブでは T-01／T-02 を既読扱いで初期化する（キー自体が無い初回のみ）
   function tutLegacyInit() {
     var has = false; try { has = localStorage.getItem(TUT_KEY) != null; } catch (e) {}
@@ -1985,6 +2251,7 @@
     tutIdx = -1; tutId = null; tutAfter = null; tutMarkOnEnd = true;
     tutCooldownUntil = Date.now() + 900; // 1件終わるごとに通常プレイへ戻す（連続表示しない。§5.4-5）
     if (mark) tutMark(id);
+    if (id === 't03') soilBandNoteMark(); // 便D修正便（監査D-5）：T-03 を読んだ端末には帯の凡例トーストを出さない
     closePanel();
     if (cb) cb(); // パネル系は終了後に本来のパネルを開き直す
   }
@@ -2039,6 +2306,8 @@
   function tutProximityCheck() {
     if (tutIdx >= 0 || tutSuppressed()) return;
     var mc = myChar();
+    // 便D修正便（監査D-5）：T-03 既読の既存プレイヤーへ、畑に近づいた初回だけ土の調子帯の凡例を1行トーストで届ける
+    if (tutSeen('t03') && !soilBandNoteDone()) { for (var si = 0; si < PLOTS.length; si++) { if (Math.hypot(mc.x - PLOTS[si].x, mc.z - PLOTS[si].z) < 1.9) { soilBandNoteMark(); toast('🌱 畑の手前の縁にある色の帯は土の調子。緑は元気、黄は少し疲れ、赤は疲れているよ'); break; } } }
     if (!tutSeen('t03')) { for (var i = 0; i < PLOTS.length; i++) { if (Math.hypot(mc.x - PLOTS[i].x, mc.z - PLOTS[i].z) < 1.9) { queueTutorial('t03'); break; } } }
     if (!tutSeen('t09')) { if (Math.hypot(mc.x - HOME_FRONT.x, mc.z - HOME_FRONT.z) < 2.5) queueTutorial('t09'); }
     if (!tutSeen('t07') && curArea === 'forest') queueTutorial('t07'); // W3：t07 は森ダンジョンへ入った時に発火する
@@ -2070,6 +2339,7 @@
       boyStats.rp = boyStats.rpMax; if (boyStats.hp < boyStats.hpMax) boyStats.hp = Math.min(boyStats.hpMax, boyStats.hp + 30);
       respawnEnemies();
       if (S.route) S.route.gather = {}; // 段階3・便A：採取ポイントは睡眠で復活する（ROUTE-DUNGEON §1.3）
+      ensureDaily(); // 段階3・便D：日付が変わったので今日の反復依頼を決定的に生成する（03 §11 の日替わり）
       setTime('morning');
       updateHUD(); save();
       fade.style.opacity = '0';
@@ -2171,7 +2441,8 @@
       if (t.ch === mc) return; // 自分が操作しているキャラには話しかけない
       var d = Math.hypot(mc.x - t.ch.x, mc.z - t.ch.z);
       if (d < 2.3) consider(d, '💬 ' + t.def.name + 'と話す', function () {
-        var line = t.def.lines[t.lineIdx % t.def.lines.length]; t.lineIdx++;
+        var lines = npcCurrentLines(t.def); // 段階3・便D：時事の1文を含む現在の会話プール（順送り構造は従来どおり）
+        var line = lines[t.lineIdx % lines.length]; t.lineIdx++;
         openPanel(t.def.name, '<p>' + line + '</p>');
       });
     });
@@ -2206,7 +2477,7 @@
         var bd = Math.hypot(mc.x - be.x, mc.z - be.z);
         if (bd < 3.6) consider(bd, '💬 ' + be.def.name + 'と話す', function () {
           var lines = be.areaId === 'cave'
-            ? ['……お主か。頭の中の霧が、ようやく晴れたわい。', '加護『鉱石の恵み』は授けておる。鉱石を掘る仕組みが整えば、きっと役に立つはずじゃ。', '遺跡への道を塞いでいた砂嵐も、収まったはずじゃ。']
+            ? ['……お主か。頭の中の霧が、ようやく晴れたわい。', '加護『鉱石の恵み』は授けておる。鉱石を掘る仕組みが整えば、きっと役に立つはずじゃ。', '……だが、遺跡への道は、まだ深い眠りの中じゃ。'] // 段階3・便C修正便（監査C-3）：旧台詞（嵐が収まった＝行ける、という示唆）は実体のない遺跡の解放を示唆するため、行ける／行けないを断定しない文案へ差し替え（精査記録は STAGE3-C-REPORT 修正便の節）
             : ['お主のおかげで、目が覚めた。森はもう大丈夫じゃ。', '加護『作物の恵み』は続いておる。畑の作物が、よく育つはずじゃ。', '洞窟口の水も引いたはずじゃ。だが、実りの果実はまだ眠ったままじゃ……。']; // 段階3修正便：封鎖の実物は増水なので台詞を水に統一（監査B指摘10）
           if (!be.talkIdx) be.talkIdx = 0;
           var line = lines[be.talkIdx % lines.length]; be.talkIdx++;
@@ -2269,6 +2540,7 @@
   // ---------- 初期化 ----------
   if (location.search.indexOf('fresh=1') >= 0) { try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(TUT_KEY); } catch (e) {} }
   load();
+  ensureDaily(); // 段階3・便D：新規セーブ（load が早期 return した場合）でも今日の反復依頼を用意する
   refreshCaveEntrance(); // 便B：ロードした解放状態を洞窟口の増水表示へ反映する
   tutLegacyInit(); // チュートリアル便：旧セーブ経過措置（導入済みなら T-01／T-02 を既読扱いで初期化）
   // 導入（初回のみ。検証用パラメータ使用時は流さない）
@@ -2454,7 +2726,21 @@
       hurt: function (d) { hurtPlayer(d || 999); },
       panelOpen: function () { return panelOpen; },
       endingState: function () { return { running: endingRunning, idx: endingIdx, phase: endingPhase }; },
-      plots: function () { return PLOTS.map(function (p) { return { x: p.x, z: p.z, st: p.st, crop: p.crop, prog: p.prog, watered: p.watered }; }); },
+      plots: function () { return PLOTS.map(function (p) { return { x: p.x, z: p.z, st: p.st, crop: p.crop, prog: p.prog, watered: p.watered, soilH: ensureSoil(p).health, band: p.soilBandMat ? ('#' + p.soilBandMat.color.getHexString()) : null }; }); },
+      // 段階3・便D 検収用：反復依頼の状態・生成の決定性・報告処理／NPC時事プール／土帯の強制設定を実コードで確認するためのフック
+      daily: function () { return syncClone(ensureDaily()); },
+      // 段階3・便E 検収用：鍛冶の状態・現在の剣ダメージ・鍛冶の実処理を実コードで確認するためのフック
+      forgeState: function () { return { forge: syncClone(S.forge), swordDamage: swordDamage(), def: { iron: FORGE_SWORD.iron, gold: FORGE_SWORD.gold, atkBefore: FORGE_SWORD.atkBefore, atkAfter: FORGE_SWORD.atkAfter }, tools2: !!S.unlocks.tools2 }; },
+      forgeSword: function () { var r = applyForgeSwordCore(); if (r.ok) { updateHUD(); save(); } return r; },
+      dailyGen: function (day) { var keep = S.day; var g = genDailyQuests(day); return g; },
+      dailyDeliver: function (i) { return applyDailyDeliverCore(i); },
+      dailyProgress: function (kind, area) { return dailyProgress(kind, area); },
+      soilBandNoteSeen: function () { return soilBandNoteDone(); }, // 便D修正便（監査D-5）検収用：帯の凡例トーストを既存プレイヤーへ出したか
+      tutSeenState: function () { return tutReadAll(); }, // 便D修正便検収用：端末単位の既読状態（tfRemakeTut）
+      slayOne: function (area) { var e = enemies.filter(function (x) { return !x.dead && !x.boss && !x.nest && (x.area || 'forest') === area; })[0]; if (e) killEnemy(e); return e ? e.kind : null; },
+      gatherOnce: function (pid) { return applyRouteGatherCore(pid); },
+      npcLines: function () { return npcs.map(function (n) { return { name: n.def.name, lines: npcCurrentLines(n.def) }; }); },
+      setSoilHealth: function (i, h) { if (PLOTS[i]) { ensureSoil(PLOTS[i]).health = h; refreshPlot(PLOTS[i]); } },
       girlPos: function () { return [girl.x, girl.z]; },
       // W4 検収用：同期のエリア対応（相方の所属・表示、自分の所属、敵スナップショットの購読状態、診断チップ）を読み取る
       day: function () { return S.day; },
@@ -3103,7 +3389,7 @@
       if (e.boss && (e.state === 'calmed' || e.state === 'idle')) return; // 森ボス便：待機中・鎮まった龍は攻撃対象にしない（祓いの二重発火防止）
       var dx = e.x - mc.x, dz = e.z - mc.z, d = Math.hypot(dx, dz);
       if (d < 2.8 && Math.abs(angDiff(mc.face, Math.atan2(dx, dz))) < 0.96) {
-        e.hp -= 12; playSe('hit');
+        e.hp -= swordDamage(); playSe('hit'); // 段階3・便E：剣ダメージは鍛冶状態で変わる（swordDamage に集約）
         var kb = 9 / Math.max(0.6, d);
         e.kvx += dx / Math.max(0.3, d) * kb * (e.kbMul || 1); e.kvz += dz / Math.max(0.3, d) * kb * (e.kbMul || 1);
         if (e.hp <= 0) { if (e.boss) purifyBoss(e); else if (e.nest) killNest(e); else killEnemy(e); }
@@ -3115,6 +3401,7 @@
   }
   function killEnemy(e) {
     e.dead = true; e.grp.visible = false; e.bar.visible = false;
+    dailyProgress('slay', e.area || 'forest'); // 段階3・便D：反復依頼（討伐）の進捗。killEnemy はホスト／ソロ権威の経路だけが通る（保存はこの後の save() が担う）
     var gain = e.def.money[0] + Math.floor(Math.random() * (e.def.money[1] - e.def.money[0] + 1));
     S.money += gain;
     var msg = e.def.name + 'を倒した！ ＋' + gain + 'G';
@@ -3208,13 +3495,14 @@
     bossDefeated(e.areaId); // 解放トーストはここで即時表示される（森→蒼の洞窟／洞窟→いにしえ遺跡）
     if (e.areaId === 'cave') {
       // 便B：洞窟の決着は森と独立したフロー（仮エンディングは発火しない）。加護「鉱石の恵み」は表示と記録のみ（S3-16 推奨どおり）
-      setTimeout(function () { toast('🎉 加護「鉱石の恵み」を受けた！（実効果は採掘の仕組みが出来てから。いまは記録のみ）'); }, 2600);
+      // 段階3・便C修正便（監査C-2）：解放トースト2件の後ろに順次表示チャンネルで並べる（旧 setTimeout の時刻ずらしは廃し、順序はキューが担保する）
+      toastSeq('🎉 加護「鉱石の恵み」を受けた！（実効果は採掘の仕組みが出来てから。いまは記録のみ）');
       setTimeout(function () { openCavePurifyPanel(); }, 3400);
     } else {
-      // 工程3：加護・龍鱗のトーストは解放トーストと上書きし合わないよう時間をずらす（第1幕パネルは従来どおり即時）
-      setTimeout(function () { toast('🎉 加護「作物の恵み」を受けた！'); }, 2600);
+      // 工程3：加護・龍鱗のトーストは解放トーストの後ろに順次表示チャンネルで並べる（便C修正便：旧 setTimeout の時刻ずらしから移行。第1幕パネルは従来どおり即時）
+      toastSeq('🎉 加護「作物の恵み」を受けた！');
       S.inv.dscale = (S.inv.dscale || 0) + 1;
-      setTimeout(function () { toast('🐉 龍鱗を手に入れた'); }, 5200);
+      toastSeq('🐉 龍鱗を手に入れた');
     }
     updateHUD(); save();
     if (typeof syncEnemyHpChangedCheck === 'function') syncEnemyHpChangedCheck();
@@ -3223,7 +3511,7 @@
   // 便B：地竜の祓い後の会話（1枚パネル。文面は作成→別立場の精査を通した。報告書に記録）
   function openCavePurifyPanel() {
     if (panelOpen) return;
-    openPanel('岩窟の地竜', '<p>……ああ。岩を砕く夢が、遠のいていく。</p><p>すまなかった。長く暗い夢に囚われておった。礼に、鉱石の恵みを授けよう。鉱石を掘る仕組みが整えば、恵みが実を結ぶはずじゃ。</p><p>遺跡への道を塞いでいた砂嵐も、収まったはずじゃ。……だが、実りの果実は、まだ眠ったままじゃ。</p>');
+    openPanel('岩窟の地竜', '<p>……ああ。岩を砕く夢が、遠のいていく。</p><p>すまなかった。長く暗い夢に囚われておった。礼に、鉱石の恵みを授けよう。鉱石を掘る仕組みが整えば、恵みが実を結ぶはずじゃ。</p><p>……だが、遺跡への道は、まだ深い眠りの中じゃ。実りの果実も、まだ眠ったままじゃ。</p>'); // 段階3・便C修正便（監査C-3）：同上（旧台詞の差し替え）
   }
 
   // ---------- 森ボス便・工程3：仮エンディング（ENDING-DRAFT §1／§3。文面は正本どおり） ----------
@@ -3408,6 +3696,16 @@
       });
       // 便B：巣は AI を回さず描画だけする（補充は caveNestTick の担当）
       if (e.nest) { e.tele.visible = false; e.line.visible = false; renderEnemy(e, 0, distP, dt); if (!inCurArea) hideEnemyVisuals(e); return; }
+      // 段階3・便C：初回ボス前会話中は「門前パック」の攻撃・接近を止める（監査P-16／RECHECK N2：会話中の放置で門前ゴーレムに削られた実測への対応）。
+      // 段階3・便C修正便（監査C-1）：対象定義を「龍の間中心からホーム6u以内」から「会話中エリアの通常敵すべて」へ広げた。
+      // 旧定義では森の最寄りホーム（スライム (2,-36.5)、中心から6.71）が範囲外だったが、森のボス前会話の発火位置（ボス正面 z≈-39.3）は
+      // そのスライムの索敵圏（5.0）の内側にあり、会話中8秒放置で HP100→70 の実測が出たため。会話は初回のみ・短時間で、
+      // 森の通常敵は全8体と少なく、エリア全停止の副作用は小さい（洞窟側の門前パックの合格挙動は対象が広がるだけで壊れない）。
+      // 追跡・予告・突進の途中で会話が始まった個体は徘徊（ホーム帰り）へ戻してから止める。会話が終われば（bossIntroIdx=-1）通常のAIに自動で戻る
+      if (!e.boss && typeof bossIntroIdx !== 'undefined' && bossIntroIdx >= 0 && (e.area || 'forest') === bossIntroAreaId) {
+        if (e.state !== 'roam') { e.state = 'roam'; e.t = 1; e.tx = e.home.x; e.tz = e.home.z; e.kvx = 0; e.kvz = 0; }
+        e.tele.visible = false; e.line.visible = false; renderEnemy(e, 0, distP, dt); if (!inCurArea) hideEnemyVisuals(e); return;
+      }
       // 森ボス便：idle／calmed の敵（待機中・鎮まった龍）は AI を回さず描画だけする
       if (e.boss && e.state === 'idle') checkBossTrigger(e);
       if (e.state === 'idle' || e.state === 'calmed') { e.tele.visible = false; e.line.visible = false; renderEnemy(e, 0, distP, dt); if (!inCurArea) hideEnemyVisuals(e); return; }
@@ -3749,7 +4047,7 @@
       plots: PLOTS.map(function (p) { return { st: p.st, crop: p.crop, prog: p.prog, watered: p.watered, soil: soilSnapshot(p) }; }),
       quests: syncClone(S.quests), unlockStrawberry: S.unlockStrawberry, unlocks: syncClone(S.unlocks),
       shipTotals: syncClone(S.shipTotals), shipCount: S.shipCount, blessings: syncClone(S.blessings), boss: syncClone(S.boss),
-      storySeen: syncClone(S.storySeen), flags: syncClone(S.flags), route: syncClone(S.route), money: S.money, inv: syncClone(S.inv),
+      storySeen: syncClone(S.storySeen), flags: syncClone(S.flags), route: syncClone(S.route), daily: syncClone(ensureDaily()), forge: syncClone(S.forge), money: S.money, inv: syncClone(S.inv),
       updatedAt: Date.now()
     };
   }
@@ -3944,7 +4242,7 @@
       syncSetCombatInfo('相方へ被弾を通知しました（' + dmg + ' ダメージ）');
     }).catch(function (e) { TFS.lastError = '被弾通知の送信失敗: ' + syncErrText(e); syncDiag(); });
   }
-  // ホスト側の attack 代理判定：ゲスト申告の位置・向きで、自分の doAttack と同じ扇形110°・半径2.8・ダメージ12・クールダウン相当（0.3秒未満の連投は棄却）で実行する
+  // ホスト側の attack 代理判定：ゲスト申告の位置・向きで、自分の doAttack と同じ扇形110°・半径2.8・ダメージ（swordDamage()＝鍛冶で変化）・クールダウン相当（0.3秒未満の連投は棄却）で実行する
   function syncApplyGuestAttack(ev) {
     if (!ev || typeof ev.x !== 'number' || typeof ev.z !== 'number' || typeof ev.face !== 'number') {
       syncSetEventInfo('attack 棄却：申告の形式が不正です');
@@ -3969,7 +4267,7 @@
       var dx = e.x - ev.x, dz = e.z - ev.z, d = Math.hypot(dx, dz);
       if (d < 2.8 && Math.abs(angDiff(ev.face, Math.atan2(dx, dz))) < 0.96) {
         hits++;
-        e.hp -= 12;
+        e.hp -= swordDamage(); // 段階3・便E：ゲストの攻撃もホストの共有の鍛冶状態で判定する（doAttack と同じ swordDamage）
         var kb = 9 / Math.max(0.6, d);
         e.kvx += dx / Math.max(0.3, d) * kb * (e.kbMul || 1); e.kvz += dz / Math.max(0.3, d) * kb * (e.kbMul || 1);
         if (e.hp <= 0) { if (e.boss) purifyBoss(e); else if (e.nest) killNest(e); else { kills++; killEnemy(e); } }
@@ -4080,6 +4378,10 @@
         if (d.flags && typeof d.flags === 'object') S.flags = syncClone(d.flags);
         // 段階3・便A：route はホスト権威（宝箱の二重取得・採取回数の二重消費を防ぐ。ROUTE-DUNGEON §5.3）。旧ホストのペイロードに無ければ現状維持
         if (d.route && typeof d.route === 'object') { S.route = ensureRouteState(syncClone(d.route)); refreshChestVisual(); }
+        // 段階3・便D：反復依頼（daily）もホスト権威（進捗・報告の二重適用を防ぐ）。旧ホストのペイロードに無ければ現状維持（ensureDaily が当日分を決定的生成するため実質一致する）
+        if (d.daily && typeof d.daily === 'object' && Array.isArray(d.daily.list)) S.daily = validateDaily(syncClone(d.daily)); // 便D修正便（監査D-3）：同期適用でも生成関数と突き合わせて検証する（unlocks／day はこの適用の前段でホスト値に揃っている）
+        // 段階3・便E：鍛冶の状態もホスト権威（剣はふたりで共有する1本の装備として扱い、両者の攻撃に同じく効く）。旧ホストのペイロードに無ければ現状維持
+        if (d.forge && typeof d.forge === 'object') S.forge = validateForge(d.forge); // 便E修正便（監査E-2）：同期適用でも unlocks（この適用の前段でホスト値に揃っている）と突き合わせて検証する
         if (typeof refreshCaveEntrance === 'function') refreshCaveEntrance(); // 便B：解放状態の適用に洞窟口の増水も追随させる
       }
       // ホストは money／inv 以外は受信値を適用しない（自分の書いたもののエコーで巻き戻らないように）
@@ -4154,6 +4456,30 @@
       } else {
         syncSetEventInfo('route_gather 棄却：' + rg.reason);
         syncNotifyGuest(ev, '⛏️ ' + rg.reason);
+      }
+    } else if (ev.type === 'daily_deliver') {
+      // 段階3・便D：ゲストの反復依頼の報告申告をホストが検証して適用する（deliver と同じ作法。達成不足・報告済みは棄却）
+      var dres = applyDailyDeliverCore(typeof ev.idx === 'number' ? ev.idx : -1);
+      if (dres.ok) {
+        updateHUD(); save();
+        syncSetEventInfo('daily_deliver 適用：' + (dres.title || ''));
+        syncNotifyGuest(ev, '✅ 報告が反映されました：' + (dres.title || '今日の依頼') + '（報酬 ' + dres.reward + 'G）');
+        toast('相方が今日の依頼を報告しました：' + (dres.title || ''));
+      } else {
+        syncSetEventInfo('daily_deliver 棄却：' + dres.reason);
+        syncNotifyGuest(ev, '❌ 報告できませんでした：' + dres.reason);
+      }
+    } else if (ev.type === 'forge_sword') {
+      // 段階3・便E：ゲストの鍛冶申告をホストが検証して適用する（deliver と同じ作法。素材・所持金はホストの共有 inv／money で判定し、二重消費を防ぐ）
+      var fres = applyForgeSwordCore();
+      if (fres.ok) {
+        updateHUD(); save();
+        syncSetEventInfo('forge_sword 適用：剣を鍛えた（攻撃 ' + swordDamage() + '）');
+        syncNotifyGuest(ev, '⚔️ 剣を鍛えました！ 攻撃 ' + FORGE_SWORD.atkBefore + ' → ' + FORGE_SWORD.atkAfter);
+        toast('相方が剣を鍛えました（攻撃 ' + swordDamage() + '）');
+      } else {
+        syncSetEventInfo('forge_sword 棄却：' + fres.reason);
+        syncNotifyGuest(ev, '⚔️ 鍛えられませんでした：' + fres.reason);
       }
     } else if (ev.type === 'deliver') {
       var res = applyDeliverCore(ev.qid);
@@ -4594,6 +4920,7 @@
     var n = r.gather[pointId] || 0;
     if (n >= ROUTE_GATHER_MAX) return { ok: false, reason: '今日はもう採取できない。明日また来よう。' };
     r.gather[pointId] = n + 1;
+    dailyProgress('mine', pointId.indexOf('cave_') === 0 ? 'cave' : 'forest'); // 段階3・便D：反復依頼（採掘）の進捗。この共通処理はホスト適用専用（ゲスト申告もここを通る）ため二重に数えない
     var got = pointId.indexOf('cave_') === 0
       ? (Math.random() < 0.3 ? 'ore_crystal' : 'ore_iron')
       : (Math.random() < 0.3 ? 'ore_copper' : 'wood');
