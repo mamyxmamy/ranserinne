@@ -234,8 +234,8 @@
       var t0 = seCtx.currentTime + (o.at || 0);
       var osc = seCtx.createOscillator(), g = seCtx.createGain();
       osc.type = o.type || 'sine';
-      osc.frequency.setValueAtTime(o.f0, t0);
-      if (o.f1) osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.f1), t0 + o.dur);
+      osc.frequency.setValueAtTime(o.f0 * (o.mul || 1), t0);
+      if (o.f1) osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.f1 * (o.mul || 1)), t0 + o.dur);
       var v = o.vol || 0.5;
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.exponentialRampToValueAtTime(v, t0 + 0.012);
@@ -254,14 +254,14 @@
       for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
       var src = seCtx.createBufferSource(); src.buffer = buf;
       var flt = seCtx.createBiquadFilter(); flt.type = o.ftype || 'lowpass';
-      flt.frequency.setValueAtTime(o.ff0 || 800, t0);
-      if (o.ff1) flt.frequency.exponentialRampToValueAtTime(Math.max(10, o.ff1), t0 + o.dur);
+      flt.frequency.setValueAtTime((o.ff0 || 800) * (o.mul || 1), t0);
+      if (o.ff1) flt.frequency.exponentialRampToValueAtTime(Math.max(10, o.ff1 * (o.mul || 1)), t0 + o.dur);
       var g = seCtx.createGain(); g.gain.value = o.vol || 0.4;
       src.connect(flt); flt.connect(g); g.connect(seMaster);
       src.start(t0);
     } catch (e) {}
   }
-  function playSe(name) {
+  function playSe(name, mul) { // 第2引数 mul はヒット系SE専用のピッチ揺らぎ倍率（JUICE。既存SEの呼び出しは不変）
     seCounts[name] = (seCounts[name] || 0) + 1; // 発火計測は有効/無効・再生可否によらず記録（検証フック）
     if (!seEnabled) return;
     if (!seEnsure() || seCtx.state !== 'running') return; // 未resume時は無音で素通り
@@ -272,7 +272,14 @@
         case 'water': seNoise({ dur: 0.42, vol: 0.32, ftype: 'bandpass', ff0: 2600, ff1: 900 }); break;
         case 'harvest': seTone({ f0: 659, dur: 0.09, type: 'triangle', vol: 0.4 }); seTone({ f0: 880, dur: 0.09, type: 'triangle', vol: 0.4, at: 0.07 }); seTone({ f0: 1047, dur: 0.14, type: 'triangle', vol: 0.42, at: 0.14 }); break;
         case 'sword': seNoise({ dur: 0.16, vol: 0.4, ftype: 'highpass', ff0: 900, ff1: 4200 }); break;
-        case 'hit': seTone({ f0: 190, f1: 70, dur: 0.11, type: 'square', vol: 0.3 }); seNoise({ dur: 0.08, vol: 0.35, ff0: 1200, ff1: 300 }); break;
+        case 'hit': seTone({ f0: 190, f1: 70, dur: 0.11, type: 'square', vol: 0.3, mul: mul }); seNoise({ dur: 0.08, vol: 0.35, ff0: 1200, ff1: 300, mul: mul }); break;
+        case 'hitSpear': seTone({ f0: 300, f1: 120, dur: 0.09, type: 'triangle', vol: 0.30, mul: mul }); seNoise({ dur: 0.06, vol: 0.30, ftype: 'bandpass', ff0: 2400, ff1: 700, mul: mul }); break;
+        case 'hitBoss': seTone({ f0: 140, f1: 55, dur: 0.14, type: 'square', vol: 0.34, mul: mul }); seNoise({ dur: 0.11, vol: 0.38, ff0: 900, ff1: 250, mul: mul }); seTone({ f0: 70, dur: 0.16, type: 'sine', vol: 0.22, mul: mul }); break;
+        case 'kill': seTone({ f0: 520, f1: 880, dur: 0.10, type: 'sine', vol: 0.26 }); seTone({ f0: 1047, dur: 0.14, type: 'triangle', vol: 0.22, at: 0.05 }); break;
+        case 'purify': [392, 523, 659, 784].forEach(function (f, i) { seTone({ f0: f, dur: 0.16, type: 'triangle', vol: 0.30, at: i * 0.07 }); }); seNoise({ dur: 0.25, vol: 0.20, ff0: 600, ff1: 200 }); break;
+        case 'nestHit': seTone({ f0: 160, f1: 80, dur: 0.09, type: 'triangle', vol: 0.32, mul: mul }); seNoise({ dur: 0.09, vol: 0.36, ff0: 700, ff1: 250, mul: mul }); break;
+        case 'nestBreak': seNoise({ dur: 0.28, vol: 0.40, ff0: 1000, ff1: 150 }); seTone({ f0: 98, f1: 49, dur: 0.22, type: 'triangle', vol: 0.30 }); seTone({ f0: 520, f1: 880, dur: 0.10, type: 'sine', vol: 0.26, at: 0.08 }); seTone({ f0: 1047, dur: 0.14, type: 'triangle', vol: 0.22, at: 0.13 }); break;
+        case 'spear': seNoise({ dur: 0.13, vol: 0.36, ftype: 'highpass', ff0: 1400, ff1: 5200 }); break;
         case 'hurt': seTone({ f0: 240, f1: 75, dur: 0.22, type: 'sawtooth', vol: 0.32 }); break;
         case 'coin': seTone({ f0: 988, dur: 0.07, type: 'sine', vol: 0.38 }); seTone({ f0: 1319, dur: 0.16, type: 'sine', vol: 0.38, at: 0.06 }); break;
         case 'unlock': [523, 659, 784, 1047].forEach(function (f, i) { seTone({ f0: f, dur: 0.16, type: 'triangle', vol: 0.4, at: i * 0.09 }); }); break;
@@ -372,6 +379,409 @@
       return { paused: a.paused, t: a.currentTime, vol: a.volume, loop: a.loop, match: !!(window.BGM && a.src === window.BGM[area]) };
     }
   };
+
+
+  // ---------- 攻撃ヒット感強化便（STAGE3-JUICE-DESIGN）：ヒット演出の共通基盤 ----------
+  // 変えるのは「当たった時の演出とフィードバック」だけ。攻撃モーション・当たり判定・ダメージ確定値・
+  // ノックバック（kb=9/d、ボス kbMul 0.25）・片手操作には一切触れない。全数値は JUICE_* 定数へ集約する。
+  // 時間の扱い（設計 §2.2）：ヒットストップは dt 倍率方式。停止・シェイク・フラッシュ・数字・粒子は実時間（rawDt）で進める。
+  var JUICE_HITSTOP_SCALE = 0.05;
+  var JUICE_HITSTOP_HIT_MS = 45, JUICE_HITSTOP_BOSS_MS = 60, JUICE_HITSTOP_NEST_MS = 30;
+  var JUICE_HITSTOP_KILL_MS = 90, JUICE_HITSTOP_PURIFY_MS = 140, JUICE_HITSTOP_NESTBREAK_MS = 120;
+  var JUICE_FLASH_DUR = 0.09, JUICE_FLASH_BOOST = 1.9, JUICE_FLASH_MIN_INTERVAL = 0.34;
+  var JUICE_POP_DUR = 0.16, JUICE_POP_SQUASH_XZ = 1.14, JUICE_POP_SQUASH_Y = 0.84, JUICE_POP_BOSS_MUL = 0.5;
+  var JUICE_NUM_LIFE = 0.70, JUICE_NUM_RISE = 0.55, JUICE_NUM_SIZE = 20, JUICE_NUM_SIZE_KILL = 26;
+  var JUICE_NUM_COLOR = '#ffffff', JUICE_NUM_COLOR_KILL = '#ffd94d', JUICE_NUM_EDGE = '#2b2118';
+  var JUICE_NUM_POOL = 16, JUICE_NUM_JITTER_X = 0.25, JUICE_NUM_FADE_START = 0.55;
+  var JUICE_PART_COUNT_HIT = 6, JUICE_PART_COUNT_BOSS = 8, JUICE_PART_COUNT_NEST = 5;
+  var JUICE_PART_COUNT_KILL = 14, JUICE_PART_COUNT_PURIFY = 26, JUICE_PART_COUNT_NESTBREAK = 20, JUICE_PART_COUNT_REMOTE = 4;
+  var JUICE_PART_LIFE_MIN = 0.28, JUICE_PART_LIFE_MAX = 0.45;
+  var JUICE_PART_SPEED_MIN = 2.2, JUICE_PART_SPEED_MAX = 3.4, JUICE_PART_GRAVITY = -4.0;
+  var JUICE_PART_SIZE_MIN = 0.06, JUICE_PART_SIZE_MAX = 0.11, JUICE_PART_MAX_ALIVE = 48;
+  var JUICE_DEATH_ORB_LIFE = 0.50, JUICE_DEATH_ORB_RISE = 0.7;
+  var JUICE_TRAUMA_HIT_BOSS = 0.30, JUICE_TRAUMA_KILL = 0.18, JUICE_TRAUMA_PURIFY = 0.55, JUICE_TRAUMA_NESTBREAK = 0.45;
+  var JUICE_TRAUMA_DECAY = 1.6, JUICE_SHAKE_MAX_X = 0.22, JUICE_SHAKE_MAX_Y = 0.14, JUICE_SHAKE_FREQ = 30;
+  var JUICE_SLASH_DUR_SWORD = 0.16, JUICE_SLASH_DUR_SPEAR = 0.18;
+  var JUICE_SLASH_SWEEP_SWORD = 0.60, JUICE_SLASH_SWEEP_SPEAR = 0.35, JUICE_SLASH_OPACITY = 0.75;
+  var JUICE_SE_PITCH_JITTER_MIN = 0.94, JUICE_SE_PITCH_JITTER_MAX = 1.06;
+  var JUICE_VIBE_KILL_MS = 15, JUICE_VIBE_PURIFY_MS = 35, JUICE_DROP_MOTE_LIFE = 0.45;
+  var JUICE_PREF_KEY = 'tfRemakeJuice';
+  var JUICE_PREF_DEFAULTS = { shake: 1.0, flash: true, numbers: true };
+  var juicePref = { shake: 1.0, flash: true, numbers: true };
+  try {
+    var jpSaved = JSON.parse(localStorage.getItem(JUICE_PREF_KEY));
+    if (jpSaved && typeof jpSaved === 'object') {
+      if (jpSaved.shake === 0 || jpSaved.shake === 0.5 || jpSaved.shake === 1) juicePref.shake = jpSaved.shake;
+      if (typeof jpSaved.flash === 'boolean') juicePref.flash = jpSaved.flash;
+      if (typeof jpSaved.numbers === 'boolean') juicePref.numbers = jpSaved.numbers;
+    }
+  } catch (e) {}
+  function juiceSavePref() { try { localStorage.setItem(JUICE_PREF_KEY, JSON.stringify(juicePref)); } catch (e) {} }
+  // 実行時状態（全て表示専用。敵AIの state・HP・同期ペイロード・セーブ形式には触れない）
+  var juiceNow = 0;               // 実時間の累積（rawDt 積算。フラッシュ再発火間隔の判定に使う）
+  var juiceTimeScale = 1.0;       // ヒットストップ中の dt 倍率
+  var juiceStopT = 0;             // ヒットストップ残り（実時間秒）
+  var juiceStopRank = 0;          // 停止中のティア優先度（これ以下は延長・再発火しない）
+  var juiceStopId = 0;            // 発火ID（最新のみ復帰権を持つ）
+  var juiceTrauma = 0;            // シェイク trauma（加算・上限1.0）
+  var juiceShakePhase = 0;        // シェイク位相（実時間で進める）
+  var juiceSwingTier = null;      // このスイングで蓄積した最高ティア
+  var juiceSwingWeapon = 'sword';
+  var juiceStats = { hits: 0, byTier: {}, seFired: {}, particlesSpawned: 0, particlesMaxAlive: 0, numbersSpawned: 0, orbsSpawned: 0, motesSpawned: 0, stopsFired: 0 };
+  var JUICE_TIER_RANK = { HIT: 1, HIT_NEST: 2, HIT_BOSS: 3, KILL: 4, NEST_BREAK: 5, PURIFY: 6, GUEST_REMOTE: 0 };
+  var JUICE_TIER_STOP_MS = { HIT: JUICE_HITSTOP_HIT_MS, HIT_BOSS: JUICE_HITSTOP_BOSS_MS, HIT_NEST: JUICE_HITSTOP_NEST_MS, KILL: JUICE_HITSTOP_KILL_MS, PURIFY: JUICE_HITSTOP_PURIFY_MS, NEST_BREAK: JUICE_HITSTOP_NESTBREAK_MS, GUEST_REMOTE: 0 };
+  var JUICE_TIER_TRAUMA = { HIT_BOSS: JUICE_TRAUMA_HIT_BOSS, KILL: JUICE_TRAUMA_KILL, PURIFY: JUICE_TRAUMA_PURIFY, NEST_BREAK: JUICE_TRAUMA_NESTBREAK };
+  var JUICE_TIER_PARTS = { HIT: JUICE_PART_COUNT_HIT, HIT_BOSS: JUICE_PART_COUNT_BOSS, HIT_NEST: JUICE_PART_COUNT_NEST, KILL: JUICE_PART_COUNT_KILL, PURIFY: JUICE_PART_COUNT_PURIFY, NEST_BREAK: JUICE_PART_COUNT_NESTBREAK, GUEST_REMOTE: JUICE_PART_COUNT_REMOTE };
+  function juiceEaseOutBack(p) { var c = 1.70158; var q = p - 1; return 1 + (c + 1) * q * q * q + c * q * q; }
+  function juiceEaseOutCubic(p) { return 1 - Math.pow(1 - p, 3); }
+  // ポップの現在スケール（rest=1）。juicePopT は残り時間（実時間で juiceTickTimers が減らす）
+  function juicePopScale(e) {
+    if (!e || !(e.juicePopT > 0)) return null;
+    var p = 1 - Math.max(0, e.juicePopT) / JUICE_POP_DUR;
+    var v = juiceEaseOutBack(Math.min(1, p));
+    var mul = e.boss ? JUICE_POP_BOSS_MUL : 1;
+    var sxz = 1 + (JUICE_POP_SQUASH_XZ - 1) * mul * (1 - v);
+    var sy = 1 + (JUICE_POP_SQUASH_Y - 1) * mul * (1 - v);
+    return { xz: sxz, y: sy };
+  }
+  // フラッシュ強度 0..1（juiceFlashT は残り時間）
+  function juiceFlashK(e) {
+    if (!e || !(e.juiceFlashT > 0) || !juicePref.flash) return 0;
+    return Math.max(0, Math.min(1, e.juiceFlashT / JUICE_FLASH_DUR));
+  }
+  // ---- 粒子プール（八面体の単色メッシュ。新規テクスチャなし。生成／破棄はヒット毎に行わない） ----
+  var juiceParts = null; // 遅延初期化（scene 確定後・初回ヒット時）
+  function juicePartsInit() {
+    if (juiceParts) return juiceParts;
+    juiceParts = [];
+    try {
+      var geo = new THREE.OctahedronGeometry(1, 0);
+      for (var i = 0; i < JUICE_PART_MAX_ALIVE; i++) {
+        var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1 }));
+        m.visible = false; scene.add(m);
+        juiceParts.push({ mesh: m, active: false, t: 0, life: 0.3, vx: 0, vy: 0, vz: 0, spin: 0, born: 0 });
+      }
+    } catch (e) { juiceParts = []; }
+    return juiceParts;
+  }
+  function juiceSpawnParticles(x, y, z, count, weaponKind, isNest) {
+    try {
+      var pool = juicePartsInit();
+      if (!pool.length) return;
+      var wcol = weaponKind === 'spear' ? 0xffe9a8 : 0xbfe8ff;
+      for (var n = 0; n < count; n++) {
+        var slot = null, oldest = null;
+        for (var i = 0; i < pool.length; i++) {
+          if (!pool[i].active) { slot = pool[i]; break; }
+          if (!oldest || pool[i].born < oldest.born) oldest = pool[i];
+        }
+        if (!slot) slot = oldest; // 上限超過は古い順に再利用
+        if (!slot) return;
+        var ang = Math.random() * Math.PI * 2;
+        var spd = JUICE_PART_SPEED_MIN + Math.random() * (JUICE_PART_SPEED_MAX - JUICE_PART_SPEED_MIN);
+        slot.active = true; slot.t = 0; slot.born = juiceNow;
+        slot.life = JUICE_PART_LIFE_MIN + Math.random() * (JUICE_PART_LIFE_MAX - JUICE_PART_LIFE_MIN);
+        slot.vx = Math.cos(ang) * spd * 0.8; slot.vz = Math.sin(ang) * spd * 0.8;
+        slot.vy = spd * 0.4 + Math.random() * 0.8; // 上向きバイアス 0.4
+        slot.spin = 4 + Math.random() * 6;
+        var sz = JUICE_PART_SIZE_MIN + Math.random() * (JUICE_PART_SIZE_MAX - JUICE_PART_SIZE_MIN);
+        slot.mesh.scale.set(sz, sz, sz);
+        slot.mesh.position.set(x, y, z);
+        slot.mesh.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+        var col;
+        if (isNest) col = Math.random() < 0.5 ? 0x9a7b4f : 0x6e5636; // 巣だけ土色チップ
+        else { var r = Math.random(); col = r < 0.3 ? 0xffffff : (r < 0.6 ? 0xffe66d : wcol); } // 星6割・武器色4割
+        slot.mesh.material.color.setHex(col);
+        slot.mesh.material.opacity = 1;
+        slot.mesh.visible = true;
+        juiceStats.particlesSpawned++;
+      }
+      var alive = 0; for (var j = 0; j < pool.length; j++) if (pool[j].active) alive++;
+      if (alive > juiceStats.particlesMaxAlive) juiceStats.particlesMaxAlive = alive;
+    } catch (e) {}
+  }
+  // ---- 撃破の光の玉＋ドロップモート（単色メッシュの小プール） ----
+  var juiceOrbs = null, juiceMotes = null;
+  function juiceOrbsInit() {
+    if (juiceOrbs) return;
+    juiceOrbs = []; juiceMotes = [];
+    try {
+      var og = new THREE.SphereGeometry(0.34, 12, 10);
+      for (var i = 0; i < 6; i++) {
+        var om = new THREE.Mesh(og, new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0, depthWrite: false }));
+        om.visible = false; scene.add(om);
+        juiceOrbs.push({ mesh: om, active: false, t: 0, x: 0, z: 0, big: false });
+      }
+      var mg = new THREE.OctahedronGeometry(0.11, 0);
+      for (var j = 0; j < 6; j++) {
+        var mm = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ color: 0xffd94d, transparent: true, opacity: 1 }));
+        mm.visible = false; scene.add(mm);
+        juiceMotes.push({ mesh: mm, active: false, t: 0, x0: 0, y0: 0, z0: 0 });
+      }
+    } catch (e) { juiceOrbs = []; juiceMotes = []; }
+  }
+  function juiceDeathBurst(e, big) { // §3.7：全種共通の光バースト（光の玉）。粒子は juiceHit 側のティア数が担う
+    try {
+      if (!e) return;
+      juiceOrbsInit();
+      if (!juiceOrbs || !juiceOrbs.length) return;
+      var slot = null;
+      for (var i = 0; i < juiceOrbs.length; i++) if (!juiceOrbs[i].active) { slot = juiceOrbs[i]; break; }
+      if (!slot) slot = juiceOrbs[0];
+      slot.active = true; slot.t = 0; slot.x = e.x; slot.z = e.z; slot.big = !!big;
+      var sc = big ? 2.1 : 1.25;
+      slot.mesh.scale.set(sc, sc, sc);
+      slot.mesh.position.set(e.x, e.boss ? 1.7 : 0.65, e.z);
+      slot.mesh.visible = true;
+      juiceStats.orbsSpawned++;
+    } catch (err) {}
+  }
+  function juiceDropMote(e) { // §3.8（推奨）：撃破位置からプレイヤーへ弧を描いて飛ぶ金のモート1個
+    try {
+      if (!e) return;
+      juiceOrbsInit();
+      if (!juiceMotes || !juiceMotes.length) return;
+      var slot = null;
+      for (var i = 0; i < juiceMotes.length; i++) if (!juiceMotes[i].active) { slot = juiceMotes[i]; break; }
+      if (!slot) return;
+      slot.active = true; slot.t = 0; slot.x0 = e.x; slot.y0 = 0.7; slot.z0 = e.z;
+      slot.mesh.position.set(e.x, 0.7, e.z);
+      slot.mesh.visible = true;
+      juiceStats.motesSpawned++;
+    } catch (err) {}
+  }
+  // ---- ダメージ数字（DOMプール。新規テクスチャ・新規フォントなし） ----
+  var juiceNumPool = null;
+  function juiceNumsInit() {
+    if (juiceNumPool) return juiceNumPool;
+    juiceNumPool = [];
+    try {
+      var wrap = document.createElement('div');
+      wrap.id = 'juiceNums';
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:12;pointer-events:none;overflow:hidden;';
+      document.body.appendChild(wrap);
+      for (var i = 0; i < JUICE_NUM_POOL; i++) {
+        var el = document.createElement('div');
+        el.style.cssText = 'position:absolute;left:0;top:0;display:none;font-weight:800;white-space:nowrap;transform:translate(-50%,-100%);text-shadow:-1.5px 0 0 ' + JUICE_NUM_EDGE + ',1.5px 0 0 ' + JUICE_NUM_EDGE + ',0 -1.5px 0 ' + JUICE_NUM_EDGE + ',0 1.5px 0 ' + JUICE_NUM_EDGE + ',0 2px 6px rgba(0,0,0,.45);';
+        wrap.appendChild(el);
+        juiceNumPool.push({ el: el, active: false, t: 0, x: 0, y: 0, z: 0, born: 0 });
+      }
+    } catch (e) { juiceNumPool = []; }
+    return juiceNumPool;
+  }
+  function juiceSpawnNumber(x, y, z, dmg, isKill) {
+    try {
+      if (!juicePref.numbers) return;
+      var pool = juiceNumsInit();
+      if (!pool.length) return;
+      var slot = null, oldest = null;
+      for (var i = 0; i < pool.length; i++) {
+        if (!pool[i].active) { slot = pool[i]; break; }
+        if (!oldest || pool[i].born < oldest.born) oldest = pool[i];
+      }
+      if (!slot) slot = oldest; // 同時上限超過は古いものから消して再利用（キューは作らない）
+      if (!slot) return;
+      slot.active = true; slot.t = 0; slot.born = juiceNow;
+      slot.x = x + (Math.random() * 2 - 1) * JUICE_NUM_JITTER_X;
+      slot.y = y; slot.z = z;
+      slot.el.textContent = String(dmg);
+      slot.el.style.fontSize = (isKill ? JUICE_NUM_SIZE_KILL : JUICE_NUM_SIZE) + 'px';
+      slot.el.style.color = isKill ? JUICE_NUM_COLOR_KILL : JUICE_NUM_COLOR;
+      slot.el.style.opacity = '1';
+      slot.el.style.display = 'block';
+      juiceStats.numbersSpawned++;
+    } catch (e) {}
+  }
+  // ---- 単一入口 juiceHit（設計 §2.1）：敵ごとの演出は即時、スイング単位の演出は蓄積して juiceCommitSwing で1回だけ発火 ----
+  function juiceHit(tier, e, dmg, weaponKind, hitPos) {
+    try {
+      if (!e) return;
+      juiceStats.hits++; juiceStats.byTier[tier] = (juiceStats.byTier[tier] || 0) + 1;
+      var px = hitPos && typeof hitPos.x === 'number' ? hitPos.x : e.x;
+      var pz = hitPos && typeof hitPos.z === 'number' ? hitPos.z : e.z;
+      var partY = e.boss ? 1.6 : (e.nest ? 0.8 : 0.6);
+      var numY = e.boss ? 5.75 : (e.nest ? 2.15 : 1.9);
+      // フラッシュ（敵ごと。頻度ガードつき）
+      if (juicePref.flash && juiceNow - (e._juiceFlashAt || -99) >= JUICE_FLASH_MIN_INTERVAL) {
+        if (!(e.juiceFlashT > 0) && e.body && e.body.material && e.body.material.color && !e.billboard) {
+          try { e._juiceBaseHex = e.body.material.color.getHex(); } catch (err) {}
+        }
+        e.juiceFlashT = JUICE_FLASH_DUR;
+        e._juiceFlashAt = juiceNow;
+      }
+      // スカッシュポップ（敵ごと。巣は対象外）
+      if (!e.nest) e.juicePopT = JUICE_POP_DUR;
+      // 粒子（敵ごと）
+      var pc = JUICE_TIER_PARTS[tier] || 0;
+      if (pc > 0) juiceSpawnParticles(px, partY, pz, pc, weaponKind, !!e.nest);
+      // ダメージ数字（敵ごと。GUEST_REMOTE では出さない）
+      if (tier !== 'GUEST_REMOTE' && typeof dmg === 'number') {
+        juiceSpawnNumber(px, numY, pz, dmg, tier === 'KILL' || tier === 'PURIFY' || tier === 'NEST_BREAK');
+      }
+      // スイング単位の蓄積（GUEST_REMOTE はスイング演出を持たない）
+      if (tier !== 'GUEST_REMOTE') {
+        if (!juiceSwingTier || (JUICE_TIER_RANK[tier] || 0) > (JUICE_TIER_RANK[juiceSwingTier] || 0)) juiceSwingTier = tier;
+        if (weaponKind) juiceSwingWeapon = weaponKind;
+      }
+    } catch (err) {}
+  }
+  function juiceStartHitstop(tier) {
+    var ms = JUICE_TIER_STOP_MS[tier] || 0;
+    if (!(ms > 0)) return;
+    var rank = JUICE_TIER_RANK[tier] || 0;
+    if (juiceStopT > 0 && rank <= juiceStopRank) return; // 停止中は同ティア以下で延長・再発火しない
+    juiceStopT = ms / 1000; juiceStopRank = rank; juiceStopId++;
+    juiceTimeScale = JUICE_HITSTOP_SCALE;
+    juiceStats.stopsFired++;
+  }
+  function juiceCommitSwing() { // 1スイング1回だけ：ヒットストップ／シェイク／ヒットSE／バイブ
+    try {
+      var tier = juiceSwingTier;
+      juiceSwingTier = null;
+      if (!tier) return;
+      var wk = juiceSwingWeapon;
+      juiceStartHitstop(tier);
+      var tr = JUICE_TIER_TRAUMA[tier] || 0;
+      if (tr > 0) juiceTrauma = Math.min(1, juiceTrauma + tr);
+      var jit = JUICE_SE_PITCH_JITTER_MIN + Math.random() * (JUICE_SE_PITCH_JITTER_MAX - JUICE_SE_PITCH_JITTER_MIN);
+      function fire(name, mul) { juiceStats.seFired[name] = (juiceStats.seFired[name] || 0) + 1; playSe(name, mul); }
+      if (tier === 'PURIFY') { fire('hitBoss', jit); fire('purify'); }
+      else if (tier === 'NEST_BREAK') { fire('nestHit', jit); fire('nestBreak'); }
+      else if (tier === 'KILL') { fire(wk === 'spear' ? 'hitSpear' : 'hit', jit); fire('kill'); }
+      else if (tier === 'HIT_BOSS') { fire('hitBoss', jit); }
+      else if (tier === 'HIT_NEST') { fire('nestHit', jit); }
+      else if (tier === 'HIT') { fire(wk === 'spear' ? 'hitSpear' : 'hit', jit); }
+      if (juicePref.shake > 0 && typeof navigator !== 'undefined' && navigator.vibrate) {
+        try { if (tier === 'KILL') navigator.vibrate(JUICE_VIBE_KILL_MS); else if (tier === 'PURIFY') navigator.vibrate(JUICE_VIBE_PURIFY_MS); } catch (err) {}
+      }
+    } catch (err) {}
+  }
+  // 実時間タイマの更新（animate 冒頭。dt を決める前に呼ぶ）
+  function juiceTickTimers(rawDt) {
+    juiceNow += rawDt;
+    if (juiceStopT > 0) {
+      juiceStopT -= rawDt;
+      if (juiceStopT <= 0) { juiceStopT = 0; juiceStopRank = 0; juiceTimeScale = 1.0; }
+    } else if (juiceTimeScale !== 1.0) juiceTimeScale = 1.0;
+    if (juiceTrauma > 0) juiceTrauma = Math.max(0, juiceTrauma - JUICE_TRAUMA_DECAY * rawDt);
+    juiceShakePhase += rawDt * JUICE_SHAKE_FREQ;
+    if (typeof enemies !== 'undefined' && enemies) {
+      for (var i = 0; i < enemies.length; i++) {
+        var e = enemies[i];
+        if (e.juiceFlashT > 0) e.juiceFlashT = Math.max(0, e.juiceFlashT - rawDt);
+        if (e.juicePopT > 0) e.juicePopT = Math.max(0, e.juicePopT - rawDt);
+      }
+    }
+  }
+  // 描画系の更新（カメラ確定後に呼ぶ。粒子・光の玉・モート・数字は実時間で進める）
+  var juiceProjVec = null;
+  function juiceTickVisuals(rawDt) {
+    try {
+      if (juiceParts) {
+        for (var i = 0; i < juiceParts.length; i++) {
+          var p = juiceParts[i];
+          if (!p.active) continue;
+          p.t += rawDt;
+          if (p.t >= p.life) { p.active = false; p.mesh.visible = false; continue; }
+          p.vy += JUICE_PART_GRAVITY * rawDt;
+          p.mesh.position.x += p.vx * rawDt;
+          p.mesh.position.y += p.vy * rawDt;
+          p.mesh.position.z += p.vz * rawDt;
+          if (p.mesh.position.y < 0.05) p.mesh.position.y = 0.05;
+          p.mesh.rotation.y += p.spin * rawDt; p.mesh.rotation.x += p.spin * 0.7 * rawDt;
+          var pk = p.t / p.life;
+          p.mesh.material.opacity = pk > 0.6 ? 1 - (pk - 0.6) / 0.4 : 1;
+        }
+      }
+      if (juiceOrbs) {
+        for (var oi = 0; oi < juiceOrbs.length; oi++) {
+          var o = juiceOrbs[oi];
+          if (!o.active) continue;
+          o.t += rawDt;
+          var ok = o.t / JUICE_DEATH_ORB_LIFE;
+          if (ok >= 1) { o.active = false; o.mesh.visible = false; continue; }
+          o.mesh.position.y = (o.big ? 1.2 : 0.65) + JUICE_DEATH_ORB_RISE * juiceEaseOutCubic(ok);
+          o.mesh.material.opacity = 0.85 * (1 - ok);
+          var osc = (o.big ? 2.1 : 1.25) * (1 + ok * 0.5);
+          o.mesh.scale.set(osc, osc, osc);
+        }
+      }
+      if (juiceMotes) {
+        var mc = (typeof myChar === 'function') ? myChar() : null;
+        for (var mi = 0; mi < juiceMotes.length; mi++) {
+          var mo = juiceMotes[mi];
+          if (!mo.active) continue;
+          mo.t += rawDt;
+          var mk = mo.t / JUICE_DROP_MOTE_LIFE;
+          if (mk >= 1 || !mc) { mo.active = false; mo.mesh.visible = false; continue; }
+          mo.mesh.position.x = mo.x0 + (mc.x - mo.x0) * mk * mk;
+          mo.mesh.position.z = mo.z0 + (mc.z - mo.z0) * mk * mk;
+          mo.mesh.position.y = mo.y0 + Math.sin(mk * Math.PI) * 0.8 + mk * 0.4;
+          mo.mesh.rotation.y += rawDt * 9;
+        }
+      }
+      if (juiceNumPool && !juicePref.numbers) {
+        // J-AUDIT-1 修正：数字OFF時は表示中スロットを即座に全て非表示・非活性化する。
+        // 寿命消化だけ回す案だと OFF 後も最大で寿命分（0.70s）数字が見え続け「OFFにしたのに出ている」
+        // 状態になるため、即非表示を選ぶ。juiceTickVisuals は毎フレーム呼ばれるので、設定UI／
+        // 検証フックのどちら経由で OFF にしても次フレームで確実に消える（プール更新自体は止めない）。
+        for (var fi = 0; fi < juiceNumPool.length; fi++) {
+          var fm = juiceNumPool[fi];
+          if (!fm.active) continue;
+          fm.active = false; fm.t = 0; fm.el.style.display = 'none';
+        }
+      } else if (juiceNumPool) {
+        if (!juiceProjVec && typeof THREE !== 'undefined') juiceProjVec = new THREE.Vector3();
+        if (juiceProjVec && typeof camera !== 'undefined') {
+          for (var ni = 0; ni < juiceNumPool.length; ni++) {
+            var nm = juiceNumPool[ni];
+            if (!nm.active) continue;
+            nm.t += rawDt;
+            var nk = nm.t / JUICE_NUM_LIFE;
+            if (nk >= 1) { nm.active = false; nm.el.style.display = 'none'; continue; }
+            var rise = JUICE_NUM_RISE * juiceEaseOutCubic(nk);
+            juiceProjVec.set(nm.x, nm.y + rise, nm.z).project(camera);
+            if (juiceProjVec.z > 1 || juiceProjVec.z < -1) { nm.el.style.display = 'none'; continue; }
+            nm.el.style.display = 'block';
+            nm.el.style.left = ((juiceProjVec.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+            nm.el.style.top = ((-juiceProjVec.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+            nm.el.style.opacity = nk > JUICE_NUM_FADE_START ? String(1 - (nk - JUICE_NUM_FADE_START) / (1 - JUICE_NUM_FADE_START)) : '1';
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  // カメラシェイクの適用（カメラ確定後に呼ぶ。平行移動のみ・roll なし。camTarget は揺らさない）
+  var juiceRightVec = null;
+  function juiceApplyShake() {
+    try {
+      if (!(juiceTrauma > 0) || !(juicePref.shake > 0) || typeof camera === 'undefined') return;
+      var amp = juiceTrauma * juiceTrauma * juicePref.shake;
+      if (!(amp > 0)) return;
+      var ph = juiceShakePhase;
+      var ox = (Math.sin(ph * 1.7) + Math.sin(ph * 2.3) * 0.5) / 1.5 * JUICE_SHAKE_MAX_X * amp;
+      var oy = (Math.sin(ph * 2.3 + 1.3) + Math.sin(ph * 1.3 + 4.1) * 0.5) / 1.5 * JUICE_SHAKE_MAX_Y * amp;
+      if (!juiceRightVec && typeof THREE !== 'undefined') juiceRightVec = new THREE.Vector3();
+      if (juiceRightVec) {
+        juiceRightVec.set(1, 0, 0).applyQuaternion(camera.quaternion);
+        camera.position.addScaledVector(juiceRightVec, ox);
+      }
+      camera.position.y += oy;
+    } catch (e) {}
+  }
+  // 検証用フック（__tfSe／__tfWorld と同じ流儀）
+  window.__tfJuice = {
+    prefs: function () { return { shake: juicePref.shake, flash: juicePref.flash, numbers: juicePref.numbers }; },
+    setPrefs: function (p) { if (p) { if (p.shake === 0 || p.shake === 0.5 || p.shake === 1) juicePref.shake = p.shake; if (typeof p.flash === 'boolean') juicePref.flash = p.flash; if (typeof p.numbers === 'boolean') juicePref.numbers = p.numbers; juiceSavePref(); } return juicePref; },
+    state: function () {
+      var pa = 0; if (juiceParts) for (var i = 0; i < juiceParts.length; i++) if (juiceParts[i].active) pa++;
+      var na = 0; if (juiceNumPool) for (var j = 0; j < juiceNumPool.length; j++) if (juiceNumPool[j].active) na++;
+      return { timeScale: juiceTimeScale, stopT: juiceStopT, stopId: juiceStopId, trauma: juiceTrauma, particlesAlive: pa, numbersAlive: na, stats: JSON.parse(JSON.stringify(juiceStats)) };
+    },
+    hit: function (tier, e, dmg, wk) { juiceHit(tier, e, dmg, wk); juiceCommitSwing(); },
+    constants: function () { return { stopMs: JUICE_TIER_STOP_MS, flashDur: JUICE_FLASH_DUR, flashBoost: JUICE_FLASH_BOOST, numPool: JUICE_NUM_POOL, partMax: JUICE_PART_MAX_ALIVE }; }
+  };
+
 
   // ---------- ドット絵パイプライン ----------
   var rt = null;
@@ -930,7 +1340,7 @@
     // 土は全区画とも標準値（health 80／speed 20）。スポットの土の個性は判断待ち J-I8-3 のため付けない（設計 §3.3／後退路）
     var idx = PLOTS.length;
     PLOTS.push({ x: x, z: z, soilMat: soilMat, cropGroup: cropGroup, st: 0, crop: null, prog: 0, watered: false, soil: { health: 80, speed: 20, lastCrop: '', sameStreak: 0 }, area: area, season: season || null });
-    obsArr.push({ x: x, z: z, r: 1.0 }); // 夜間便・工程3：畑の区画も solid にする（従来は障害物未登録で、プレイヤー・AIとも土の上を歩けてしまった）
+    // 畑ブロック修正便（F-1）：畑は歩行可能な地面（RF4作法）。solid にすると区画間隔 2.1＜押し出し径 2.9（r1.0＋0.45×2）で中央の区画が作業不能になるため、障害物には登録しない（obsArr 引数は呼び出し側互換のため残す）
     // 便I8-実1：保存データにこの index の区画状態があれば適用する（農場12件は load() 時点で存在するため通常の復元経路に乗り、ここに来るのは生成が後になるスポット分だけ）
     if (pendingSavePlots && pendingSavePlots[idx]) {
       var sp = pendingSavePlots[idx], np = PLOTS[idx];
@@ -3084,6 +3494,10 @@
     var ids = ['t01', 't02', 't03', 't04', 't05', 't06', 't07', 't09', 't10host', 't10guest'];
     var h = '<div class="prow"><span>🔊 効果音（SE）</span><button class="pbtn" id="seToggleBtn" onclick="TF1.toggleSe()">' + (seEnabled ? 'ON（タップでOFF）' : 'OFF（タップでON）') + '</button></div>';
     h += '<div class="prow"><span>🎵 BGM</span><button class="pbtn" id="bgmToggleBtn" onclick="TF1.toggleBgm()">' + (bgmEnabled ? 'ON（タップでOFF）' : 'OFF（タップでON）') + '</button></div>';
+    h += '<div class="prow"><span>📳 画面のゆれ</span><button class="pbtn" id="juiceShakeBtn" onclick="TF1.cycleJuiceShake()">' + (juicePref.shake === 1 ? 'あり（タップで弱く）' : (juicePref.shake === 0.5 ? '弱い（タップでなし）' : 'なし（タップであり）')) + '</button></div>';
+    h += '<div class="prow"><span>✨ ヒットの光</span><button class="pbtn" id="juiceFlashBtn" onclick="TF1.toggleJuiceFlash()">' + (juicePref.flash ? 'ON（タップでOFF）' : 'OFF（タップでON）') + '</button></div>';
+    h += '<div class="prow"><span>🔢 ダメージ数字</span><button class="pbtn" id="juiceNumBtn" onclick="TF1.toggleJuiceNumbers()">' + (juicePref.numbers ? 'ON（タップでOFF）' : 'OFF（タップでON）') + '</button></div>';
+    h += '<p class="dim">画面のゆれ・ヒットの光・ダメージ数字の設定はこの端末にだけ保存されます。</p>';
     h += '<p class="dim">効果音・BGMの設定はこの端末にだけ保存されます。</p><hr>';
     h += '<p>各所のチュートリアルを、いつでも読み返せます。</p><p class="pnote">新しい操作：画面を軽くタップ＝近くの相手への実行／素早く滑らす＝剣を振る／押しっぱなしでじっとする＝畑仕事と採取のくり返し。森に入る・家で休むは、右下のボタンからだけ実行できます。</p><hr>';
     ids.forEach(function (id) {
@@ -3105,6 +3519,9 @@
     openHelp();
   };
   TF1.tutRead = function (id) { if (TUT_DEFS[id]) startTutorial(id, { reread: true, after: openHelp }); };
+  TF1.cycleJuiceShake = function () { juicePref.shake = juicePref.shake === 1 ? 0.5 : (juicePref.shake === 0.5 ? 0 : 1); juiceSavePref(); if (juicePref.shake === 0) juiceTrauma = 0; openHelp(); };
+  TF1.toggleJuiceFlash = function () { juicePref.flash = !juicePref.flash; juiceSavePref(); openHelp(); };
+  TF1.toggleJuiceNumbers = function () { juicePref.numbers = !juicePref.numbers; juiceSavePref(); openHelp(); };
   // 場所系トリガーの近接チェック（animate から毎フレーム呼ばれる。自キャラの座標だけで判定する）
   function tutProximityCheck() {
     if (tutIdx >= 0 || tutSuppressed()) return;
@@ -3844,7 +4261,9 @@
   var girlSm = { x: 0, z: 0 }; // 女の子の速度（滑らかさ用）
   function animate() {
     requestAnimationFrame(animate);
-    var dt = Math.min(0.05, clock.getDelta());
+    var rawDt = Math.min(0.05, clock.getDelta());
+    juiceTickTimers(rawDt); // JUICE：ヒットストップ・シェイク・フラッシュ／ポップは実時間で進める（設計 §2.2）
+    var dt = rawDt * juiceTimeScale;
     var t = clock.elapsedTime;
     advanceAct(girl, dt); advanceAct(boy, dt);
     var mc = myChar();
@@ -3901,6 +4320,8 @@
     var off = new THREE.Vector3(Math.sin(yaw) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(yaw) * Math.cos(PITCH));
     camera.position.copy(camTarget).addScaledVector(off, DIST);
     camera.lookAt(camTarget.x, camTarget.y + 1.2, camTarget.z);
+    juiceApplyShake(); // JUICE：カメラ確定後に視覚専用オフセットを加える（camTarget は揺らさない）
+    juiceTickVisuals(rawDt); // JUICE：粒子・光の玉・モート・ダメージ数字（実時間）
     girl.mesh.rotation.y = yaw; boy.mesh.rotation.y = yaw;
 
     flameT += dt;
@@ -4044,7 +4465,7 @@
       applyShared: function (d) { if (typeof syncApplySharedData === 'function') syncApplySharedData(d, { initial: true }); },
       sleepNow: function () { doSleep(); },
       bossHome: function () { return BOSS_HOME; }, bossSignPos: function () { return BOSS_SIGN_POS; },
-      enemies: function () { return enemies.map(function (e, i) { return { kind: e.kind, goldKind: e.goldKind || null, area: e.area, x: e.x, z: e.z, hp: e.hp, dead: e.dead, state: e.state, boss: !!e.boss, nest: !!e.nest, reserve: !!e.reserve, home: { x: e.home.x, z: e.home.z }, sprite: !!e.sprite, pose: e.pose || 0, active: !!lastActiveIdx[i] }; }); },
+      enemies: function () { return enemies.map(function (e, i) { return { kind: e.kind, goldKind: e.goldKind || null, area: e.area, x: e.x, z: e.z, hp: e.hp, dead: e.dead, state: e.state, boss: !!e.boss, nest: !!e.nest, reserve: !!e.reserve, home: { x: e.home.x, z: e.home.z }, sprite: !!e.sprite, pose: e.pose || 0, juiceFlashT: e.juiceFlashT || 0, juicePopT: e.juicePopT || 0, active: !!lastActiveIdx[i] }; }); },
       // 段階3・便X-1 検収用：配布枠拡張（上限・スコープ距離・直近フレームのアクティブ数）とスプライト読込状態
       activeInfo: function () { var per = {}; enemies.forEach(function (e, i) { var a = e.area || 'forest'; if (!per[a]) per[a] = { spawn: 0, normal: 0, active: 0 }; per[a].spawn++; if (!e.boss && !e.nest && !e.reserve) per[a].normal++; if (lastActiveIdx[i]) per[a].active++; }); return { cap: ENEMY_ACTIVE_CAP, scopeDist: ENEMY_SCOPE_DIST, areas: per }; },
       monTex: function () { var o = {}; Object.keys(MON_TEX).forEach(function (k) { o[k] = true; }); return o; },
@@ -5835,6 +6256,20 @@
         if (ptex && e.billboard.material.map !== ptex) { e.billboard.material.map = ptex; e.billboard.material.needsUpdate = true; }
         e.billboard.visible = !e.dead;
       }
+      var jbfk = juiceFlashK(e); // JUICE §6.1：ボス分岐でも juiceFlashT を消費する（従来は誰も読まず無反応だった）
+      if (e.billboard) {
+        if (jbfk > 0) { var jbb = 1 + (JUICE_FLASH_BOOST - 1) * jbfk; e.billboard.material.color.setRGB(jbb, jbb, jbb); e._juiceBbFlash = true; }
+        else if (e._juiceBbFlash) { e.billboard.material.color.setRGB(1, 1, 1); e._juiceBbFlash = false; }
+        var jbps = juicePopScale(e);
+        if (jbps) { e.billboard.scale.set(jbps.xz, jbps.y, jbps.xz); e._juiceBbPop = true; }
+        else if (e._juiceBbPop) { e.billboard.scale.set(1, 1, 1); e._juiceBbPop = false; }
+      } else if (e.body && e.body.material && e.body.material.color) { // stage2 図形ボス：ボディ色寄せ＋grp ポップ
+        if (jbfk > 0) { var jbc = new THREE.Color(e._juiceBaseHex != null ? e._juiceBaseHex : e.def.color); jbc.lerp(new THREE.Color(0xffffff), jbfk * 0.85); e.body.material.color.copy(jbc); e._juiceBodyFlash = true; }
+        else if (e._juiceBodyFlash && e._juiceBaseHex != null) { e.body.material.color.setHex(e._juiceBaseHex); e._juiceBodyFlash = false; }
+        var jbps2 = juicePopScale(e);
+        if (jbps2) { e.grp.scale.set(jbps2.xz, jbps2.y, jbps2.xz); e._juiceGrpPop = true; }
+        else if (e._juiceGrpPop) { e.grp.scale.set(1, 1, 1); e._juiceGrpPop = false; }
+      }
       if (e.blob) { e.blob.position.set(e.x, 0.04, e.z); e.blob.visible = !e.dead; }
       if (e.eyeMats && e.eyeMats.length) {
         var ec = e.state === 'calmed' ? 0xffd94d : (e.state === 'idle' ? 0x1c2430 : 0xa44dff);
@@ -5863,8 +6298,18 @@
       if (pose !== e.pose) { e.pose = pose; e.spriteTex.offset.set(pose / MON_POSES, 0); }
       e.sprite.rotation.y = yaw - e.face; // ビルボード：grp の回転を打ち消してカメラへ向ける（ボスのビルボードと同じ作法）
       e.sprite.position.y = ((e.kind === 'bee' || e.kind === 'crow') ? 0.22 : 0) + Math.abs(Math.sin(e.hop)) * 0.05; // 便X-3：カラスも飛行系としてバチと同じ浮きオフセット
+      var jsfk = juiceFlashK(e); // JUICE §3.2：スプライト種は material.color の boost で明転（テクスチャは変えない）
+      if (e.sprite.material && e.sprite.material.color) {
+        if (jsfk > 0) { var jsb = 1 + (JUICE_FLASH_BOOST - 1) * jsfk; e.sprite.material.color.setRGB(jsb, jsb, jsb); e._juiceSprFlash = true; }
+        else if (e._juiceSprFlash) { e.sprite.material.color.setRGB(1, 1, 1); e._juiceSprFlash = false; }
+      }
     }
-    if (e.nest) { // 便B：巣は動かない・揺らさない（バーだけ更新して戻る）
+    if (e.nest) { // 便B：巣は動かない・揺らさない（バーだけ更新して戻る）。JUICE：フラッシュだけはボディ色寄せで消費する（ポップは対象外）
+      var jnfk = juiceFlashK(e);
+      if (e.body && e.body.material && e.body.material.color) {
+        if (jnfk > 0) { var jnc = new THREE.Color(e._juiceBaseHex != null ? e._juiceBaseHex : e.def.color); jnc.lerp(new THREE.Color(0xffffff), jnfk * 0.85); e.body.material.color.copy(jnc); e._juiceBodyFlash = true; }
+        else if (e._juiceBodyFlash && e._juiceBaseHex != null) { e.body.material.color.setHex(e._juiceBaseHex); e._juiceBodyFlash = false; }
+      }
       var nfrac = Math.max(0, e.hp / e.def.hp);
       e.bar.position.set(e.x, 1.9, e.z);
       e.bar.rotation.y = yaw;
@@ -5873,6 +6318,14 @@
       e.barFg.material.color.setHex(nfrac > 0.5 ? 0x7ed957 : (nfrac > 0.25 ? 0xffd94d : 0xff5a4d));
       e.bar.visible = !e.dead && distP < 12;
       return;
+    }
+    var jgps = juicePopScale(e); // JUICE §3.3：スカッシュポップ（grp への視覚専用操作。位置・判定・バーには触れない）
+    if (jgps) { e.grp.scale.set(jgps.xz, jgps.y, jgps.xz); e._juiceGrpPop = true; }
+    else if (e._juiceGrpPop) { e.grp.scale.set(1, 1, 1); e._juiceGrpPop = false; }
+    var jgfk = juiceFlashK(e); // JUICE §3.2：図形種はボディ色を基礎色から白へ寄せて戻す（スプライト種は上記の boost 側）
+    if (!e.sprite && e.body && e.body.material && e.body.material.color) {
+      if (jgfk > 0) { var jgbc = new THREE.Color(e._juiceBaseHex != null ? e._juiceBaseHex : e.def.color); jgbc.lerp(new THREE.Color(0xffffff), jgfk * 0.85); e.body.material.color.copy(jgbc); e._juiceBodyFlash = true; }
+      else if (e._juiceBodyFlash && e._juiceBaseHex != null) { e.body.material.color.setHex(e._juiceBaseHex); e._juiceBodyFlash = false; }
     }
     e.hop += dt * (spd > 0 ? 9 : 2.5);
     e.body.scale.y = (e.bodySY || 0.78) + Math.sin(e.hop) * 0.09;
@@ -5906,6 +6359,7 @@
   var slash = new THREE.Mesh(fanGeo(2.7, 110), new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
   slash.position.y = 0.5; scene.add(slash);
   var atkCd = 0, slashT = 0, invulnT = 0, hurtFlashT = 0;
+  var slashDur = 0.13, slashFace = 0, slashSweep = JUICE_SLASH_SWEEP_SWORD; // JUICE：斬撃軌跡の表示専用状態（持続・開始向き・スイープ角）
   // ---------- 便Y-2：攻撃の向き補正（オートエイム）と先行入力バッファ（STAGE3-Y-DESIGN §5.1／§5.2、委任範囲） ----------
   // 扇形110°・半径2.8・CD 0.38秒・RP消費なし・踏み込み0.38u は不変。変えるのは「攻撃実行の瞬間に face をどう決めるか」だけ。
   // ゲスト時は補正後の face を従来の attack イベントで送る（同期の形式・ホスト権威は不変）
@@ -5975,7 +6429,7 @@
       return;
     }
     var mc = myChar();
-    atkCd = spec.cd; slashT = 0.13; playSe('sword');
+    atkCd = spec.cd; slashDur = spec.id === 'spear' ? JUICE_SLASH_DUR_SPEAR : JUICE_SLASH_DUR_SWORD; slashT = slashDur; slashSweep = spec.id === 'spear' ? JUICE_SLASH_SWEEP_SPEAR : JUICE_SLASH_SWEEP_SWORD; playSe(spec.id === 'spear' ? 'spear' : 'sword'); // JUICE：槍の振りSEを新設（剣の sword は不変）
     if (slash.userData.wid !== spec.id) { // X-4: per-weapon fan visual (shape matches hitbox)
       var oldGeo = slash.geometry;
       slash.geometry = fanGeo(spec.radius - 0.1, spec.deg);
@@ -5984,6 +6438,7 @@
       slash.userData.wid = spec.id;
     }
     applyFaceVisual(mc, resolveAttackFace(mc, { flick: opts && opts.flick, baseDir: opts && opts.baseDir, spec: spec })); // 便Y-2：向き補正（この後の踏み込み・扇形判定・ゲスト申告は補正後の face で従来どおり）
+    slashFace = mc.face; // JUICE：斬撃スイープの終端向き（補正後の face）
     // アクションポーズ（HQ時・素材があるキャラのみ。down/upは専用ポーズ、side/downside/upsideは横ポーズ）
     if (HQ) {
       var ad8 = mc.dir8 || mc.dir;
@@ -6013,19 +6468,22 @@
       var dx = e.x - mc.x, dz = e.z - mc.z, d = Math.hypot(dx, dz);
       if (d < spec.radius && Math.abs(angDiff(mc.face, Math.atan2(dx, dz))) < spec.half) {
         if (e.boss && e.areaId === 'root' && e.state === 'trial') { toast('🛡️ 龍の守りに阻まれた。実りの光を集めよう'); return; } // 便I-2後半：試練中は無敵（forEach の return は次の敵へ進む continue 相当）
-        e.hp -= spec.dmg; e.hitT = 0.25; e.provoked = true; playSe('hit'); // 便X-5：被弾で passive 種も反撃に転じる // 段階3・便E：剣ダメージは鍛冶状態で変わる（swordDamage に集約）。便X-1：被弾ポーズ用に hitT を立てる
+        var jTier = e.boss ? (e.hp - spec.dmg <= 0 ? 'PURIFY' : 'HIT_BOSS') : (e.nest ? (e.hp - spec.dmg <= 0 ? 'NEST_BREAK' : 'HIT_NEST') : (e.hp - spec.dmg <= 0 ? 'KILL' : 'HIT')); // JUICE：ティア判定（hp 減算前に確定値で判定）
+        e.hp -= spec.dmg; e.hitT = 0.25; e.provoked = true; juiceHit(jTier, e, spec.dmg, spec.id); // 便X-5：被弾で passive 種も反撃に転じる // 段階3・便E：剣ダメージは鍛冶状態で変わる（swordDamage に集約）。便X-1：被弾ポーズ用に hitT を立てる // JUICE：旧 playSe('hit') の直接呼びは juiceHit→juiceCommitSwing のSE選択へ移行（1スイング1回）
         var kb = 9 / Math.max(0.6, d);
         e.kvx += dx / Math.max(0.3, d) * kb * (e.kbMul || 1); e.kvz += dz / Math.max(0.3, d) * kb * (e.kbMul || 1);
         if (e.hp <= 0) { if (e.boss) purifyBoss(e); else if (e.nest) killNest(e); else killEnemy(e); }
         else if (e.boss && e.areaId === 'root') trialAfterHit(e); // 便I-2後半：閾値で試練フェーズへ
       }
     });
+    juiceCommitSwing(); // JUICE：このスイングの最高ティアで停止・シェイク・SEを1回だけ発火
     // 便4：ホスト時は自分の攻撃で敵HPが変わった瞬間にスナップショットを即時配布する
     if (typeof syncEnemyHpChangedCheck === 'function') syncEnemyHpChangedCheck();
     updateHUD();
   }
   function killEnemy(e) {
     spawnDeathFx(e); // 便X-1：スプライト種は撃破ポーズの残像を 0.55 秒残す（ポーズ7の表示機会）
+    juiceDeathBurst(e, false); // JUICE §3.7：全種共通の光バースト（スプライト非依存）
     e.dead = true; e.grp.visible = false; e.bar.visible = false;
     dailyProgress('slay', e.area || 'forest'); // 段階3・便D：反復依頼（討伐）の進捗。killEnemy はホスト／ソロ権威の経路だけが通る（保存はこの後の save() が担う）
     var gain = e.def.money[0] + Math.floor(Math.random() * (e.def.money[1] - e.def.money[0] + 1));
@@ -6039,6 +6497,7 @@
     dropItems.forEach(function (dk) { S.inv[dk] = (S.inv[dk] || 0) + 1; });
     toast(msg); updateHUD(); save();
     dropItems.forEach(function (dk) { toastDrop('🎁 ' + itemName(dk) + 'を落とした'); });
+    if (dropItems.length || gain > 0) juiceDropMote(e); // JUICE §3.8：獲得が目で追える金のモート（インベントリ直行の仕様は不変）
     // 便4：撃破（報酬はホストが共有データとして適用済み。save() フックで共有される）も即時に配る
     if (typeof syncEnemyHpChangedCheck === 'function') syncEnemyHpChangedCheck();
   }
@@ -6162,6 +6621,7 @@
   }
   // 祓い処理（STAGE3-DESIGN §3.1 の処理順。決着は killEnemy ではなくこちら）
   function purifyBoss(e) {
+    juiceDeathBurst(e, true); // JUICE §3.7：祓いの光バースト（大）
     if (typeof clearTrialLights === 'function') clearTrialLights(e); // 便I-2後半：決着で残った光は消す
     e.state = 'calmed'; e.hp = 0; e.tele.visible = false; e.line.visible = false; e.kvx = 0; e.kvz = 0;
     bossDefeated(e.areaId); // 解放トーストはここで即時表示される（森→蒼の洞窟／洞窟→いにしえ遺跡）
@@ -6467,7 +6927,7 @@
     if (invulnT > 0) invulnT -= dt;
     if (hurtFlashT > 0) { hurtFlashT -= dt; if (hurtFlashT <= 0) { girl.mesh.material.color.setHex(0xffffff); boy.mesh.material.color.setHex(0xffffff); } }
     var mc2 = myChar();
-    if (slashT > 0) { slashT -= dt; slash.material.opacity = Math.max(0, slashT / 0.13) * 0.75; slash.rotation.y = mc2.face; slash.position.x = mc2.x; slash.position.z = mc2.z; }
+    if (slashT > 0) { slashT -= dt; var skl = Math.max(0, slashT / (slashDur || 0.13)); slash.material.opacity = JUICE_SLASH_OPACITY * Math.pow(skl, 1.5); slash.rotation.y = slashFace - slashSweep * (1 - juiceEaseOutCubic(1 - skl)); slash.position.x = mc2.x; slash.position.z = mc2.z; } // JUICE §3.5：回転スイープ＋ease-out フェード（ジオメトリ・判定は不変）
     // 便4：ゲスト接続中は敵AIを回さず、ホストのスナップショットで描画専用に駆動する
     var cmode = (typeof syncCombatMode === 'function') ? syncCombatMode() : 'solo';
     if (typeof syncCombatModeTransition === 'function') syncCombatModeTransition(cmode);
@@ -6760,7 +7220,7 @@
     if (girl3dPose !== null) { ph = girl3dPose; w = 1; }
     var sw = Math.sin(ph);
     g3.armL.rotation.x = sw * 0.6 * w;
-    g3.armR.rotation.x = slashT > 0 ? -2.3 + (0.13 - slashT) / 0.13 * 2.0 : -sw * 0.6 * w;
+    g3.armR.rotation.x = slashT > 0 ? -2.3 + ((slashDur || 0.13) - slashT) / (slashDur || 0.13) * 2.0 : -sw * 0.6 * w;
     g3.legL.rotation.x = -sw * 0.55 * w;
     g3.legR.rotation.x = sw * 0.55 * w;
     g3.grp.position.set(girl.x, Math.abs(Math.cos(ph)) * 0.07 * w + (w < 0.05 ? Math.sin(t * 2) * 0.015 : 0), girl.z);
@@ -7051,9 +7511,11 @@
         }
         if (s.k === 'goldslime') e.goldKind = e.goldKind || 'guest'; else if (e.goldKind === 'guest') e.goldKind = null;
       }
+      var jPrevHp = e.hp;
       e.hp = (typeof s.hp === 'number') ? s.hp : e.hp;
+      if (typeof s.hp === 'number' && s.hp < jPrevHp && !e.dead && s.hp > 0) juiceHit('GUEST_REMOTE', e, undefined, null); // JUICE §6.3：ゲスト端末ではスナップショットのHP減少で視覚確認だけ出す（SE・数字・停止・シェイクなし）
       if (!(e.boss && s.st === 'calmed') && (s.dead || e.hp <= 0)) { // 森ボス便：鎮まった龍は hp=0 でも残置する（dead 扱いにしない）
-        if (!e.dead) { spawnDeathFx(e); e.dead = true; e.grp.visible = false; e.bar.visible = false; e.tele.visible = false; e.line.visible = false; } // 便X-1：ゲスト側でも撃破ポーズ残像を出す
+        if (!e.dead) { spawnDeathFx(e); juiceDeathBurst(e, false); e.dead = true; e.grp.visible = false; e.bar.visible = false; e.tele.visible = false; e.line.visible = false; } // 便X-1：ゲスト側でも撃破ポーズ残像を出す // JUICE：光バーストもゲスト側で出す
         return;
       }
       if (e.dead) { e.dead = false; e.grp.visible = true; }
@@ -7130,13 +7592,15 @@
       if (d < gspec.radius && Math.abs(angDiff(ev.face, Math.atan2(dx, dz))) < gspec.half) {
         if (e.boss && e.areaId === 'root' && e.state === 'trial') return; // 便I-2後半：試練中は無敵（ホスト代理判定も同じ）
         hits++;
-        e.hp -= gspec.dmg; e.hitT = 0.25; e.provoked = true; // 便X-5：同上（ホスト代理判定） // 段階3・便E：ゲストの攻撃もホストの共有の鍛冶状態で判定する（doAttack と同じ swordDamage）。便X-1：被弾ポーズ用に hitT を立てる
+        var gjTier = e.boss ? (e.hp - gspec.dmg <= 0 ? 'PURIFY' : 'HIT_BOSS') : (e.nest ? (e.hp - gspec.dmg <= 0 ? 'NEST_BREAK' : 'HIT_NEST') : (e.hp - gspec.dmg <= 0 ? 'KILL' : 'HIT')); // JUICE §6.3：ホスト端末では相方のヒットも同じ juiceHit 経路を通す（従来はSE自体が無かった）
+        e.hp -= gspec.dmg; e.hitT = 0.25; e.provoked = true; juiceHit(gjTier, e, gspec.dmg, gspec.id); // 便X-5：同上（ホスト代理判定） // 段階3・便E：ゲストの攻撃もホストの共有の鍛冶状態で判定する（doAttack と同じ swordDamage）。便X-1：被弾ポーズ用に hitT を立てる
         var kb = 9 / Math.max(0.6, d);
         e.kvx += dx / Math.max(0.3, d) * kb * (e.kbMul || 1); e.kvz += dz / Math.max(0.3, d) * kb * (e.kbMul || 1);
         if (e.hp <= 0) { if (e.boss) purifyBoss(e); else if (e.nest) killNest(e); else { kills++; killEnemy(e); } }
         else if (e.boss && e.areaId === 'root') trialAfterHit(e); // 便I-2後半：閾値で試練フェーズへ
       }
     });
+    juiceCommitSwing(); // JUICE：ゲスト攻撃のスイング演出も1回だけ発火
     syncEnemyHpChangedCheck();
     var msg = 'attack 代理判定：' + (hits ? ('命中 ' + hits + ' 体' + (kills ? '（撃破 ' + kills + ' 体）' : '')) : '空振り');
     syncSetEventInfo(msg);
@@ -7968,6 +8432,7 @@
   var caveNestTimer = 0;
   var snowNestTimer = 0; // 便I-1後半：雪原の巣の補充タイマ
   function killNest(e) {
+    juiceDeathBurst(e, true); // JUICE §3.7：巣破壊の光バースト（大）
     e.dead = true; e.grp.visible = false; e.bar.visible = false; e.tele.visible = false; e.line.visible = false;
     // 便I-1後半：破壊の報酬はエリアの素材×1（ROUTE §2。洞窟＝鉄鉱石／雪原＝氷結鉱石）
     if ((e.area || '') === 'snow') {
