@@ -386,7 +386,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-1 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 61.2</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 62.0</span></div>
             </div>
 
             <div class="hidden">
@@ -851,8 +851,9 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <section>
                     <h3 class="text-green-300 font-bold mb-1 border-b border-green-900/50 pb-1">◆ 冥銭・家宝・宝籤</h3>
                     <ul class="list-disc pl-4 space-y-1">
-                        <li><span class="text-purple-400 font-bold">冥銭</span>: 死後に得る通貨。冥府の商人で持込道具（1人生に1つ）と交換できます。</li>
-                        <li><span class="text-gold font-bold">家宝</span>: 条件を満たすと得る永続強化品。装備できる数は輪廻回数で増えます（10回で2つ、30回で3つ）。<span class="text-red-400 font-bold">非業の死（大往生以外）で失い</span>、被ると素材として家宝蔵に納められます（蔵で冥銭への還元か、合成に使えます）。</li>
+                        <li><span class="text-purple-400 font-bold">冥銭</span>: 死後に得る通貨。冥府の商人で持込道具（1人生に1つ）と交換できるほか、次の人生への<span class="text-cyan-200 font-bold">輪廻の加護</span>（寿150／才120／富100）にも使えます。</li>
+                        <li><span class="text-cyan-200 font-bold">輪廻の加護</span>: 一代限りの加護。買うと次の人生に予約され、その人生の始まりに発動します（寿＝寿命限界+5歳／才＝全能力+10／富＝初期所持金+500文）。各種1人生に1つまでで、持込道具の枠は使いません。</li>
+                        <li><span class="text-gold font-bold">家宝</span>: 条件を満たすと得る永続強化品。装備できる数は輪廻回数で増えます（10回で2つ、30回で3つ）。<span class="text-red-400 font-bold">非業の死（大往生以外）で、装備中のうち1つを失い</span>、被ると素材として家宝蔵に納められます（蔵で冥銭への還元か、合成に使えます）。</li>
                         <li><span class="text-purple-400 font-bold">冥府の宝籤（ガチャ）</span>: 輪廻30回で解放、1回300冥銭で家宝を1つ授かります。新しい家宝が出ない日が続いても、5回目で必ず未所持が出ます（天井）。</li>
                     </ul>
                 </section>
@@ -862,7 +863,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
                     <ul class="list-disc pl-4 space-y-1">
                         <li>家宝蔵で、所持している家宝を<span class="text-purple-400 font-bold">冥銭</span>で強化できます。強化は最大<span class="font-bold">5段階</span>まで、1段階ごとに効果が元の値の<span class="font-bold">+20%</span>ずつ伸びます（例：初期武功+35 → +42 → +49 …、最大で2倍）。</li>
                         <li>価格は段階ごとに 150／300／450／600／900 冥銭。強化した家宝は、名前の後ろに「+1」のように段階が付きます。</li>
-                        <li><span class="text-red-400 font-bold">非業の死で家宝を失うと、強化も一緒に消えます</span>。再び手に入れた時は段階0からです。古びた木の棍棒は己の伝説で育つ品のため、強化はできません。</li>
+                        <li><span class="text-red-400 font-bold">非業の死で失う家宝は、装備中のうち最も強化の浅い1つだけ</span>です（v62で緩和）。失った家宝は強化も一緒に消え、再び手に入れた時は段階0からです。古びた木の棍棒は己の伝説で育つ品のため、強化はできません。</li>
                     </ul>
                 </section>
 
@@ -871,7 +872,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
                     <ul class="list-disc pl-4 space-y-1">
                         <li>既に所持している家宝が被ると、自動で冥銭にはならず、<span class="font-bold">素材</span>として家宝蔵に納められます。素材は家宝蔵でいつでも、格に応じた冥銭に還元できます。</li>
                         <li>素材を組み合わせると、通常では決して手に入らない<span class="text-gold font-bold">合成家宝</span>が生まれます。合成には素材のほかに<span class="text-purple-400 font-bold">冥銭</span>（500／900）が必要です。レシピは家宝蔵の「合成・素材」タブで全て見られます（家宝蔵はタイトル画面の「家宝蔵」ボタンから開けます）。素材が足りない時は、所持中の家宝そのものも素材にできます（その家宝は失われます）。強化済みの家宝を素材にすると、合成家宝がその強化段階を引き継ぎます。</li>
-                        <li>合成家宝は2種の初期ボーナスを併せ持つ<span class="font-bold">複合効果</span>が特徴です。装備の枠は通常の家宝と共通で、非業の死で失う点も同じです（素材が再び揃えば作り直せます）。合成家宝は強化できません。</li>
+                        <li>合成家宝は2種の初期ボーナスを併せ持つ<span class="font-bold">複合効果</span>が特徴です。装備の枠は通常の家宝と共通で、非業の死で失う点も同じです（素材が再び揃えば作り直せます）。合成家宝も通常の家宝と同じく、冥銭で強化できます（v62で解禁）。</li>
                     </ul>
                 </section>
 
@@ -1085,6 +1086,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 localStorage.setItem('sengoku_unlocked_kiwami', JSON.stringify(window.unlockedKiwami || [])); // v52: 極・二つ名セーブ
                 localStorage.setItem('sengoku_meisen', window.meisen);
                 localStorage.setItem('sengoku_inventory', JSON.stringify(window.inventory));
+                localStorage.setItem('sengoku_blessings', JSON.stringify(window.blessings || {})); // v62: 輪廻の加護の予約
                 if (window.activeConsumable) localStorage.setItem('sengoku_active_consumable', JSON.stringify(window.activeConsumable));
                 else localStorage.removeItem('sengoku_active_consumable');
             } catch(e) {}
@@ -1122,6 +1124,9 @@ body.pc-on #ranking-screen { font-size: 15px; }
             if (savedInv) window.inventory = JSON.parse(savedInv);
             const savedCons = localStorage.getItem('sengoku_active_consumable');
             if (savedCons) window.activeConsumable = JSON.parse(savedCons);
+            // v62: 輪廻の加護の予約をロード（旧セーブではキー自体が無い＝予約なしで開始。壊れた値でも空に倒す）
+            try { const savedBlessings = localStorage.getItem('sengoku_blessings'); if (savedBlessings) { const bp = JSON.parse(savedBlessings); if (bp && typeof bp === 'object' && !Array.isArray(bp)) window.blessings = bp; } } catch(e) {}
+            if (!window.blessings || typeof window.blessings !== 'object' || Array.isArray(window.blessings)) window.blessings = {};
         } catch (e) {}
 
         // v52: 今日の瓦版（デイリー）。その日初めて読むと特典を1日1回付与（冥銭+5／その日に始める人生は寿命限界+5・素寒貧を除く）
@@ -1259,6 +1264,33 @@ body.pc-on #ranking-screen { font-size: 15px; }
             { id: 'zense', name: '前世の栞', price: 100, desc: '前世（前回の人生）と同じ身分・同じ家で生まれ変わる。', type: 'rebirth_class' }
         ];
 
+        // v62: 輪廻の加護（消耗型）。冥府の商人で冥銭と引き換えに「次の人生」へ予約し、人生開始時に消費して発動する。各種1人生に1つまで。
+        const BLESSINGS_DB = [
+            { id: 'ju', name: '寿の加護', price: 150, desc: '次の人生のみ、寿命限界 +5歳（老衰の始まりも同じだけ延びる）。' },
+            { id: 'sai', name: '才の加護', price: 120, desc: '次の人生のみ、全能力（武功・悪逆・知略・人徳・運）が +10 されて始まる。' },
+            { id: 'fu', name: '富の加護', price: 100, desc: '次の人生のみ、初期所持金 +500文。' }
+        ];
+        window.blessings = window.blessings || {};
+        window.__blessings = function() {
+            if (!window.blessings || typeof window.blessings !== 'object' || Array.isArray(window.blessings)) window.blessings = {};
+            return window.blessings;
+        };
+        // 開始画面の寿命プレビュー用：寿の加護を予約済みなら +5
+        window.__blessingAge = function() { return window.__blessings().ju ? 5 : 0; };
+        window.buyBlessing = function(id, e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const def = BLESSINGS_DB.find(b => b.id === id);
+            if (!def) return;
+            const bl = window.__blessings();
+            if (bl[id]) return; // 予約済み（1人生に1つまで）
+            if ((window.meisen || 0) < def.price) return;
+            window.meisen -= def.price;
+            bl[id] = true;
+            saveMetaProgress();
+            if (window.updateStartScreenUI) window.updateStartScreenUI();
+            window.openShop();
+        };
+
         const HEIRLOOMS_DB = [
             { id: 'hl_tonbogiri', name: "天下三名槍・蜻蛉切", hint: "人知を超えた武功を挙げし者の元へ", type: "valor", value: 35, effect: "初期武功 +35", flavor: "徳川四天王・本多忠勝が愛用した大笹穂槍。穂先に止まった蜻蛉が、刃の鋭さのあまり真っ二つに裂けたという逸話からその名が付いた。忠勝は生涯57度の合戦で一度も傷を負わなかったと伝わり、その無傷を支えた槍として、天下三名槍の一つに数えられる。" },
             { id: 'hl_dojigiri', name: "天下五剣・童子切安綱", hint: "武功極まり、長寿を全うした者の元へ", type: "valor", value: 50, effect: "初期武功 +50", flavor: "源頼光が大江山の酒呑童子を斬ったと伝わる太刀で、『童子切』の名はその鬼退治に由来する。伯耆の名工・安綱の作とされ、天下五剣の一つに数えられる国宝。鬼をも斬る剣として、武士の宝の象徴となった。" },
@@ -1290,11 +1322,12 @@ body.pc-on #ranking-screen { font-size: 15px; }
             { id: 'hl_kitsune', name: "霊狐の毛皮", hint: "途方もない幸運で生き延びた者が得る", type: "luck", value: 35, effect: "初期運 +35", flavor: "稲荷の使いとされる白狐は、神の眷属であると同時に人を化かす不思議な存在。その毛皮は強い守護と幸運の証とされ、同時に近づく者を試すような霊力を帯びると恐れられた。" },
             { id: 'hl_aoi', name: "四葉の葵紋", hint: "戦火の中で運良く拾う品", type: "luck", value: 10, effect: "初期運 +10", flavor: "葵紋といえば徳川家の三つ葉葵が知られるが、四葉の葵紋は本来存在しない『あり得ない紋』。だからこそ見つけた者には特別な幸運が舞い込むという、戦国の野に伝わる小さな吉兆の品である。" },
             { id: 'hl_club', name: "古びた木の棍棒", hint: "素寒貧の縛りを背負い、大往生を遂げた猛者が遺す伝説の武器", type: "luck", value: 50, effect: "初期運 +50（伝説の素寒貧の証）", flavor: "名も持たぬ素寒貧が生涯握り続けた、ただの木の棍棒。金も身分も家宝の加護も捨てた者が唯一頼った武器であり、その生き様そのものが伝説となった。持たざる者の意地の結晶である。" },
-            { id: 'hl_tenka_daiaku', name: "金印・天下大悪", hint: "修羅の辻を歩き切り、死の賭けに勝った者のみが手にする", type: "karma", value: 60, effect: "初期悪逆 +60", flavor: "討伐隊を退けた夜、奪った軍用金から鋳させた金印。印面には「天下大悪」の四文字。持つ者の悪名そのものを格上げする品であり、天下の大悪党の証として裏社会に知れ渡る。" }
+            { id: 'hl_tenka_daiaku', name: "金印・天下大悪", hint: "修羅の辻を歩き切り、死の賭けに勝った者のみが手にする", type: "karma", value: 60, effect: "初期悪逆 +60", flavor: "討伐隊を退けた夜、奪った軍用金から鋳させた金印。印面には「天下大悪」の四文字。持つ者の悪名そのものを格上げする品であり、天下の大悪党の証として裏社会に知れ渡る。" },
+            { id: 'hl_kansou', name: "寒霜の宝珠", hint: "共討戦で討伐級の戦績を収めた者に授けられる", type: "reroll", value: 0, effect: "装備中、1人生に1回だけ、通常イベントの判定に失敗した瞬間、同じ確率でもう一度引き直す", flavor: "如意宝珠は、仏典に説かれる『意のままに願いを叶える珠』。寒霜夢幻の番人を討ち果たした者に授けられるこの宝珠は、砕けゆく運命の糸を一度だけ結び直す力を持つという。霜の結び目に触れた者は、失われるはずだった一瞬を取り戻す。" }
         ];
 
         // v54: 家宝合成システム。被った家宝は自動還元されず「素材」として家宝蔵にストックされる（sengoku_heirloom_materials）。
-        // 素材と冥銭で、通常ドロップでは決して得られない複合効果（type＋type2）の合成家宝を作れる。合成家宝は強化対象外。
+        // 素材と冥銭で、通常ドロップでは決して得られない複合効果（type＋type2）の合成家宝を作れる。合成家宝の強化は v62 で解禁（通常家宝と同じ5段階・同価格）。
         const SYNTH_HEIRLOOMS_DB = [
             { id: 'syn_shigure', name: "妖刀・時雨", type: "valor", value: 30, type2: "karma", value2: 30, recipe: ['hl_murasame', 'hl_muramasa'], cost: 500, hint: "家宝蔵の合成でのみ生まれる", flavor: "斬った血を雨に洗うと伝わる村雨と、徳川家に祟りをなしたと恐れられた村正。二振りの妖刀の伝説を一振りに束ねたのが、この時雨である。時雨とは、晩秋にさっと降っては止む雨のこと。振るえば血の雨を呼び、収めれば何事もなかったように晴れるという。" },
             { id: 'syn_tsukioni', name: "霊剣・月鬼", type: "valor", value: 60, type2: "luck", value2: 20, recipe: ['hl_mikazuki', 'hl_dojigiri'], cost: 500, hint: "家宝蔵の合成でのみ生まれる", flavor: "刃に三日月の映る宗近と、大江山の鬼・酒呑童子を斬った童子切。天下五剣の双璧を束ねた霊剣は、月と鬼の名を併せ持つ。月明かりの下で抜けば刃紋の月が冴え、鬼すら退く霊威を放つと伝わる。" },
@@ -1368,7 +1401,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             return (typeof n === 'number' && isFinite(n) && n > 0) ? Math.floor(n) : 0;
         };
         window.__hlAddMaterial = function(id) {
-            if (!id || isSynthHeirloomId(id) || id === 'hl_club') return;
+            if (!id || isSynthHeirloomId(id) || id === 'hl_club' || id === 'hl_kansou') return;
             const m = window.__hlMaterials();
             m[id] = window.__hlMaterialCount(id) + 1;
             saveMetaProgress();
@@ -1528,7 +1561,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
         }
         // enh と baseValue から value / desc を再計算する（棍棒は独自成長のため対象外）
         function heirloomApplyEnh(h) {
-            if (!h || !h.id || h.id === 'hl_club' || isSynthHeirloomId(h.id)) return h;
+            if (!h || !h.id || h.id === 'hl_club' || h.id === 'hl_kansou' || isSynthHeirloomId(h.id)) return h;
             h.baseValue = heirloomBaseValue(h);
             h.enh = heirloomEnhOf(h);
             h.value = heirloomEffectiveValue(h);
@@ -1542,23 +1575,26 @@ body.pc-on #ranking-screen { font-size: 15px; }
             return (h.name || '') + (e > 0 ? ' +' + e : '');
         };
         window.__hlEnhCost = function(h) {
-            if (!h || h.id === 'hl_club' || isSynthHeirloomId(h.id)) return null;
+            // v62: 合成家宝の強化を解禁（通常家宝と同じ5段階・同価格）。宝珠は数値を持たないため対象外
+            if (!h || h.id === 'hl_club' || h.id === 'hl_kansou') return null;
             const e = heirloomEnhOf(h);
             return e >= HEIRLOOM_ENH_MAX ? null : HEIRLOOM_ENH_COSTS[e];
         };
         window.enhanceHeirloom = function(id, e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
             const item = (window.unlockedHeirlooms || []).find(h => h.id === id);
-            if (!item || item.id === 'hl_club' || isSynthHeirloomId(item.id)) return;
-            heirloomApplyEnh(item);
+            if (!item || item.id === 'hl_club' || item.id === 'hl_kansou') return;
+            // v62: 合成家宝は synthApplyEnh、通常家宝は heirloomApplyEnh で実効値を再計算する
+            const applyEnh = isSynthHeirloomId(item.id) ? synthApplyEnh : heirloomApplyEnh;
+            applyEnh(item);
             const cost = window.__hlEnhCost(item);
             if (cost === null) return;
             if ((window.meisen || 0) < cost) return;
             window.meisen -= cost;
             item.enh = heirloomEnhOf(item) + 1;
-            heirloomApplyEnh(item);
+            applyEnh(item);
             // 装備中コピーは別オブジェクトとして保存されるため、同じ段階を反映する
-            (window.activeHeirlooms || []).forEach(a => { if (a.id === item.id) { a.enh = item.enh; a.baseValue = item.baseValue; heirloomApplyEnh(a); } });
+            (window.activeHeirlooms || []).forEach(a => { if (a.id === item.id) { a.enh = item.enh; a.baseValue = item.baseValue; if (isSynthHeirloomId(a.id)) synthApplyEnh(a); else heirloomApplyEnh(a); } });
             saveMetaProgress();
             if (window.updateStartScreenUI) window.updateStartScreenUI();
             window.openHeirloomStorage();
@@ -1569,7 +1605,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
         function syncHeirloomStats() {
             const fix = (h) => {
                 if (!h || !h.id || h.id === 'hl_club') return;
-                // v54: 合成家宝は SYNTH 側 DB が正本（複合効果 type2/value2 と効果文もここで同期する。強化は対象外で enh は常に0）
+                // v54: 合成家宝は SYNTH 側 DB が正本（複合効果 type2/value2 と効果文もここで同期する）。v62: 強化解禁に伴い enh（引き継ぎ・購入分）も保持する
                 if (isSynthHeirloomId(h.id)) {
                     const sc = synthHeirloomDef(h.id);
                     if (!sc) return;
@@ -1703,7 +1739,22 @@ body.pc-on #ranking-screen { font-size: 15px; }
         function critRoll(stat, p) {
             // v48.14: 運の上乗せ。運判定以外の全判定に、運×0.0005 を薄く加算する（基礎確率＋高運の上乗せ）
             if (stat !== 'luck') p += (state.luck || 0) * 0.0005;
-            const r = Math.random();
+            let r = Math.random();
+            // v62: 寒霜の宝珠（限定家宝）。装備中、1人生に1回だけ、失敗した判定を同じ確率でもう一度引き直す。
+            // 対象外：大勝負（critRollを使わないため自動的に対象外）・共討戦のダメージ計算（別系統）・
+            // 裏ルート最終段の生死判定（kansouNG が付いた選択肢は executeChoice が __kansouSuppress を立てて除外する）
+            if (r >= p && state.flags && state.flags.kansouOrb && !state.flags.kansouOrbUsed && !(window.__kansouSuppress > 0)) {
+                state.flags.kansouOrbUsed = true;
+                r = Math.random();
+                if (r < p) {
+                    recordChronology("寒霜の宝珠が砕けゆく運命の糸を結び直す");
+                    addLog('<span class="font-bold" style="color:#AEE2FF">【寒霜の宝珠】砕けゆく運命の糸を、霜の結び目が繋ぎ止めた――！</span>');
+                } else {
+                    // v62 F-2: 引き直しが失敗した時も、宝珠が砕けて消費されたことを可視化する（成功時と同等の扱い）
+                    recordChronology("寒霜の宝珠が運命を結び直そうとしたが、糸は千切れた");
+                    addLog('<span class="font-bold" style="color:#AEE2FF">【寒霜の宝珠】霜の結び目が運命の糸を結び直そうとしたが、糸は千切れた――</span>');
+                }
+            }
             window.__tier = 0; window.__tierStat = null;
             if (r >= p) return false;
             window.__tier = 1; window.__tierStat = stat;
@@ -2159,6 +2210,16 @@ if (!s ||!s.classInfo || s.classInfo.id!== classId) return false;
 if (s.classInfo.id === 'sukanpin') return false;
 if (s.age < 20) return false;
 if ((s[mainKey] || 0) < 30) return false;
+const last = s.flags && s.flags.gambleLast && s.flags.gambleLast[classId];
+if (typeof last === 'number' && s.age - last < 10) return false;
+return true;
+}
+// v62: 大名の大勝負の選択化に伴う出現判定。いずれかの方面が30以上ならイベント自体は出し、方面ごとの可否は選択肢側の condition で分ける
+function gambleReadyAny(s, classId, mainKeys) {
+if (!s ||!s.classInfo || s.classInfo.id!== classId) return false;
+if (s.classInfo.id === 'sukanpin') return false;
+if (s.age < 20) return false;
+if (!mainKeys.some(k => (s[k] || 0) >= 30)) return false;
 const last = s.flags && s.flags.gambleLast && s.flags.gambleLast[classId];
 if (typeof last === 'number' && s.age - last < 10) return false;
 return true;
@@ -3075,14 +3136,22 @@ logWin: (g, l) => '普請は見事に成り、新田は広がり、城下には�
 logFail: (g, l) => '普請は半ばで頓挫した。陣頭に立っての収拾に身を削り、領民の不満もくすぶる。盤石のはずの所領に綻びが生じ、立て直しには年月がかかりそうだ。（' + l + ' -' + g + '）'})},
 { text: '普請は小規模に留め、様子を見る', condition: () => true, hint: '知略上昇', effect: (s) => { s.strategy += 5; return { hp: 0, log: '急がば回れ。領地の様子を見ながら、少しずつ手を入れることにした。'};}}
 ]},
-{ id: 'daimyo_grand_gamble', mode: ['normal'], weight: 100, condition: (s) => gambleReady(s, 'daimyo', 'strategy'),
-title: '\u3010大勝負\u3011楽市楽座と城下町整備', text: '国を治めるとは、時に国そのものを賭けること。座して衰えるのを待つくらいなら、大きく打って出る。国庫の半分を投じ、楽市楽座と城下町の大整備を行う大号令が議に上がった。成れば税収と国力は跳ね上がるが、失敗すれば重臣の不満は爆発する。一世一代の大勝負である。',
+{ id: 'daimyo_grand_gamble', mode: ['normal'], weight: 100, condition: (s) => gambleReadyAny(s, 'daimyo', ['strategy', 'valor', 'virtue']),
+title: '\u3010大勝負\u3011一世一代の大号令', text: '国を治めるとは、時に国そのものを賭けること。座して衰えるのを待つくらいなら、大きく打って出る。評定の席に、三つの大号令の案が並んだ。楽市楽座による城下の整備か、軍備の増強か、徳政と善政による人心の掌握か。いずれも成れば国は跳ね上がるが、しくじれば重臣の不満は爆発する。どの方面に国運を懸けるか――一世一代の大勝負である。',
 choices: [
-{ text: '国庫を投じて大改革を断行する', condition: () => true, hint: '\u3010大勝負\u3011成功率 約55〜85%（知略・運で変動）・成功で知略+40%、失敗で知略-25%＋重臣の不満（人徳-10）', effect: (s) => resolveGrandGamble(s, { classId: 'daimyo', main: 'strategy', sub: 'luck', painVirtue: 10,
+{ text: '楽市楽座と城下町整備の大号令を打つ', condition: (s) => (s.strategy || 0) >= 30, hint: '\u3010大勝負\u3011成功率 約55〜85%（知略・運で変動）・成功で知略+40%、失敗で知略-25%＋重臣の不満（人徳-10）', effect: (s) => resolveGrandGamble(s, { classId: 'daimyo', main: 'strategy', sub: 'luck', painVirtue: 10,
 chronWin: '楽市楽座と城下町整備を成し遂げ、国力を飛躍させる', chronFail: '城下町整備が失敗し、重臣の不満が募る',
 logWin: (g, l) => '楽市楽座の大号令に、商人は競って城下へ集い、城下は商いで溢れた。旧来の座の特権を巡るざわめきも、活況の前にかき消えていく。その采配の冴えは諸国に伝わり、恐れと敬いをもって語られた。（' + l + ' +' + g + '）',
 logFail: (g, l) => '整備は混乱を招き、既得の座を失った者どもの恨みが重臣の不満に火をつけた。評定は荒れ、采配への信は揺らいだ。改革の傷は深く、当分は国中を引き締め直す日々となる。（' + l + ' -' + g + '）'})},
-{ text: '大改革は見送り、現状を維持する', condition: () => true, hint: '人徳上昇', effect: (s) => { s.virtue += 5; return { hp: 0, log: '国を動かすのは勢いだけではない。重臣たちの声に耳を澄まし、時を待つことにした。'};}}
+{ text: '軍備増強の大号令を打つ', condition: (s) => (s.valor || 0) >= 30, hint: '\u3010大勝負\u3011成功率 約55〜85%（武功・知略で変動）・成功で武功+40%、失敗で武功-25%＋陣頭の疲弊（体力-20）・人徳-5', effect: (s) => resolveGrandGamble(s, { classId: 'daimyo', main: 'valor', sub: 'strategy', painHp: -20, painVirtue: 5,
+chronWin: '軍備増強の大号令を成し遂げ、国威を轟かせる', chronFail: '軍備増強が裏目に出て、国力を損なう',
+logWin: (g, l) => '大号令一下、諸城の修復と兵の錬成が一斉に始まった。鉄砲隊の増強、軍馬の徴発、武具の新調――国中の武が束ねられ、その軍容は近隣を震え上がらせた。（' + l + ' +' + g + '）',
+logFail: (g, l) => '増強は国力を超えていた。陣頭に立ち続けた身は疲弊し、疲れた領民の不満もくすぶる。集めた兵も心ここにあらずで、号令は空しく響いた。武の威信は地に落ちた。（' + l + ' -' + g + '）'})},
+{ text: '徳政と善政の大号令を打つ', condition: (s) => (s.virtue || 0) >= 30, hint: '\u3010大勝負\u3011成功率 約55〜85%（人徳・運で変動）・成功で人徳+40%、失敗で人徳-25%＋国庫の痛手（所持金の2割減）', effect: (s) => resolveGrandGamble(s, { classId: 'daimyo', main: 'virtue', sub: 'luck', painMoneyRate: 0.2,
+chronWin: '徳政と善政の大号令で、天下に人望を轟かせる', chronFail: '徳政の大号令が国庫を揺るがす',
+logWin: (g, l) => '徳政令に領民は歓喜し、善政の名は国境を越えて広まった。借りに苦しむ者どもが次々に門を叩き、その人望は天下に響き渡った。（' + l + ' +' + g + '）',
+logFail: (g, l) => '徳政は国庫を直撃した。喜ぶ領民とは裏腹に蔵は空になり、貸し手の商人たちは国を離れていった。善意の号令が、国の足元を崩してしまった。（' + l + ' -' + g + '）'})},
+{ text: '大号令は見送り、現状を維持する', condition: () => true, hint: '人徳上昇', effect: (s) => { s.virtue += 5; return { hp: 0, log: '国を動かすのは勢いだけではない。重臣たちの声に耳を澄まし、時を待つことにした。'};}}
 ]},
 { id: 'ninja_grand_gamble', mode: ['normal'], weight: 100, condition: (s) => gambleReady(s, 'ninja', 'karma'),
 title: '\u3010大勝負\u3011闇の大仕事', text: '忍びの名は、成した仕事の大きさで決まる。誰も受けぬ大仕事こそ、闇に名を刻む唯一の道である。敵国の大名の首――前代未聞の大仕事の依頼が、闇の回路から届いた。成せば闇の世界にその名が轟くが、失敗すれば返り討ちで大怪我、最悪死ぬ。一世一代の大勝負である。',
@@ -3225,7 +3294,7 @@ logFail: (g, l) => '襲撃の刃に傷を負い、荷の一部を奪われた。
                 choices: [
                     { text: '家督を譲り、現役を退く', condition: () => true, hint: '即座に大往生クリア', effect: (s) => { 
                         s.flags.inherit50 = true; s.deathCause = 'oldage'; 
-                        const absoluteMaxAge = 70 + Math.floor((window.greatDeathCount || 0) / 10) * 5 + ((s.flags && s.flags.dailyAgeBonus) || 0) + ((s.flags && s.flags.campaignAgeBonus) || 0);
+                        const absoluteMaxAge = 70 + Math.floor((window.greatDeathCount || 0) / 10) * 5 + ((s.flags && s.flags.dailyAgeBonus) || 0) + ((s.flags && s.flags.campaignAgeBonus) || 0) + ((s.flags && s.flags.blessingAgeBonus) || 0);
                         s.age = absoluteMaxAge; 
                         return { hp: -999, log: 'すべてを後進に託し、戦乱の世から完全に身を引いた。縁側で茶をすする平和な余生が始まった……。' }; 
                     } },
@@ -3436,7 +3505,7 @@ choices: [
 title: '討伐隊との決着', text: '討伐隊が、ついにあなたの根城を取り囲んだ。数は十倍。だが、ここまで歩いてきた道の果てがこの戦であることだけは確かだ。逃げ道は既に断った。あとは、どう戦い切るかだけが残されている。',
 choices: [
 { text: '正面から討伐隊を迎え撃つ', condition: () => true, hint: '悪逆で判定・即死はない', effect: (s) => { if (critRoll('karma', Math.min(0.85, 0.4 + (s.karma || 0) * 0.003))) { s.karma += 15; routeAdvance(s, true); recordChronology("討伐隊を退け、天下の大悪党として名を残す"); return { money: 300, hp: 0, log: '十倍の兵を相手に、根城は落ちなかった。夜明け、討伐隊は旗を巻いて退いた。天下の大悪党の名は、この日をもって揺るがぬものとなった。（悪逆 +15）'};} s.deathCause = 'battle'; routeAdvance(s, true); recordChronology("討伐隊を退け、天下の大悪党として名を残す"); return { hp: -45, log: '討伐隊は退けた。だが体中を斬られ、立っているのがやっとだった。それでも――道は、歩き切った。'};}},
-{ text: '死出の賭け――単身、敵陣の只中で軍用金を奪う', condition: () => true, hint: '死と隣り合わせ・成功率 最大50%（悪逆で変動）・勝てば莫大な報酬', effect: (s) => { if (critRoll('karma', Math.min(0.50, 0.35 + (s.karma || 0) * 0.0005))) { s.karma += 150; s.valor += 50; s.money = (s.money || 0) + 300000; if (!window.unlockedHeirlooms) window.unlockedHeirlooms = []; if (!window.unlockedHeirlooms.some(h => h.id === 'hl_tenka_daiaku')) { const inst = heirloomInstance('hl_tenka_daiaku'); if (inst) { window.unlockedHeirlooms.push(inst); if (!window.heirloomHistory) window.heirloomHistory = []; if (!window.heirloomHistory.includes('hl_tenka_daiaku')) window.heirloomHistory.push('hl_tenka_daiaku');}} saveMetaProgress(); routeAdvance(s, true); recordChronology("死出の賭けに勝ち、軍用金を奪い尽くす"); return { hp: 0, log: '単身で敵陣に躍り込み、総大将の首級寸前まで迫って軍用金の在処を吐かせた。奪った金は山と積まれ、その夜、奪った金から金印を鋳させた。印面には「天下大悪」の四文字。死の賭けに勝った者だけが持つ、悪の証である。（悪逆 +150）（武功 +50）'};} s.deathCause = 'battle'; recordChronology("討伐隊の只中で、笑いながら斃れる"); return { hp: -999, log: '敵陣の只中で、矢と槍に囲まれた。笑いながら斃れたと、後に残った者たちが語ったという。'};}},
+{ text: '死出の賭け――単身、敵陣の只中で軍用金を奪う', kansouNG: true, condition: () => true, hint: '死と隣り合わせ・成功率 最大50%（悪逆で変動）・勝てば莫大な報酬', effect: (s) => { if (critRoll('karma', Math.min(0.50, 0.35 + (s.karma || 0) * 0.0005))) { s.karma += 150; s.valor += 50; s.money = (s.money || 0) + 300000; if (!window.unlockedHeirlooms) window.unlockedHeirlooms = []; if (!window.unlockedHeirlooms.some(h => h.id === 'hl_tenka_daiaku')) { const inst = heirloomInstance('hl_tenka_daiaku'); if (inst) { window.unlockedHeirlooms.push(inst); if (!window.heirloomHistory) window.heirloomHistory = []; if (!window.heirloomHistory.includes('hl_tenka_daiaku')) window.heirloomHistory.push('hl_tenka_daiaku');}} saveMetaProgress(); routeAdvance(s, true); recordChronology("死出の賭けに勝ち、軍用金を奪い尽くす"); return { hp: 0, log: '単身で敵陣に躍り込み、総大将の首級寸前まで迫って軍用金の在処を吐かせた。奪った金は山と積まれ、その夜、奪った金から金印を鋳させた。印面には「天下大悪」の四文字。死の賭けに勝った者だけが持つ、悪の証である。（悪逆 +150）（武功 +50）'};} s.deathCause = 'battle'; recordChronology("討伐隊の只中で、笑いながら斃れる"); return { hp: -999, log: '敵陣の只中で、矢と槍に囲まれた。笑いながら斃れたと、後に残った者たちが語ったという。'};}},
 { text: '夜陰に紛れて根城を捨て、逃げ延びる', condition: () => true, hint: '今回は逃げる（完走は持ち越し）', effect: (s) => { routeHold(s); return { hp: -10, log: '根城を捨て、闇に紛れた。道はまだ終わっていない。だが討伐隊も、まだ諦めていない。'};}}
 ]},
 // ===== 人徳ルート「衆生の灯」 =====
@@ -3506,7 +3575,7 @@ choices: [
 title: '天との大勝負', text: '胴元から、最後の誘いが届いた。賭けるのは財産の全て、そして――望むなら、命そのもの。「天運の持ち主が、天と賽を振る。一世一代とは、このことだ」数十年、運だけで生き延びてきた。その運の総決算が、今夜決まる。',
 choices: [
 { text: '財産の全てを賽に懸ける', condition: () => true, hint: '運で判定・勝てば大金、敗れれば全財産を失う', effect: (s) => { if (critRoll('luck', Math.min(0.85, 0.4 + (s.luck || 0) * 0.004))) { s.luck += 15; routeAdvance(s, true); recordChronology("天との大勝負に勝ち、天運無双として名を残す"); return { money: 3000, hp: 0, log: '賽の目は、最後まであなたを見放さなかった。胴元は深々と頭を下げた。「天運無双――この賭場で、その名を贈れる日が来るとは」（運 +15）'};} routeHold(s); return { money: -(s.money || 0), hp: 0, log: '賽は、静かに裏の目で止まった。財産は一夜で消えた。だが命はある。運の器が空になったのかどうかは、まだ分からない。'};}},
-{ text: '命運そのものを懸ける', condition: () => true, hint: '死と隣り合わせ・運で判定・勝てば莫大な富', effect: (s) => { if (critRoll('luck', Math.min(0.85, 0.45 + (s.luck || 0) * 0.003))) { s.luck += 15; routeAdvance(s, true); recordChronology("命運を懸けた大勝負に勝ち、天すら味方につける"); return { money: 10000, hp: 0, log: '命を懸けた賽は、これ以上ない目で止まった。賭場中が息を呑み、胴元は震える手で銭を数えた。天すら、あなたの味方だった。（運 +15）'};} s.deathCause = 'wound'; recordChronology("命運を懸けた勝負に敗れ、天運尽きる"); return { hp: -999, log: '賽の音が、やけに長く聞こえた。天運は、ここで尽きた。'};}},
+{ text: '命運そのものを懸ける', kansouNG: true, condition: () => true, hint: '死と隣り合わせ・運で判定・勝てば莫大な富', effect: (s) => { if (critRoll('luck', Math.min(0.85, 0.45 + (s.luck || 0) * 0.003))) { s.luck += 15; routeAdvance(s, true); recordChronology("命運を懸けた大勝負に勝ち、天すら味方につける"); return { money: 10000, hp: 0, log: '命を懸けた賽は、これ以上ない目で止まった。賭場中が息を呑み、胴元は震える手で銭を数えた。天すら、あなたの味方だった。（運 +15）'};} s.deathCause = 'wound'; recordChronology("命運を懸けた勝負に敗れ、天運尽きる"); return { hp: -999, log: '賽の音が、やけに長く聞こえた。天運は、ここで尽きた。'};}},
 { text: '賭場を後にし、静かに暮らす', condition: () => true, hint: '今回は見送る（完走は持ち越し）', effect: (s) => { routeHold(s); return { hp: 0, log: '胴元の誘いに、静かに頭を下げて賭場を出た。運の総決算は、まだ先でいい。今夜は、よく眠れそうだった。'};}}
 ]},
 // ===== 武功ルート「剣の求道」 =====
@@ -3541,7 +3610,7 @@ choices: [
 title: '頂を決める一戦', text: '天下最強と名高い武芸者が、あなたの前に立った。その名を聞かぬ者はなく、その剣の前に散った者は数知れない。果たし状でも戦場でもない。ただ、頂を決めるためだけの一戦。観衆はなく、鳥の声さえ止んでいた。',
 choices: [
 { text: '全力をもって決戦に臨む', condition: () => true, hint: '武功で判定・敗れても重傷まで', effect: (s) => { if (critRoll('valor', Math.min(0.85, 0.4 + (s.valor || 0) * 0.004))) { s.valor += 15; routeAdvance(s, true); recordChronology("天下最強との決戦を制し、剣聖として名を残す"); return { hp: 0, log: '長い沈黙ののち、二つの剣が一度だけ交わった。相手は剣を収め、「頂は、譲ろう」と言った。剣聖の名は、この日静かに定まった。（武功 +15）'};} s.deathCause = 'battle'; routeHold(s); return { hp: -45, log: '届かなかった。深手を負い、膝をついた。相手は何も言わず、剣を収めて背を向けた。頂は、まだ遠い。'};}},
-{ text: '死を恐れぬ一手――捨て身の秘剣を放つ', condition: () => true, hint: '死と隣り合わせ・武功で判定・勝てば完走', effect: (s) => { if (critRoll('valor', Math.min(0.75, 0.3 + (s.valor || 0) * 0.0015))) { s.valor += 15; routeAdvance(s, true); recordChronology("捨て身の秘剣で決戦を制する"); return { hp: -20, log: '身を捨てた一太刀が、相手の剣を紙一重でかわし、届いた。立っていたのは、あなただった。死を恐れぬ剣が、頂を切り開いた。（武功 +15）'};} s.deathCause = 'battle'; recordChronology("頂を決める一戦で、捨て身の一手及ばず斃れる"); return { hp: -999, log: '捨て身の一手は、静かにいなされた。倒れる間際、相手の剣の美しさだけが、はっきりと見えた。'};}},
+{ text: '死を恐れぬ一手――捨て身の秘剣を放つ', kansouNG: true, condition: () => true, hint: '死と隣り合わせ・武功で判定・勝てば完走', effect: (s) => { if (critRoll('valor', Math.min(0.75, 0.3 + (s.valor || 0) * 0.0015))) { s.valor += 15; routeAdvance(s, true); recordChronology("捨て身の秘剣で決戦を制する"); return { hp: -20, log: '身を捨てた一太刀が、相手の剣を紙一重でかわし、届いた。立っていたのは、あなただった。死を恐れぬ剣が、頂を切り開いた。（武功 +15）'};} s.deathCause = 'battle'; recordChronology("頂を決める一戦で、捨て身の一手及ばず斃れる"); return { hp: -999, log: '捨て身の一手は、静かにいなされた。倒れる間際、相手の剣の美しさだけが、はっきりと見えた。'};}},
 { text: '決戦の時期ではないと、剣を収める', condition: () => true, hint: '今回は見送る（完走は持ち越し）', effect: (s) => { routeHold(s); return { hp: 0, log: '相手の佇まいを見て、静かに剣を収めた。今ではない。その判断もまた、求道のうちだった。'};}}
 ]},
 // ===== 知略ルート「伏龍の径」 =====
@@ -3740,7 +3809,7 @@ choices: [
             return '末';
         }
         window.__gachaPool = function() {
-            return HEIRLOOMS_DB.filter(c => c.id !== 'hl_club' && c.id !== 'hl_tenka_daiaku').map(c => {
+            return HEIRLOOMS_DB.filter(c => c.id !== 'hl_club' && c.id !== 'hl_tenka_daiaku' && c.id !== 'hl_kansou').map(c => {
                 const inst = heirloomInstance(c.id);
                 if (!inst) return null;
                 const grade = heirloomGradeName(inst);
@@ -3966,8 +4035,9 @@ choices: [
             const raidPendingAge = parseInt((function(){ try { return localStorage.getItem('sengoku_raid_lifebonus'); } catch (e) { return null; } })() || '0', 10) || 0;
             const dailyAge = window.__kawaraDailyAge ? window.__kawaraDailyAge() : 0;
             const campaignAge = window.__campaignTitleAge ? window.__campaignTitleAge() : 0;
-            const absoluteMaxAge = 70 + bonusAge + raidPendingAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyAge + campaignAge;
-            const randomDeathStart = 60 + bonusAge + raidPendingAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyAge + campaignAge;
+            const blessingAge = window.__blessingAge ? window.__blessingAge() : 0;
+            const absoluteMaxAge = 70 + bonusAge + raidPendingAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyAge + campaignAge + blessingAge;
+            const randomDeathStart = 60 + bonusAge + raidPendingAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyAge + campaignAge + blessingAge;
 
             const maxAgeElem = document.getElementById('ui-max-age-limit');
             if (maxAgeElem) maxAgeElem.innerText = absoluteMaxAge;
@@ -4141,14 +4211,22 @@ choices: [
                 card.className = `border p-3 rounded-sm cursor-pointer transition-all ${isActive ? 'bg-yellow-900/40 border-gold' : 'bg-[#181513] border-[#3A322A] hover:border-gold/50'}`;
                 // v53.1: 強化UI（棍棒は独自成長のため対象外＝ボタン自体を出さない）。次の1段でどう伸びるかも併記する
                 let enhHtml = '';
-                if (item.id !== 'hl_club' && !isSynthHeirloomId(item.id)) {
+                if (item.id !== 'hl_club' && item.id !== 'hl_kansou') {
                     const enhNow = heirloomEnhOf(item);
                     const enhCost = window.__hlEnhCost(item);
                     if (enhCost === null) {
                         enhHtml = `<div class="mt-2 pt-2 border-t border-[#3A322A] flex items-center justify-between"><span class="text-[10px] text-gold font-bold">強化段階 ${enhNow}/${HEIRLOOM_ENH_MAX}（最大）</span><span class="text-[10px] text-gray-500">これ以上の強化はできません</span></div>`;
                     } else {
                         const base = heirloomBaseValue(item);
-                        const nextText = heirloomEffectText(item.type, base + heirloomEnhStep(base) * (enhNow + 1));
+                        // v62: 合成家宝は複合効果文（第1効果／第2効果）で次の段階を表示する
+                        let nextText;
+                        if (isSynthHeirloomId(item.id)) {
+                            const proj = { type: item.type, value: base + heirloomEnhStep(base) * (enhNow + 1) };
+                            if (item.type2) { const b2 = item.baseValue2 || 0; proj.type2 = item.type2; proj.value2 = b2 + heirloomEnhStep(b2) * (enhNow + 1); }
+                            nextText = synthEffectText(proj);
+                        } else {
+                            nextText = heirloomEffectText(item.type, base + heirloomEnhStep(base) * (enhNow + 1));
+                        }
                         const afford = (window.meisen || 0) >= enhCost;
                         enhHtml = `<div class="mt-2 pt-2 border-t border-[#3A322A] flex items-center justify-between gap-2">
                             <span class="text-[10px] text-gray-400">強化段階 ${enhNow}/${HEIRLOOM_ENH_MAX}${nextText ? `<br>次の強化で ${nextText}` : ''}</span>
@@ -4233,6 +4311,32 @@ choices: [
                 if (gachaBtn) gachaBtn.onclick = () => { window.startGachaDraw(); };
             }
             sList.appendChild(gachaCard);
+
+            // v62: 輪廻の加護（消耗型）。買った時点で次の人生へ予約され、人生の開始とともに消費される
+            const blessingHead = document.createElement('div');
+            blessingHead.className = 'mt-5 mb-2';
+            blessingHead.innerHTML = '<span class="text-cyan-200 font-black tracking-[0.3em] text-xs">― 輪廻の加護 ―</span><div class="text-[10px] text-gray-400 mt-1">冥銭で買う、一代限りの加護。購入すると次の人生に予約され、その人生の始まりに発動します。各種1人生に1つまで。持ち込み道具の枠は使いません。</div>';
+            sList.appendChild(blessingHead);
+            BLESSINGS_DB.forEach(b => {
+                const reserved = !!window.__blessings()[b.id];
+                const canAffordB = (window.meisen || 0) >= b.price;
+                const card = document.createElement('div');
+                card.className = 'border p-3 rounded-sm mb-3 ' + (reserved ? 'bg-cyan-950/40 border-cyan-400/60' : 'bg-[#101820] border-[#2A3A44]');
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-1">
+                        <div>
+                            <div class="font-bold text-cyan-100 text-sm">${b.name} ${reserved ? '<span class="text-[9px] bg-cyan-400 text-black px-1.5 py-0.5 font-bold rounded ml-1">次の人生に予約済み</span>' : ''}</div>
+                            <div class="text-xs text-gray-400 mt-1 pr-2">${b.desc}</div>
+                        </div>
+                        <button class="shrink-0 ${(!reserved && canAffordB) ? 'bg-cyan-900 hover:bg-cyan-700 text-white border-cyan-500' : 'bg-gray-800 text-gray-500 border-gray-700 cursor-not-allowed'} border px-3 py-1.5 rounded text-xs font-bold transition-colors" ${(!reserved && canAffordB) ? '' : 'disabled'}>
+                            ${reserved ? '予約済み' : b.price + ' 冥銭'}
+                        </button>
+                    </div>
+                `;
+                const bBtn = card.querySelector('button');
+                if (bBtn) bBtn.onclick = (ev) => { window.buyBlessing(b.id, ev); };
+                sList.appendChild(card);
+            });
 
             CONSUMABLES_DB.forEach(item => {
                 const count = window.inventory[item.id] || 0;
@@ -5390,6 +5494,8 @@ setTimeout(() => __startDraw(null), 2500);
                     applyHlBonus(hl.type, hl.value);
                     if (hl.type2) applyHlBonus(hl.type2, hl.value2); // v54: 合成家宝の複合効果（第2効果）
                 });
+                // v62: 寒霜の宝珠を装備していれば、この人生は引き直しが1回使える
+                if (window.activeHeirlooms.some(hl => hl.id === 'hl_kansou')) state.flags.kansouOrb = true;
             }
 
             if (window.activeConsumable) {
@@ -5410,6 +5516,20 @@ setTimeout(() => __startDraw(null), 2500);
                 window.activeConsumable = null;
                 saveMetaProgress();
             }
+
+            // v62: 輪廻の加護の適用（予約は人生開始時に消費される。各種1人生に1つ）
+            try {
+                const bl = window.__blessings();
+                const usedBlessings = [];
+                if (bl.ju) { state.flags.blessingAgeBonus = 5; recordChronology('寿の加護を受け、寿命の糸が五歳延びた'); usedBlessings.push('寿の加護'); }
+                if (bl.sai) { ['valor', 'karma', 'strategy', 'virtue', 'luck'].forEach(k => { state[k] += 10; state.flags.birthBonuses[k] += 10; }); recordChronology('才の加護を受け、五つの才が冴えて生まれた'); usedBlessings.push('才の加護'); }
+                if (bl.fu) { state.money += 500; state.flags.birthBonuses.money += 500; recordChronology('富の加護を受け、銭を携えて生まれた'); usedBlessings.push('富の加護'); }
+                if (usedBlessings.length > 0) {
+                    state.flags.blessingNames = usedBlessings.join('・');
+                    window.blessings = {};
+                    saveMetaProgress();
+                }
+            } catch (e) {}
 
             const maxHp = 150 + Math.min(window.currentReincarnationCount, 50);
             if (state.health > maxHp) state.health = maxHp;
@@ -5461,6 +5581,9 @@ setTimeout(() => __startDraw(null), 2500);
             }
             if (state.flags.consumedItemName) {
                 hlText += `<p class="text-purple-300 mt-2 text-[10px]">冥府の道具「${state.flags.consumedItemName}」の力を身に宿した。</p>`;
+            }
+            if (state.flags.blessingNames) {
+                hlText += `<p class="text-cyan-200/90 mt-2 text-[10px]">輪廻の加護「${state.flags.blessingNames}」が、この人生を見守っている。</p>`;
             }
             if (state.flags.factionTrait && window.FACTION_TRAITS && window.FACTION_TRAITS[state.flags.factionTrait]) {
                 const ft3 = window.FACTION_TRAITS[state.flags.factionTrait];
@@ -5757,7 +5880,9 @@ setTimeout(() => __startDraw(null), 2500);
                 window.__tier = 0; window.__tierStat = null;
                 const chronBefore = state.chronology.length;
                 const classBefore = state.classInfo ? state.classInfo.id : '';
-                const res = choice.effect(state);
+                if (choice.kansouNG) window.__kansouSuppress = (window.__kansouSuppress || 0) + 1;
+                let res;
+                try { res = choice.effect(state); } finally { if (choice.kansouNG) window.__kansouSuppress = Math.max(0, (window.__kansouSuppress || 1) - 1); }
                 if (classBefore) { state.flags.classHistory = state.flags.classHistory || []; if (!state.flags.classHistory.includes(classBefore)) state.flags.classHistory.push(classBefore); }
                 if (state.classInfo && state.classInfo.id !== classBefore) { state.flags.classHistory = state.flags.classHistory || []; if (!state.flags.classHistory.includes(state.classInfo.id)) state.flags.classHistory.push(state.classInfo.id); }
                 // v51: 治世の方針（大名）：選んだ能力の上昇量を2倍（ティア補正はこの後・別枠）
@@ -5827,7 +5952,7 @@ setTimeout(() => __startDraw(null), 2500);
             const hbar = document.getElementById('ui-health-bar');
             if (hbar) { const pct = Math.max(0, Math.min(100, (state.health / maxHp) * 100)); hbar.style.width = pct + '%'; hbar.style.backgroundColor = state.health <= 30 ? '#B02A1E' : (pct < 50 ? '#B8860B' : '#6B8E23'); hbar.className = 'h-full transition-all duration-500' + (state.health <= 30 ? ' animate-pulse' : ''); }
             const ageRem = document.getElementById('ui-age-remaining');
-            if (ageRem) { const lifeLimit = 70 + Math.floor((window.greatDeathCount || 0) / 10) * 5 + ((state.flags && state.flags.raidLifeBonus) || 0) + ((state.flags && state.flags.dailyAgeBonus) || 0) + ((state.flags && state.flags.campaignAgeBonus) || 0) + (window.__raidPermAge ? window.__raidPermAge() : 0); ageRem.innerText = state.age < 60 ? `あと${60 - state.age}年で大往生認定（限界${lifeLimit}歳）` : `大往生認定済（限界${lifeLimit}歳）`; }
+            if (ageRem) { const lifeLimit = 70 + Math.floor((window.greatDeathCount || 0) / 10) * 5 + ((state.flags && state.flags.raidLifeBonus) || 0) + ((state.flags && state.flags.dailyAgeBonus) || 0) + ((state.flags && state.flags.campaignAgeBonus) || 0) + ((state.flags && state.flags.blessingAgeBonus) || 0) + (window.__raidPermAge ? window.__raidPermAge() : 0); ageRem.innerText = state.age < 60 ? `あと${60 - state.age}年で大往生認定（限界${lifeLimit}歳）` : `大往生認定済（限界${lifeLimit}歳）`; }
             if (uiValor) uiValor.innerText = state.valor; if (uiKarma) uiKarma.innerText = state.karma; if (uiStrategy) uiStrategy.innerText = state.strategy; if (uiVirtue) uiVirtue.innerText = state.virtue; if (uiLuck) uiLuck.innerText = state.luck;
             if (state.faction) { uiFaction.innerText = state.faction.name; uiFaction.style.backgroundColor = state.faction.color; }
             const traitEl = document.getElementById('ui-trait');
@@ -5880,8 +6005,9 @@ setTimeout(() => __startDraw(null), 2500);
             const raidBonusAge = (state.flags && state.flags.raidLifeBonus) || 0;
             const dailyBonusAge = (state.flags && state.flags.dailyAgeBonus) || 0;
             const campaignBonusAge = (state.flags && state.flags.campaignAgeBonus) || 0;
-            const absoluteMaxAge = 70 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge;
-            const randomDeathStart = 60 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge;
+            const blessingBonusAge = (state.flags && state.flags.blessingAgeBonus) || 0;
+            const absoluteMaxAge = 70 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge;
+            const randomDeathStart = 60 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge;
 
             if (state.age >= absoluteMaxAge && state.deathCause !== 'oldage') { 
                 state.health = 0; state.lastDamageEvent = '天寿'; state.deathCause = 'oldage'; 
@@ -5951,9 +6077,15 @@ setTimeout(() => __startDraw(null), 2500);
 
                 let lostHeirlooms = [];
                 if (state.age < 60 && window.activeHeirlooms.length > 0) {
-                    lostHeirlooms = [...window.activeHeirlooms];
-                    window.unlockedHeirlooms = window.unlockedHeirlooms.filter(u => !lostHeirlooms.some(l => l.id === u.id));
-                    window.activeHeirlooms = []; 
+                    // v62: ロスト緩和。非業の死で失うのは装備家宝のうち1つまで。
+                    // 失う1つの決め方：限定家宝「寒霜の宝珠」は候補から外し（他に候補がある限り守る）、
+                    // 残りの中で「強化段階が最も低いもの」を失う。同段階なら効果値の小さいもの。
+                    const lossPool = window.activeHeirlooms.filter(h => h.id !== 'hl_kansou');
+                    const lossCandidates = lossPool.length > 0 ? lossPool : [...window.activeHeirlooms];
+                    const lostOne = [...lossCandidates].sort((a, b) => (heirloomEnhOf(a) - heirloomEnhOf(b)) || ((a.value || 0) - (b.value || 0)))[0];
+                    lostHeirlooms = [lostOne];
+                    window.unlockedHeirlooms = window.unlockedHeirlooms.filter(u => u.id !== lostOne.id);
+                    window.activeHeirlooms = window.activeHeirlooms.filter(h => h.id !== lostOne.id);
                 }
 
                 const finalTitle = calculateTitle(state); const nextHeirloom = determineHeirloom(state);
@@ -6177,9 +6309,9 @@ setTimeout(() => __startDraw(null), 2500);
             if (e) { e.preventDefault(); e.stopPropagation(); }
             if (confirm("これまでの輪廻の記録と獲得した家宝蔵をすべて完全に消去します。\nよろしいですか？")) {
                 localStorage.removeItem('sengoku_rinne_count'); localStorage.removeItem('sengoku_heirloom'); localStorage.removeItem('sengoku_equipped_heirlooms'); localStorage.removeItem('sengoku_unlocked_heirlooms'); localStorage.removeItem('sengoku_unlocked_deaths'); localStorage.removeItem('sengoku_unlocked_titles'); localStorage.removeItem('sengoku_unlocked_kiwami'); localStorage.removeItem('sengoku_past_lives'); localStorage.removeItem('sengoku_current_run'); localStorage.removeItem('sengoku_meisen'); localStorage.removeItem('sengoku_inventory'); localStorage.removeItem('sengoku_active_consumable');
-                localStorage.removeItem('sengoku_great_death_count'); localStorage.removeItem('sengoku_heirloom_history'); localStorage.removeItem('sengoku_heirloom_materials'); localStorage.removeItem('sengoku_synth_tutorial_seen'); localStorage.removeItem('sengoku_guide_seen');
+                localStorage.removeItem('sengoku_great_death_count'); localStorage.removeItem('sengoku_heirloom_history'); localStorage.removeItem('sengoku_heirloom_materials'); localStorage.removeItem('sengoku_synth_tutorial_seen'); localStorage.removeItem('sengoku_guide_seen'); localStorage.removeItem('sengoku_blessings'); // v62 F-3: 加護の予約も消去（残すとリロードで復活する）
                 
-                window.currentReincarnationCount = 0; window.greatDeathCount = 0; window.unlockedHeirlooms = []; window.heirloomHistory = []; window.activeHeirlooms = []; window.unlockedDeaths = []; window.unlockedTitles = []; window.unlockedKiwami = []; window.heirloomMaterials = {}; window.meisen = 0; window.inventory = {}; window.activeConsumable = null;
+                window.currentReincarnationCount = 0; window.greatDeathCount = 0; window.unlockedHeirlooms = []; window.heirloomHistory = []; window.activeHeirlooms = []; window.unlockedDeaths = []; window.unlockedTitles = []; window.unlockedKiwami = []; window.heirloomMaterials = {}; window.meisen = 0; window.inventory = {}; window.activeConsumable = null; window.blessings = {}; try { localStorage.removeItem('sengoku_raid_ever_claimed'); } catch (e) {}
                 window.updateStartScreenUI(); alert("すべての記録を初期化しました。");
             }
         };
@@ -6550,17 +6682,26 @@ window.__raidSeasonAge = function() { try { return parseInt(localStorage.getItem
 // 段階判定（純粋関数）：その回の自分の累計ダメージと、定例分の取得済み寿命から今回の付与内容を決める
 window.__raidSeasonRewardTier = function(totalDamage, seasonAgeSoFar) {
 if (!(totalDamage > 0)) return null;
-let tierAge = 0, tierName = '参戦';
-if (totalDamage >= 50000) { tierAge = 5; tierName = '討伐級'; }
-else if (totalDamage >= 10000) { tierAge = 3; tierName = '奮戦'; }
+let tierAge = 0, tierName = '参戦', meisen = 100; // v62: 参戦の冥銭は100
+if (totalDamage >= 50000) { tierAge = 5; tierName = '討伐級'; meisen = 300; }
+else if (totalDamage >= 10000) { tierAge = 3; tierName = '奮戦'; meisen = 200; }
 let age = 0;
-const meisenBase = 30; // 参戦の冥銭
-let meisen = meisenBase;
 if (tierAge > 0) {
 age = Math.max(0, Math.min(tierAge, RAID_SEASON_AGE_CAP - (seasonAgeSoFar || 0)));
-if (age <= 0) meisen += 50; // キャップで寿命が増えない場合は冥銭に振り替え
+// v62: 寿命キャップで付与できなかった分は「寿命1年＝冥銭30」のレートで冥銭に振り替える（旧：固定+50）
+const missingAge = tierAge - age;
+if (missingAge > 0) meisen += missingAge * 30;
 }
-return { tierName: tierName, tierAge: tierAge, age: age, meisen: meisen, totalDamage: totalDamage };
+// v62: 討伐級には限定家宝「寒霜の宝珠」の授与が付く（受取側で未所持の場合のみ実授与）
+return { tierName: tierName, tierAge: tierAge, age: age, meisen: meisen, totalDamage: totalDamage, orb: tierName === '討伐級' };
+};
+// v62: 初参加の判定。定例の礼状を受け取った記録がなく、泡沫夢幻（試行）の参加記録もない魂を「初の共討戦」とする
+window.__raidEverClaimed = function() {
+try {
+if (localStorage.getItem('sengoku_raid_ever_claimed') === '1') return true;
+if (localStorage.getItem('sengoku_raid_participant') === '1' || localStorage.getItem('sengoku_raid_alpha_participant') === '1') return true;
+} catch (e) {}
+return false;
 };
 window.__raidFetchMyRunDamage = async function(runId) {
 try {
@@ -6582,8 +6723,12 @@ const badge = document.getElementById('raid-thanks-badge');
 const note = document.getElementById('raid-thanks-note');
 const fmt = function(ms) { try { return new Date(ms).toLocaleDateString('ja-JP'); } catch (e) { return ''; } };
 if (t) t.innerHTML = '共討戦 ― 寒霜夢幻 ―、閉幕<br>戦績に応じ、礼を贈る';
-if (b) b.innerHTML = '共討戦（' + fmt(cfg.startAt) + ' 〜 ' + fmt(cfg.endAt) + '）は終わり、冥府の門は閉ざされた。門に降りた霜は静かに解けて流れ、寒さだけが名残として残った。<br>あなたの累計ダメージは <b>' + reward.totalDamage.toLocaleString() + '</b> ―― 段階は「' + reward.tierName + '」。';
-if (badge) badge.innerText = '冥銭 +' + reward.meisen + (reward.age > 0 ? ' ／ 寿命限界 永続 +' + reward.age : '');
+let extraLines = '';
+if (reward.firstTime) extraLines += '<br>これは、あなたにとって初めての共討戦だった。初参加の礼として、冥銭は最低200を保証' + (reward.firstBonus > 0 ? 'し、不足分 +' + reward.firstBonus + ' を上乗せした。' : 'した。');
+if (reward.orbGranted) extraLines += '<br>討伐級の証として、限定家宝「寒霜の宝珠」が授けられた。家宝蔵で装備すれば、1人生に1回、運命の判定を引き直す力を得る。';
+else if (reward.orb) extraLines += '<br>討伐級の証「寒霜の宝珠」は、既にあなたの家宝蔵に納められている。';
+if (b) b.innerHTML = '共討戦（' + fmt(cfg.startAt) + ' 〜 ' + fmt(cfg.endAt) + '）は終わり、冥府の門は閉ざされた。門に降りた霜は静かに解けて流れ、寒さだけが名残として残った。<br>あなたの累計ダメージは <b>' + reward.totalDamage.toLocaleString() + '</b> ―― 段階は「' + reward.tierName + '」。' + extraLines;
+if (badge) badge.innerText = '冥銭 +' + reward.meisen + (reward.age > 0 ? ' ／ 寿命限界 永続 +' + reward.age : '') + (reward.orbGranted ? ' ／ 限定家宝「寒霜の宝珠」' : '');
 if (note) note.innerText = reward.age > 0 ? '寿命の加護は、これからのすべての人生に適用されます' : '冥銭は冥府の商人で使えます';
 window.__showRaidThanks();
 };
@@ -6601,7 +6746,13 @@ if (total === null) { window.__raidSeasonRewardDone = false; return; } // 取得
 if (!(total > 0)) { try { localStorage.setItem(key, 'none'); } catch (e) {} return; }
 const reward = window.__raidSeasonRewardTier(total, window.__raidSeasonAge());
 if (!reward) return;
+// v62: 初参加特典（冥銭200の下限保証）と、討伐級への限定家宝「寒霜の宝珠」の授与
+reward.firstTime = !window.__raidEverClaimed();
+reward.firstBonus = 0;
+if (reward.firstTime && reward.meisen < 200) { reward.firstBonus = 200 - reward.meisen; reward.meisen = 200; }
 // 泡沫夢幻の礼状が表示中なら、閉じられるのを待ってから出す
+// v62 F-1: 初参加の記録（sengoku_raid_ever_claimed）と宝珠の授与は、実際の付与の直前まで行わない。
+// ここで先に記録すると、再試行時に初参加扱いが外れて下限保証が付かず、礼状の文面も変わってしまうため。
 const scr = document.getElementById('raid-thanks-screen');
 if (scr && !scr.classList.contains('hidden') && (window.__raidSeasonRewardRetry || 0) < 3) {
 window.__raidSeasonRewardRetry = (window.__raidSeasonRewardRetry || 0) + 1;
@@ -6609,6 +6760,20 @@ window.__raidSeasonRewardDone = false;
 setTimeout(function() { window.__raidSeasonRewardCheck(); }, 15000);
 return;
 }
+reward.orbGranted = false;
+if (reward.orb) {
+if (!window.unlockedHeirlooms) window.unlockedHeirlooms = [];
+if (!window.unlockedHeirlooms.some(h => h.id === 'hl_kansou')) {
+const orbInst = (typeof heirloomInstance === 'function') ? heirloomInstance('hl_kansou') : null;
+if (orbInst) {
+window.unlockedHeirlooms.push(orbInst);
+if (!window.heirloomHistory) window.heirloomHistory = [];
+if (!window.heirloomHistory.includes('hl_kansou')) window.heirloomHistory.push('hl_kansou');
+reward.orbGranted = true;
+}
+}
+}
+try { localStorage.setItem('sengoku_raid_ever_claimed', '1'); } catch (e) {}
 window.meisen = (window.meisen || 0) + reward.meisen;
 if (reward.age > 0) {
 try {
