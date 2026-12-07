@@ -59,7 +59,7 @@ const GRAY_T1 = [
 ];
 const GRAY_T1_AFTER = "よし。展開した防護（ブロック）は「ターン終了時」に消滅する。タイミングを間違えるなよ。ターンを終了しろ。";
 const GRAY_T2 = "敵に隙ができた。電力を計算しながら、攻撃カードで敵の耐久値を削れ！";
-const GRAY_T3_A = "画面中央の【騒音値（NOISE）】を見ろ。カードを切るたび、素体の体内で金属箔が打ち抜かれる。その駆動音がノイズだ。孔の複雑なカードほど音はデカくなる。限界に達すると敵の増援やバフが作動する。";
+const GRAY_T3_A = "画面中央のを見ろ。カードを切るたび、素体の体内で金属箔が打ち抜かれる。その駆動音がノイズだ。孔の複雑なカードほど音はデカくなる。限界に達すると、敵の攻撃が苛烈になり、追加行動まで取ってくる。";
 const GRAY_T3_B = "ノイズを抑えたいなら【潜伏（COVER）】の態勢をとれ。ただし、派手な銃撃を行えば潜伏は即座に解けるぞ。";
 const GRAY_T3_C = "安全にいくなら【スタン】ゲージだ。格闘でゲージを最大まで溜めれば、敵をショートさせられる。状況に合わせて選べ。";
 const GRAY_TUT_END = "講義はここまでだ。あとは任せたぞ、パンドラ。敵を完全に沈黙させろ！";
@@ -69,7 +69,7 @@ const EXHAUST_INTRO_STORE = "enemy-pipeline-formal-exhaust-intro-v1";
 const GRAY_EXHAUST_LINES = [
   "……待て、パンドラ。今のカード、券面に【廃棄】の刻印があるな。",
   "あれは一度きりのカードだ。切れば素体の体内で金属箔が打ち抜かれ、そのまま砕け散る。歯車は二度と同じ孔を読まない——箔の打ち直しは利かないんだ。",
-  "だから切る場面は選べ、パンドラ。……まあ、お前なら見極められるさ。ここぞという一手で使えよ。",
+  "だから切る場面は選べ。……まあ、お前なら見極められるさ。ここぞという一手で使えよ。",
 ];
 function exhaustIntroSeen() {
   try { return window.localStorage.getItem(EXHAUST_INTRO_STORE) === "1"; }
@@ -263,7 +263,7 @@ const GRAY_BOSS = "気をつけろパンドラ。パイプラインの最深部�
 // （js/ending-data.js の E-01〜E-15／後日談）へ役割を移管した（DESIGN-DEPTH-CLEAR-FINAL §2.2 前提作業①）。
 // JOB 3M-2 (C-6): マップクリア遷移時の Gray 通信（正式文言・3M-T 確定）。
 const GRAY_MAP_CLEAR_L1 = "……抜けたか、パンドラ。番人の信号は消えた。波形は安定している。そのまま下の層へ降りろ。死線はまだ生きている。";
-const GRAY_MAP_CLEAR_L2 = "……第2層も抜けたか。次が最深部だ、パンドラ。奴の中核はそこにある。……死ぬなよ。";
+const GRAY_MAP_CLEAR_L2 = "……第2層も抜けたか。次が最深部だ。奴の中核はそこにある。……死ぬなよ。";
 // JOB 3M-2 (C-6): 3マップ本適用のマップ幅（ROUTE-3MAP-IMPL-PLAN §8 論点6 確定値）
 const MAP_WIDTHS_3M = Object.freeze([3, 4, 4, 3, 2, 1]);
 // JOB 3M-2 (C-5/C-6): 第1・2層ボス撃破後の SALVAGE 報酬完了後にマップ遷移すべきことを示すフラグ。
@@ -633,6 +633,7 @@ const ui = {
   safehouseLine: $("safehouse-line"),
   safehouseChoices: $("safehouse-choices"),
   safehouseVent: $("safehouse-vent"),
+  safehouseVentHeal: $("safehouse-vent-heal"),
   safehouseSever: $("safehouse-sever"),
   deckModal: $("deck-modal"),
   deckList: $("deck-modal-list"),
@@ -650,7 +651,6 @@ const ui = {
   attract: $("attract"),
   attractTerm: $("attract-term"),
   attractLogo: $("attract-logo"),
-  attractPrompt: $("attract-prompt"),
   installCta: $("install-cta"),
   installBtn: $("install-btn"),
   installHow: $("install-how"),
@@ -660,6 +660,10 @@ const ui = {
   archiveBtn: $("archive-btn"),
   archiveBtnDesk: $("archive-btn-desk"),
   coopBtn: $("coop-btn"),
+  gamestartBtn: $("gamestart-btn"),
+  menubackBtn: $("menuback-btn"),
+  attractStage1: $("attract-stage1"),
+  attractStage2: $("attract-stage2"),
   clearScreen: $("clear-screen"),
   clearReturn: $("clear-return"),
   clearShare: $("clear-share"),
@@ -3653,6 +3657,30 @@ function applyVideoMute() {
   }
 }
 
+// メニュー再設計（2026-11-30 本人指示）: タイトルメニューは二段構成。
+// 一段目=GAME START（主役）＋その下に小さな RECOVERED RECORDS、二段目=NEW GAME／CONTINUE／CO-OP＋BACK。
+// RECOVERED RECORDS は開始系とは「層が違う」副次項目として一段目に置く（本人追加指示）。
+// TUTORIAL は両段共通で右下に小さく常置するため、段に依存しない（refreshTutorialBtn）。
+let attractMenuStage = 1;
+
+function syncAttractMenuStage() {
+  const stage2 = attractMenuStage === 2;
+  const inAttract = session.phase === "attract";
+  if (ui.attractStage1) ui.attractStage1.hidden = stage2;
+  if (ui.attractStage2) ui.attractStage2.hidden = !stage2;
+  if (ui.gamestartBtn) ui.gamestartBtn.hidden = !inAttract || stage2;
+  if (ui.menubackBtn) ui.menubackBtn.hidden = !inAttract || !stage2;
+}
+
+function setAttractMenuStage(stage) {
+  attractMenuStage = stage;
+  syncAttractMenuStage();
+  refreshContinueBtn();
+  refreshNewGameBtn();
+  refreshCoopBtn();
+  refreshArchiveBtn();
+}
+
 function refreshTutorialBtn() {
   if (!ui.tutorialBtn) return;
   ui.tutorialBtn.hidden = session.phase !== "attract";
@@ -3660,22 +3688,25 @@ function refreshTutorialBtn() {
 
 function refreshNewGameBtn() {
   if (!ui.newgameBtn) return;
-  ui.newgameBtn.hidden = session.phase !== "attract";
+  ui.newgameBtn.hidden = session.phase !== "attract" || attractMenuStage !== 2;
 }
 
 function refreshCoopBtn() {
   if (!ui.coopBtn) return;
-  ui.coopBtn.hidden = session.phase !== "attract";
+  ui.coopBtn.hidden = session.phase !== "attract" || attractMenuStage !== 2;
 }
 function refreshArchiveBtn() {
   if (!ui.archiveBtn) return;
-  ui.archiveBtn.hidden = session.phase !== "attract";
+  // 回収記録は一段目（GAME START の下の副次項目）でのみ表示する
+  ui.archiveBtn.hidden = session.phase !== "attract" || attractMenuStage !== 1;
 }
 
 function refreshContinueBtn() {
   if (!ui.continueBtn) return;
   const hasSave = session.phase === "attract" && !!loadGame();
-  ui.continueBtn.hidden = !hasSave;
+  // CONTINUE の表示自体は二段目のみ（has-continue のクラス付けは従来どおりセーブ有無で決める:
+  // 訴求文の折り畳みと低丈時の詰めは、二段目で CONTINUE が出る前提の調整のため）
+  ui.continueBtn.hidden = !(hasSave && attractMenuStage === 2);
   if (ui.attract) ui.attract.classList.toggle("has-continue", hasSave);
 }
 
@@ -4504,6 +4535,15 @@ function safehouseHeal(hp, hpMax, rate) {
   return Math.min(max, Math.max(0, hp) + amount);
 }
 
+// 全文精査 M-4: 排熱ボタンの回復率表示は、静的な「30%」ではなく現在の作戦深度の
+// healRate（DEPTH_TABLE）を差し込む。深度はラン開始時に確定しラン中不変のため、
+// セーフハウス表示のたびに run.depth から引けば実値と一致する。
+function syncSafehouseVentHeal() {
+  if (!ui.safehouseVentHeal) return;
+  const rate = Battle.depthProfileFor(run && run.depth ? run.depth : 1).healRate;
+  ui.safehouseVentHeal.textContent = `耐久を最大値の${Math.round(rate * 100)}%回復`;
+}
+
 function clearSafehouseChrome() {
   safehouseToken += 1;
   window.clearTimeout(zippoTimer);
@@ -4597,6 +4637,7 @@ function openSafehouse() {
   slotIdleLabel();
   renderRelics();
   renderRunVitals(); // UX修正1: セーフハウス入場時も左パネルを実データへ揃える
+  syncSafehouseVentHeal();
   syncEndButton();
   clickZippo(token);
   const live = () => token === safehouseToken && session.phase === "safehouse";
@@ -4755,7 +4796,7 @@ function fillEventChoices(event) {
       const deal = Events.relicDeal(run);
       if (deal.candidates <= 0) {
         button.disabled = true;
-        effect.textContent = "渡せる部品がない。取引は成立しない。";
+        effect.textContent = "渡せる部品はもう残っていない。";
       } else if (deal.full && deal.removable <= 0) {
         button.disabled = true;
         effect.textContent = "接続枠に空きがなく、受け取れない。";
@@ -4849,9 +4890,10 @@ function pickEvent(index) {
   applyEventChoice(choice, index, null);
 }
 
-/* 第0陣 0-7 (U-2): ジャンク屋の入れ替え選択。外す候補（初期OSは canRemove で除外）と
-   「取引をやめる」をイベント選択肢エリアへ出す。選んだ場合は支払い込みで選択肢を適用し、
-   受け取りだけ opts.relicExchange 経由で入れ替えにする。やめた場合は選択肢表示へ戻る。 */
+/* 第0陣 0-7 (U-2): レリック受け取り時の入れ替え選択（ジャンク屋と搬送ケースで共有）。
+   外す候補（初期OSは canRemove で除外）と「やめておく」をイベント選択肢エリアへ出す。
+   選んだ場合は支払い込みで選択肢を適用し、受け取りだけ opts.relicExchange 経由で
+   入れ替えにする。やめた場合は選択肢表示へ戻る。 */
 function openJunkExchange(choice, index, drawn) {
   const box = ui.eventChoices;
   box.replaceChildren();
@@ -4882,7 +4924,7 @@ function openJunkExchange(choice, index, drawn) {
   cancel.type = "button";
   cancel.className = "safehouse__act";
   const cancelTitle = document.createElement("b");
-  cancelTitle.textContent = "取引をやめる";
+  cancelTitle.textContent = "やめておく";
   cancel.append(cancelTitle);
   cancel.addEventListener("click", () => {
     if (eventChosen || session.phase !== "event" || !fieldEvent) return;
@@ -4928,7 +4970,7 @@ function applyEventChoice(choice, index, applyOpts) {
     if (!ok || !live()) return;
     // v14.3: イベントで廃棄カードを初めて入手した場合も、結果表示の後にGray通信を1回だけ挟む
     if (eventOutcome && takeExhaustIntro(eventOutcome.addedCards)) {
-      await presentRadio(GRAY_EXHAUST_LINES, { phase: "event" });
+      await presentRadio(GRAY_EXHAUST_LINES, { phase: "event", voices: ["exhaust_1", "exhaust_2", "exhaust_3"] });
       if (!live()) return;
     }
     ui.eventReturn.hidden = false;
@@ -5474,7 +5516,7 @@ async function advanceToNextMap() {
   const fromPhase = session.phase === "reward" ? "reward" : "combat";
   // Gray 通信: 層クリア時の GRAY_MAP_CLEAR_L1 / L2
   const line = clearedLayer === 1 ? GRAY_MAP_CLEAR_L1 : GRAY_MAP_CLEAR_L2;
-  await presentRadio([line], { phase: fromPhase });
+  await presentRadio([line], { phase: fromPhase, voices: [clearedLayer === 1 ? "mapclear_l1" : "mapclear_l2"] });
   if (!run) { session.busy = false; return; }
   // フェード（bossClearSequence と同じ fadeMask の流用）
   if (ui.fadeMask) {
@@ -5541,7 +5583,7 @@ function claimReward(id) {
     if (session.phase !== "reward") return;
     if (ui.rewardSecured) ui.rewardSecured.hidden = true;
     if (firstExhaust) {
-      await presentRadio(GRAY_EXHAUST_LINES, { phase: "reward" });
+      await presentRadio(GRAY_EXHAUST_LINES, { phase: "reward", voices: ["exhaust_1", "exhaust_2", "exhaust_3"] });
       if (session.phase !== "reward") return;
     }
     // JOB 3M-2 (C-5/C-6)＋第0陣 0-5: 報酬完了後の分岐は completeRewardFlow へ集約する。
@@ -5711,13 +5753,14 @@ function presentAttractMenu() {
     ui.attract.classList.remove("is-logo", "is-live", "is-flash");
     if (ui.attractLogo) ui.attractLogo.hidden = false;
     if (ui.attractTerm) ui.attractTerm.replaceChildren();
-    if (ui.attractPrompt) ui.attractPrompt.hidden = false;
     ui.attract.classList.add("is-live");
     ui.attract.classList.add("is-logo");
   }
   if (ui.installHow) ui.installHow.hidden = true;
   refreshInstallCta();
-  refreshContinueBtn(); // セーブが残っていれば CONTINUE も出す（死亡時は消去済み）
+  attractMenuStage = 1; // メニュー再設計: タイトル着地は常に一段目（GAME START）から
+  syncAttractMenuStage();
+  refreshContinueBtn(); // セーブが残っていれば二段目で CONTINUE も出す（死亡時は消去済み）
   refreshTutorialBtn();
   refreshNewGameBtn();
   refreshArchiveBtn();
@@ -6142,12 +6185,13 @@ async function beginAttract() {
   // 本人指示 2026-11-10: 最初の画面にもゲームタイトル（ロゴ）を表示する
   ui.attractLogo.hidden = false;
   ui.attractTerm.replaceChildren();
-  ui.attractPrompt.hidden = false;
   ui.attract.classList.add("is-live");
   ui.attract.classList.add("is-logo");
   if (ui.installHow) ui.installHow.hidden = true;
   refreshInstallCta();
-  refreshContinueBtn(); // PROMPT-24: セーブがあれば CONTINUE を出す
+  attractMenuStage = 1; // メニュー再設計: 初回表示も一段目（GAME START）から
+  syncAttractMenuStage();
+  refreshContinueBtn(); // PROMPT-24: セーブがあれば二段目で CONTINUE を出す
   refreshTutorialBtn();
   refreshNewGameBtn();
   refreshArchiveBtn();
@@ -6162,7 +6206,6 @@ async function attractBoot() {
   const live = () => token === attractToken && session.phase === "attract";
   attractStage = "booting";
   session.busy = true;
-  ui.attractPrompt.hidden = true;
   cueSE("crt_on");
   // v14.3: 導入BGM開始（起動〜ブート印字）。映像パートでは止め、デスク画面で再開する
   if (audio) audio.playBgm("intro");
@@ -7610,6 +7653,7 @@ function mpEnterSafehouse() {
   slotIdleLabel();
   renderRelics();
   syncEndButton();
+  syncSafehouseVentHeal();
   const token = safehouseToken;
   const live = () => token === safehouseToken && session.phase === "safehouse";
   typeText(ui.safehouseLine, SAFEHOUSE_LINE, live, { gap: 28, caret: true, printer: true }).then((ok) => {
@@ -7717,6 +7761,7 @@ function mpGuestRenderSafehouse(snap) {
   const sh = snap.safehouse;
   if (ui.safehouseLine) ui.safehouseLine.textContent = SAFEHOUSE_LINE;
   ui.link.textContent = "SAFEHOUSE";
+  syncSafehouseVentHeal();
   const myUid = Net.uid();
   mpSession.guestDeck = (sh && sh.decks && sh.decks[myUid]) || [];
   const myChoice = sh && sh.choices ? sh.choices[myUid] : null;
@@ -8349,6 +8394,24 @@ ui.attract.addEventListener("click", () => {
   // v14.7: 開始導線は NEW GAME ボタンへ一本化。画面クリックは音声アンロックのみ
   if (audio) audio.unlock();
 });
+if (ui.gamestartBtn) {
+  // メニュー再設計: 一段目 GAME START → 二段目（NEW GAME／CONTINUE／CO-OP／RECORDS）を開く
+  ui.gamestartBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (audio) audio.unlock();
+    if (session.phase !== "attract") return;
+    setAttractMenuStage(2);
+  });
+}
+if (ui.menubackBtn) {
+  // メニュー再設計: 二段目から一段目（GAME START）へ戻る
+  ui.menubackBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (audio) audio.unlock();
+    if (session.phase !== "attract") return;
+    setAttractMenuStage(1);
+  });
+}
 if (ui.newgameBtn) {
   ui.newgameBtn.addEventListener("click", (event) => {
     event.stopPropagation();

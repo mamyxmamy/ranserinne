@@ -77,6 +77,7 @@
     </div>
   </section>
   <section class="attract" id="attract" aria-label="タイトル">
+    <div class="attract__bg" aria-hidden="true"></div>
     <div class="attract__term" id="attract-term"></div>
     <div class="attract__center">
       <h1 class="attract__logo" id="attract-logo" hidden>
@@ -84,14 +85,24 @@
         <span class="attract__sub">- ANALOG ESPIONAGE -</span>
       </h1>
       <nav class="attract__menu" id="attract-menu" aria-label="メニュー">
-        <button type="button" class="menu-btn menu-btn--new" id="newgame-btn" hidden>▶ NEW GAME — はじめから</button>
-        <button type="button" class="menu-btn continue-btn" id="continue-btn" hidden>▶ CONTINUE — 前回の記録から再開</button>
-        <button type="button" class="menu-btn tutorial-btn" id="tutorial-btn" hidden>↺ TUTORIAL — チュートリアルから開始</button>
-        <button type="button" class="menu-btn archive-btn" id="archive-btn" hidden>▶ RECOVERED RECORDS — 回収記録</button>
-        <button type="button" class="menu-btn coop-btn" id="coop-btn" hidden>▶ CO-OP — 協力作戦（オンライン）</button>
-        <p class="attract__prompt" id="attract-prompt" hidden>&gt; INSERT PUNCH CARD</p>
+        <!-- メニュー再設計（2026-11-30 本人指示「ごちゃごちゃしすぎ」）: 入口は GAME START のみ。
+             押すと二段目（NEW GAME／CONTINUE／CO-OP）＋ BACK が出る二段構成。
+             TUTORIAL はボタン群から分離し、画面右下に小さく常置する（.tutorial-corner）。
+             RECOVERED RECORDS は開始系とは「層が違う」ため二段目に同列で置かず、
+             一段目の GAME START の下に小さな副次項目として置く（2026-11-30 本人追加指示） -->
+        <div class="attract__stage" id="attract-stage1">
+          <button type="button" class="menu-btn menu-btn--start" id="gamestart-btn" hidden>▶ GAME START</button>
+          <button type="button" class="menu-btn menu-btn--records archive-btn" id="archive-btn" hidden>RECOVERED RECORDS — 回収記録</button>
+        </div>
+        <div class="attract__stage" id="attract-stage2" hidden>
+          <button type="button" class="menu-btn menu-btn--new" id="newgame-btn" hidden>▶ NEW GAME — はじめから</button>
+          <button type="button" class="menu-btn continue-btn" id="continue-btn" hidden>▶ CONTINUE — 前回の記録から再開</button>
+          <button type="button" class="menu-btn coop-btn" id="coop-btn" hidden>▶ CO-OP — 協力作戦（オンライン）</button>
+          <button type="button" class="menu-btn menu-btn--back" id="menuback-btn" hidden>◀ BACK — もどる</button>
+        </div>
       </nav>
     </div>
+    <button type="button" class="tutorial-corner" id="tutorial-btn" hidden>↺ TUTORIAL</button>
     <div class="install-cta" id="install-cta" hidden>
       <p class="install-cta__note">[ PWA READY ] このゲームはアプリとしてインストールできます。全画面表示で、より深い没入感を。</p>
       <button type="button" class="install-cta__btn" id="install-btn">⬇ INSTALL — アプリをインストール</button>
@@ -225,7 +236,7 @@
                 <p class="stat stat--icon stat--block"><span>防護 BLK</span><b id="block-value">0</b></p>
                 <p class="stat stat--icon stat--stance"><span>態勢</span><b id="stance" data-mode="COVER">COVER</b></p>
               </div>
-              <p class="hint" id="stance-hint">カバー中は攻撃を回避する。</p>
+              <p class="hint" id="stance-hint">潜伏中：被ダメ-2／ノイズ-1</p>
             </section>
             <div class="counters">
               <p class="counters__label">DECK / DISCARD</p>
@@ -345,7 +356,7 @@
                   <button type="button" class="safehouse__act" id="safehouse-vent">
                     <b>排熱 (VENT)</b>
                     <span>素体に溜まった熱とノイズを排熱する。油と血の匂いが混ざる。</span>
-                    <small>耐久を最大値の30%回復</small>
+                    <small id="safehouse-vent-heal">耐久を最大値の40%回復</small>
                   </button>
                   <button type="button" class="safehouse__act" id="safehouse-sever">
                     <b>切断 (SEVER)</b>
@@ -424,7 +435,7 @@
             </div>
             <div class="comms__well">
               <p class="comms__idle">NO CARRIER</p>
-              <div class="radio" id="radio" hidden role="dialog" aria-label="オールド・グレイからの無線">
+              <div class="radio" id="radio" hidden role="dialog" aria-label="Grayからの無線">
                 <p class="radio__from">[INCOMING TRANSMISSION: OLD GRAY]</p>
                 <p class="radio__line" id="radio-line" aria-live="polite"></p>
                 <button type="button" class="radio__next" id="radio-next" hidden>NEXT</button>

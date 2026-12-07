@@ -3,18 +3,18 @@
 
 (function (root) {
   const CATALOG = Object.freeze([
-    // PROMPT-28: 初期装備はこの1つのみ（VESSEL 07 基礎OS）。残りは道中で拾って空き枠を埋める。
+    // PROMPT-28: 初期装備はこの1つのみ（音響穿孔 基礎OS）。残りは道中で拾って空き枠を埋める。
     // 第0陣 0-1: 各レリックは pool（"normal" / "boss"）／weight（抽選ウェイト、既定 1・希少は 0.5）／
     // excludeFor（そのキャラのランでは提示・抽選から外すキャラID配列、既定は空）を持つ。
     // 提示・抽選は必ず candidates() / draw() を経由し、プールが混ざらない構造にする（FINAL §2.0／§3 0-1）。
     // 第0陣 0-6 (R-19): 表示二層化。description＝効果文、flavor＝フレーバーに分離した。
     // 文面は RELICS-TEXT-DRAFT.md（下書き）＋ RELICS-TEXT-AUDIT.md（精査）の確定形。
     // レリック見直しv2（J-4 A案）: 基礎OS は戦闘開始時 BLK 2 → 4。
-    { id: "relic_vessel07_os", name: "VESSEL 07 基礎OS", description: "戦闘開始時、自動的に防護（BLK）を 4 得る。", flavor: "遠隔からの音響信号を受信し、体内の自動穿孔機で物理カードとして複製・実行するアナログ式OS。ハッキングを完全に無効化する。", trigger: "start_of_combat", effects: [{ type: "add_block", value: 4 }], pool: "normal", weight: 1, excludeFor: [], pinned: true },
+    { id: "relic_vessel07_os", name: "音響穿孔 基礎OS", description: "戦闘開始時、自動的に防護（BLK）を 4 得る。", flavor: "遠隔からの音響信号を受信し、体内の自動穿孔機で物理カードとして複製・実行するアナログ式OS。ハッキングを完全に無効化する。", trigger: "start_of_combat", effects: [{ type: "add_block", value: 4 }], pool: "normal", weight: 1, excludeFor: [], pinned: true },
     // レリック見直しv2（J-4 B案・09看板）: 戦闘開始時の NOISE が 0 以下なら 16、そうでなければ基礎値 4。
     { id: "relic_optical_camo", name: "旧世代の光学迷彩", description: "戦闘開始時、防護（BLK）を 4 得る。戦闘開始時の NOISE が 0 以下なら、代わりに 16 得る。", flavor: "旧世代の光学迷彩クローク。最新式のセンサーには通用しない。それでも、目を逸らさせるには十分だった。", trigger: "start_of_combat", effects: [{ type: "add_block", value: 4, boostValue: 16, when: { kind: "noise_le", value: 0 } }], pool: "normal", weight: 1, excludeFor: [] },
     // レリック見直しv2（J-5 B案・00看板）: HP が最大HPの半分以下なら電力 +2、そうでなければ +1（呪装は従来どおり）。
-    { id: "relic_overdose_injector", name: "オーバードーズ・インジェクター", description: "ターン開始時、電力を +1 する（上限を超えて加算される）。HP が最大HPの半分以下なら、代わりに +2 する。その際、捨て札にフラッシュバック（呪装）が 1 枚混ざる。", flavor: "興奮剤の自動注入器。切れ味と引き換えに、古い記憶が蘇る。", trigger: "start_of_turn", effects: [{ type: "add_energy", value: 1, boostValue: 2, when: { kind: "hp_ratio_le", value: 0.5 } }, { type: "add_card_to_discard", card_id: "curse_flashback", value: 1 }], pool: "normal", weight: 1, excludeFor: [] },
+    { id: "relic_overdose_injector", name: "オーバードーズ・インジェクター", description: "ターン開始時、電力を +1 する（上限を超えて加算される）。HP が最大HPの半分以下なら、代わりに +2 する。また、ターン開始時に捨て札へフラッシュバック（呪装）が 1 枚混ざる。", flavor: "興奮剤の自動注入器。切れ味と引き換えに、古い記憶が蘇る。", trigger: "start_of_turn", effects: [{ type: "add_energy", value: 1, boostValue: 2, when: { kind: "hp_ratio_le", value: 0.5 } }, { type: "add_card_to_discard", card_id: "curse_flashback", value: 1 }], pool: "normal", weight: 1, excludeFor: [] },
     // U-1 決定 (c): スタン系は 07／04 では実質無効のため、両機体のランでは抽選から外す（excludeFor で処理）。
     // レリック見直しv2（J-7 B案）: 3ターン目以降はスタン +2、2ターン目までは基礎値 +1。
     { id: "relic_hydraulic_actuator", name: "油圧式関節アクチュエータ", description: "カードの効果でスタンを与えるとき、その値が +1 される。3 ターン目以降は、代わりに +2 される。CQC の自動スタンや、罠のスタンには適用されない。", flavor: "関節部の油圧アクチュエータ。止めるための圧は、砕くための圧と紙一重だ。", trigger: "on_apply_stun", effects: [{ type: "increase_stun", value: 1, boostValue: 2, when: { kind: "turn_ge", value: 3 } }], pool: "normal", weight: 1, excludeFor: ["vessel07", "vessel04"] },
@@ -23,7 +23,7 @@
     // レリック見直しv2（J-4 A案）: BLK 12 → 16。
     { id: "relic_armor_foil_roll", name: "装甲箔ロール", description: "戦闘開始時、防護（BLK）を 16 得る。その際、捨て札にフラッシュバック（呪装）が 1 枚混ざる。", flavor: "命令を刻むための金属箔を、身を守る板に転用した。箔が減るたび、届くはずだった指令も減っていく。", trigger: "start_of_combat", effects: [{ type: "add_block", value: 16 }, { type: "add_card_to_discard", card_id: "curse_flashback", value: 1 }], pool: "normal", weight: 1, excludeFor: [] },
     // 第1陣（FINAL §2.1）: N-2 広域受信アンテナ。希少枠（R-7: weight 0.5）。盗聴装置と合算される。
-    { id: "relic_wideband_antenna", name: "広域受信アンテナ", description: "マップ生成時、スキャン回数が +2 される。", flavor: "銅線を編んだ即席のアンテナ。死線のノイズの底から、かすかな信号を掬い上げる。", trigger: "on_map_generation", effects: [{ type: "add_scan_uses", value: 2 }], pool: "normal", weight: 0.5, excludeFor: [] },
+    { id: "relic_wideband_antenna", name: "広域受信アンテナ", description: "マップ生成時、スキャン回数が +2 される。", flavor: "銅線を編んだ即席のアンテナ。箔を打ち抜く轟音の合間から、かすかな信号を掬い上げる。", trigger: "on_map_generation", effects: [{ type: "add_scan_uses", value: 2 }], pool: "normal", weight: 0.5, excludeFor: [] },
     // 第1陣（FINAL §2.1）: N-3 逆止弁リレー。ターン開始時 BLK +3（防護失効より後に発火する既存の順序に乗る）。
     // レリック見直しv2（J-5 B案・09/13看板）: ターン開始時 NOISE が 2 以下なら 6、そうでなければ基礎値 2。
     { id: "relic_check_valve_relay", name: "逆止弁リレー", description: "ターン開始時、防護（BLK）を 2 得る。そのターンの開始時 NOISE が 2 以下なら、代わりに 6 得る。", flavor: "逆流を止める小さな弁が、回路の節目で音を立てる。その音は、守りが届いた合図だった。", trigger: "start_of_turn", effects: [{ type: "add_block", value: 2, boostValue: 6, when: { kind: "turn_start_noise_le", value: 2 } }], pool: "normal", weight: 1, excludeFor: [] },
@@ -59,7 +59,7 @@
     // SYSTEM_CAPS.fixedReductionTotal の上限を受ける。コスト系 HP（自傷・スリップ等）は
     // strikeVolley を通らないため自然に対象外になる。
     // レリック見直しv2（J-9 A案）: 固定軽減 1 → 2（合算上限 10 は不変）。
-    { id: "relic_ceramic_bulkhead", name: "耐熱セラミック隔壁", description: "敵から受けるダメージが 2 減る（1 ヒットごと）。半減などの倍率補正の後に引かれ、0 未満にはならない。自分で支払うコストによる HP の減少は軽減されない。", flavor: "炉の熱にも砲火の熱にも、陶は黙って耐える。割れる時は、一度だけ大きく鳴る。", trigger: "always", effects: [{ type: "fixed_reduction", value: 2 }], pool: "boss", weight: 1, excludeFor: [] },
+    { id: "relic_ceramic_bulkhead", name: "耐熱セラミック隔壁", description: "敵から受けるダメージが 2 減る（1 ヒットごと）。半減などの倍率補正の後に引かれ、0 未満にはならない。自分で支払うコストによる HP の減少は軽減されない。固定軽減は他の軽減と合算され、1 ヒットあたり最大 10 まで。", flavor: "炉の熱にも砲火の熱にも、陶は黙って耐える。割れる時は、一度だけ大きく鳴る。", trigger: "always", effects: [{ type: "fixed_reduction", value: 2 }], pool: "boss", weight: 1, excludeFor: [] },
     // 第2陣 2D（FINAL §2.1／R-9）: N-5 残響ダンパー。NOISE の段階低下（0化ではない）。
     // 発火は「現在値が 1 以上のときだけ −1」の専用ガード（applyBattle の reduce_noise）。
     // スナップショット順序（そのターンの変換系は下げる前の NOISE で計算）と帯域再同期は

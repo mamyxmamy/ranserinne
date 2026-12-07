@@ -2608,7 +2608,7 @@
       // 第2陣 2E (RB-6／R-17): スリップによる自滅でも予備心臓ポンプは発動する。
       trySparePump(view, log);
       log.push(`臨界排熱 スリップ ${slip}  HP ${view.player.hp}`);
-      if (view.player.hp === 0) log.push("VESSEL DOWN (焼死)");
+      if (view.player.hp === 0) log.push("VESSEL DOWN (炉心焼損)");
     }
     // 『余剰電力装甲』（WEAVER固有OS）: ターン終了時点で残っているPWR × standbyArmor を
     // BLK に加算してから敵フェイズに入る（加算分はそのまま敵フェイズの攻撃を受ける。

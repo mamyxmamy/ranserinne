@@ -304,7 +304,7 @@
        「変換系」（ターン開始時NOISEで計算し、倍率は乗らない）。解決は js/battle.js。 */
     {
       "id": "goliath_iron_strike", "name": "鉄塊打撃 (IRON CLUMP STRIKE)", "cost": 1, "category": "HVY", "type": "attack", "noise": 1, "stance_change": null,
-      "flavor": "「スマートな格闘プログラムなど実装されていない。ただ数トンの採掘アームを力任せに振り下ろすだけだ。油圧シリンダーが悲鳴を上げるが、常に敵の装甲が先に砕け散る。」",
+      "flavor": "「スマートな格闘プログラムなど実装されていない。ただ数トンの、防壁すらすり潰すために盛られた巨腕を力任せに振り下ろすだけだ。油圧シリンダーが悲鳴を上げるが、常に敵の装甲が先に砕け散る。」",
       "effects": [ { "target": "enemy", "type": "damage", "value": 6 } ]
     },
     {
@@ -333,8 +333,8 @@
       "effects": [ { "target": "player", "type": "block_plus_noise", "value": 10, "per": 2 }, { "target": "player", "type": "draw_penalty_next", "value": 1 } ]
     },
     {
-      "id": "goliath_rock_pile", "name": "削岩パイル (ROCK PILE)", "cost": 1, "category": "HVY", "type": "attack", "noise": 1, "stance_change": null,
-      "flavor": "「強固な岩盤を打ち砕くための掘削機構。ハッキングなどの小細工は不要。ただ力任せに、何度でも、目標が粉々になるまで連続で打ち付けろ。」",
+      "id": "goliath_rock_pile", "name": "破砕パイル (ROCK PILE)", "cost": 1, "category": "HVY", "type": "attack", "noise": 1, "stance_change": null,
+      "flavor": "「強固な防壁を打ち砕くための破砕機構。ハッキングなどの小細工は不要。ただ力任せに、何度でも、目標が粉々になるまで連続で打ち付けろ。」",
       "effects": [ { "target": "enemy", "type": "damage_plus_played", "value": 4, "per": 3 } ]
     },
     {
@@ -679,7 +679,7 @@
     },
     {
       "id": "v07_form_guard", "name": "型・二の構え (FORM TWO)", "cost": 1, "category": "TACTIC", "type": "skill", "noise": 0, "stance_change": null,
-      "flavor": "「二の構えは盾となる腕を前に置き、重心を低く沈めるだけの防御。派手な機構は何もない。だが量産機の基本動作は、実戦で磨かれて隙が少ない。」",
+      "flavor": "「二の構えは盾となる腕を前に置き、重心を低く沈めるだけの防御。派手な機構は何もない。だが旧式機の基本動作は、実戦で磨かれて隙が少ない。」",
       "effects": [ { "target": "player", "type": "block", "value": 7 } ]
     },
     {
@@ -706,7 +706,7 @@
     {
       "id": "v07_execution", "name": "止めの一閃 (EXECUTION)", "cost": 2, "category": "CQC", "type": "attack", "noise": 2, "stance_change": null,
       "requirements": ["target_stun_ge_1"],
-      "flavor": "「駆動系の全出力を一閃に絞り、怯んだ敵の中枢へ叩き込む止めの型。動けない相手にだけ許される、量産機の持つ最大の斬撃が静かに走る。」",
+      "flavor": "「駆動系の全出力を一閃に絞り、怯んだ敵の中枢へ叩き込む止めの型。動けない相手にだけ許される、旧式機の持つ最大の斬撃が静かに走る。」",
       "effects": [ { "target": "enemy", "type": "damage", "value": 18 } ]
     },
     {

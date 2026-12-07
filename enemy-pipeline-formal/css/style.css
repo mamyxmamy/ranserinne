@@ -11,6 +11,12 @@
   --paper-deep: #c9b184;
   --font-mono: "Noto Sans Mono", "Liberation Mono", ui-monospace, monospace;
   --font-jp: "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  /* 通信欄（.comms）の幅。.comms の containing block（.screen__content）基準の % で解く */
+  --comms-w: clamp(176px, 22%, 280px);
+  /* 同幅の vw 版。.meters の translateX 用: transform の % は .meters 自身の寸法基準で
+     解けて通信欄の実寸とずれるため、画面幅基準のこちらで実寸に合わせる
+     （境界 176px / 280px は --comms-w と同一に保つこと） */
+  --comms-w-vw: clamp(176px, 22vw, 280px);
 }
 
 * { box-sizing: border-box; }
@@ -83,6 +89,22 @@ button { color: inherit; }
 
 .attract.is-live { cursor: default; } /* v14.7: 開始はボタン導線のみ */
 
+/* タイトル背景（候補3 CRTグリーン、2026-11-30 本人選定）: ロゴ文字は素材側に
+   焼き込み済み。ロゴ出現（.is-logo）のタイミングでフェードインさせ、従来の
+   テキストロゴのバーンイン出現の代わりとする。走査線（::before）／ビネット
+   （::after）はこの上に重なり、写真にも CRT の質感が乗る。 */
+.attract__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url("../assets/title_bg.webp") 50% 100% / cover no-repeat #000;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.attract.is-logo .attract__bg { opacity: 1; }
+
 .attract::before,
 .attract::after {
   content: "";
@@ -129,6 +151,10 @@ button { color: inherit; }
 }
 
 /* v14.7: ロゴとメニューを1カラムに束ね、どのサイズでも重ならないようにする */
+/* 背景画導入（2026-11-30）: 焼き込みロゴが画面上部〜中央を占めるため、カラムは
+   下寄せにしてメニューを画面下部に置き、ロゴと重ならないようにする。
+   下パディング 84px は、画面下端のインストール訴求（.install-cta、注記つきで
+   約68px）とメニューが重ならないための退避量 */
 .attract__center {
   position: absolute;
   inset: 0;
@@ -136,13 +162,15 @@ button { color: inherit; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: clamp(12px, 4vh, 28px);
-  padding: 10px 12px;
+  padding: 10px 12px 84px;
 }
 
+/* ロゴ文字は背景素材に焼き込み済みのため、HTML 側のテキストロゴは表示しない
+   （二重表示の回避）。要素と hidden の付け替えは JS フロー互換のため残す */
 .attract__logo {
-  display: grid;
+  display: none;
   justify-items: center;
   margin: 0;
   text-align: center;
@@ -157,6 +185,17 @@ button { color: inherit; }
 }
 
 .attract__menu [hidden] { display: none !important; }
+
+/* メニュー再設計（2026-11-30）: 二段構成の段コンテナ。一段目（GAME START）と
+   二段目（NEW GAME 等）は排他表示で、hidden の段は丸ごと畳む */
+.attract__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.attract__stage[hidden] { display: none !important; }
 
 /* UX修正4（2026-11-19）: タイトルメニューのボタンは全てこの基本形に統一する。
    従来は .archive-btn／.coop-btn に専用ルールが無く、UA 既定のボタン描画（灰色）
@@ -190,6 +229,53 @@ button { color: inherit; }
 .menu-btn--new:hover,
 .menu-btn--new:focus-visible { border-color: var(--phosphor-hot); box-shadow: 0 0 16px rgba(0, 255, 80, 0.45); }
 
+/* メニュー再設計（2026-11-30）: 一段目の GAME START は画面の主役として一回り大きく、
+   焼き込みロゴ帯の下で単独で読める強さにする */
+.menu-btn--start {
+  width: min(84vw, 420px);
+  border-color: rgba(140, 255, 180, 0.85);
+  background: #06210f;
+  color: var(--phosphor-hot);
+  font-size: clamp(16px, 2.2vw, 22px);
+  letter-spacing: 0.18em;
+  padding: 14px 30px;
+  box-shadow: 0 0 16px rgba(0, 255, 80, 0.3);
+}
+
+.menu-btn--start:hover,
+.menu-btn--start:focus-visible { border-color: var(--phosphor-hot); box-shadow: 0 0 22px rgba(0, 255, 80, 0.5); }
+
+/* メニュー再設計（2026-11-30）: 二段目から一段目へ戻る導線は控えめな小ボタンに留める */
+.menu-btn--back {
+  width: auto;
+  border-color: rgba(140, 255, 180, 0.3);
+  background: rgba(3, 17, 8, 0.6);
+  color: #8fe3ae;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 5px 16px;
+  margin-top: 2px;
+}
+
+.menu-btn--back:hover,
+.menu-btn--back:focus-visible { border-color: #8fe3ae; box-shadow: 0 0 10px rgba(143, 227, 174, 0.25); }
+
+/* 回収記録の配置見直し（2026-11-30 本人追加指示）: RECOVERED RECORDS は開始系ボタン
+   （NEW GAME 等）とは「層が違う」副次項目のため、二段目から一段目の GAME START の下へ移し、
+   BACK や右下の TUTORIAL と同格の控えめな小ボタンにする（GAME START が主役のまま） */
+.menu-btn--records {
+  width: auto;
+  border-color: rgba(140, 255, 180, 0.3);
+  background: rgba(3, 17, 8, 0.6);
+  color: #8fe3ae;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 5px 16px;
+}
+
+.menu-btn--records:hover,
+.menu-btn--records:focus-visible { border-color: #8fe3ae; box-shadow: 0 0 10px rgba(143, 227, 174, 0.25); }
+
 .attract__name {
   font-size: clamp(42px, 7vw, 92px);
   font-weight: 800;
@@ -215,17 +301,6 @@ button { color: inherit; }
   text-shadow:
     0 0 6px rgba(140, 255, 170, 0.9),
     0 0 16px rgba(0, 255, 80, 0.45);
-}
-
-.attract__prompt {
-  margin: 2px 0 0;
-  text-align: center;
-  color: #c8ffd4;
-  font-size: clamp(13px, 1.6vw, 18px);
-  letter-spacing: 0.16em;
-  text-shadow: 0 0 10px rgba(0, 255, 80, 0.65);
-  opacity: 1;
-  animation: attract-wait 1.8s steps(1) infinite;
 }
 
 .install-cta {
@@ -276,23 +351,66 @@ button { color: inherit; }
 .continue-btn:hover,
 .continue-btn:focus-visible { border-color: var(--amber); box-shadow: 0 0 14px rgba(255, 210, 122, 0.35); }
 
-.tutorial-btn {
-  border-color: rgba(143, 227, 174, 0.45);
+/* メニュー再設計（2026-11-30 本人指示）: TUTORIAL はメインのボタン群から分離し、
+   画面右下に小さく常置する。一段目・二段目のどちらでも押せる。
+   右下は .install-cta（中央寄せ）の可視要素とは重ならない位置 */
+.tutorial-corner {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  /* z-index は .install-cta（4）より上にする: 訴求コンテナは下端の全幅を覆うため、
+     同値だと DOM 後勝ちで訴求側がクリックを吸い、TUTORIAL が押せなくなる */
+  z-index: 5;
+  border: 1px solid rgba(143, 227, 174, 0.4);
+  background: rgba(3, 17, 8, 0.82);
   color: #8fe3ae;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 5px 10px;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.tutorial-btn:hover,
-.tutorial-btn:focus-visible { border-color: #8fe3ae; box-shadow: 0 0 12px rgba(143, 227, 174, 0.3); }
+.tutorial-corner[hidden] { display: none !important; }
 
-/* RECOVERED RECORDS（.archive-btn）／CO-OP（.coop-btn）は .menu-btn の基本形を
-   そのまま使う（UX修正4）。専用の色付けはせず、NEW GAME 以外の通常項目として揃える。 */
+.tutorial-corner:hover,
+.tutorial-corner:focus-visible { border-color: #8fe3ae; box-shadow: 0 0 12px rgba(143, 227, 174, 0.3); }
+
+/* CO-OP（.coop-btn）は .menu-btn の基本形をそのまま使う（UX修正4）。
+   RECOVERED RECORDS（.archive-btn）は一段目の副次項目として .menu-btn--records で小さくする。 */
 
 @media (max-height: 400px) {
-  .attract__center { gap: 8px; padding: 6px 10px; }
+  .attract__center { gap: 8px; padding: 6px 10px 48px; } /* 下48px: 注記を畳んだ .install-cta（約39px）の退避量 */
   .attract__menu { gap: 6px; }
+  .attract__stage { gap: 6px; }
   .menu-btn { padding: 6px 14px; }
   .attract__sub { margin-top: 8px; }
   .install-cta__note { display: none; } /* 低い画面ではメニューと干渉させない */
+}
+
+/* 背景画導入（2026-11-30）: 401〜440px の低さでも、焼き込みロゴ帯と
+   インストール訴求の間にメニュー全量が収まるようコンパクト化し、訴求文は畳む */
+@media (max-height: 440px) {
+  .attract__menu { gap: 6px; }
+  .attract__stage { gap: 6px; }
+  .menu-btn { padding: 6px 14px; }
+  .install-cta__note { display: none; }
+}
+
+/* 背景画導入（2026-11-30）: CONTINUE 表示時（ボタン5本）はスタックが上へ伸びて
+   焼き込みロゴ帯に届くため、詰めて下げる。訴求文は has-continue で元々畳まれる
+   ので、下パディングは通常時より小さくてよい */
+@media (max-height: 440px) {
+  .attract.has-continue .attract__center { padding-bottom: 62px; }
+  .attract.has-continue .attract__menu { gap: 3px; }
+  .attract.has-continue .attract__stage { gap: 3px; }
+  .attract.has-continue .menu-btn { padding: 5px 14px; }
+}
+
+@media (max-height: 400px) {
+  .attract.has-continue .attract__center { padding-bottom: 48px; }
+  .attract.has-continue .menu-btn { padding: 4px 14px; }
 }
 
 .install-cta__how {
@@ -323,12 +441,6 @@ button { color: inherit; }
   86% { transform: translateX(-6px); }
   90% { transform: translateX(5px); }
   94% { transform: translateX(-2px); }
-}
-
-@keyframes attract-wait {
-  0%, 45% { opacity: 1; }
-  55%, 88% { opacity: 0.2; }
-  100% { opacity: 1; }
 }
 
 /* ---------- broadcast: clean news, then a digital tear ---------- */
@@ -673,6 +785,26 @@ button { color: inherit; }
   display: flex;
 }
 
+/* 通信中は .meters（敵・騒音ステータス）を幅そのままで左へずらす（案A、2026-11-30 本人決定）。
+   オーバーレイ化（v24）以降、.meters の右端＝通信欄の右端と一致するため、通信が出ると
+   右寄せのステータス値（騒音値・警報帯域）とノイズメーターが通信欄の真下に隠れていた
+   （実機FB 2026-11-30: チュートリアルのノイズ説明 GRAY_T3 で読めない）。
+   当初は右マージンで逃がしたが、スマホ寸法では .meters が幅 23〜29px に潰れて読めなかった
+   ため、幅を保ったまま translateX で通信欄の幅＋10px だけ左へずらし、CCTV の右端に
+   重ねる方式へ切り替えた。通信中のみ敵スプライトに被るのは許容済み（本人判断）。
+   ずらした先は CCTV の映像の上になるため、背景は通信欄と同じ暗いグラス調にして
+   文字の可読性を担保する。z-index は CCTV（.glass）より上・通信欄（z-index: 6）より下。
+   通信が終われば transform は解除され元の位置に完全復帰する。CCTV 面・画面寸法・
+   通信欄自体の位置と幅は変えない。ずらし量は --comms-w-vw + 10px（実測で調整:
+   844x390 / 915x412 / 1280x720 の3サイズで交差なし・幅不変を確認済み）。 */
+.screen.comms-live .meters {
+  position: relative;
+  z-index: 3;
+  transform: translateX(calc(-1 * (var(--comms-w-vw) + 10px)));
+  background: linear-gradient(180deg, rgba(8, 16, 12, 0.95), rgba(0, 0, 0, 0.92));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(0, 0, 0, 0.4);
+}
+
 .status-bay {
   grid-area: status;
   min-width: 0;
@@ -703,7 +835,7 @@ button { color: inherit; }
   top: 8px;
   right: 10px;
   bottom: 8px;
-  width: clamp(176px, 22%, 280px);
+  width: var(--comms-w);
   z-index: 6;
   min-width: 0;
   min-height: 0;
@@ -1455,6 +1587,8 @@ button { color: inherit; }
   padding: 6px 8px;
   border: 1px solid rgba(150, 255, 180, 0.22);
   background: rgba(0, 12, 6, 0.55);
+  /* 通信開始/終了時の .comms-live による translateX（案A）を通信欄のフェードに合わせる */
+  transition: transform 280ms ease;
 }
 
 .dossier h2, .meters h2 {
@@ -2592,7 +2726,6 @@ button { color: inherit; }
   .event__result.is-speaking::after { content: none; }
   .radio__line.is-speaking::after { content: none; }
   .attract__term p.is-speaking::after { content: none; }
-  .attract__prompt { opacity: 1; }
   .attract__name { filter: none; transform: none; }
   .safehouse__choices.is-in { opacity: 1; }
   #event-return.is-in { opacity: 1; }

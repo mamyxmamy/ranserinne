@@ -16,7 +16,7 @@
     SAFEHOUSE: "休憩",
     EVENT: "通信",
     BOSS: "ボス",
-    ORIGIN: "射出",
+    ORIGIN: "射出点",
   });
 
   const CODE = Object.freeze({
@@ -30,7 +30,7 @@
 
   const EVENT_LINES = Object.freeze([
     "救援を名乗る音声を破棄した",
-    "パンチ残骸のみ。解読不能",
+    "穿孔残骸のみ。解読不能",
     "偽の座標を受信。経路は維持",
   ]);
 
@@ -214,6 +214,13 @@
          初戦から詰みかけるため、1階のELITEは通常戦闘に置き換える。 */
       if (!isBoss && f === 0 && hidden === "ELITE") hidden = "BATTLE";
         const node = makeNode(floorNum, i, hidden, random, fakeChance);
+        /* イベント拡充 (J-7, 2026-11-30): EVENT ノードのイベントは生成時に生成 rng で
+           抽選し、ノードへ保持する。route はノードごとセーブ／MPスナップショットに
+           載るため、再現性とホスト決定の同期は保持で担保される（ゲスト側の再抽選なし）。 */
+        if (hidden === "EVENT" && root.Events && typeof root.Events.draw === "function") {
+          const drawn = root.Events.draw(random);
+          if (drawn) node.eventId = drawn.id;
+        }
         row.push(node);
         nodes[node.id] = node;
       }
