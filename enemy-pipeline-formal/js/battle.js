@@ -26,18 +26,20 @@
     // vessel07 の cctv（戦闘演出強化 段階1／JOB 1-2）: キャラ別 CCTV 画のパス定義のみ。
     // expose／cover は待機画（未指定キャラは従来の汎用画へフォールバック）、
     // attack／hitExpose はポーズ画。プリロードは main.js の startRun が行う。
+    // 2026-12-07 COVER接地化: 09／13／00 にも cover のみ追加（接地構図の機体別画）。
+    // この3機体は expose＝汎用画フォールバック、ポーズ画＝無しの従来挙動を維持する。
     vessel07: Object.freeze({ id: "vessel07", name: "VESSEL 07", code: "PANDORA", hp: PLAYER_HP, energyPerTurn: ENERGY_PER_TURN, canCover: true, noiseMin: 0, noiseMax: NOISE_MAX, canHold: false, cctv: Object.freeze({ expose: "assets/cctv_vessel07_expose.webp", cover: "assets/cctv_vessel07_cover.webp", attack: "assets/cctv_vessel07_attack.webp", hitExpose: "assets/cctv_vessel07_hit_expose.webp" }) }),
     vessel04: Object.freeze({ id: "vessel04", name: "VESSEL 04", code: "GOLIATH", hp: 120, energyPerTurn: 2, canCover: false, noiseMin: 0, noiseMax: NOISE_MAX, canHold: false }),
-    vessel09: Object.freeze({ id: "vessel09", name: "VESSEL 09", code: "GHOST-TAPE", hp: 30, energyPerTurn: 3, canCover: true, noiseMin: -3, noiseMax: 5, canHold: true }),
+    vessel09: Object.freeze({ id: "vessel09", name: "VESSEL 09", code: "GHOST-TAPE", hp: 30, energyPerTurn: 3, canCover: true, noiseMin: -3, noiseMax: 5, canHold: true, cctv: Object.freeze({ cover: "assets/cctv_vessel09_cover.webp" }) }),
     // vessel13 "WEAVER"（設計書 DESIGN-WEAVER-DRAFT.md＋実装追補、2026-11-16 本人一括GO）:
     // HP50／PWR回復3／NOISE上限5／固有OS『アナログ・トラップ機構』（state.traps）と
     // 『余剰電力装甲』（standbyArmor: 残PWR×4 をターン終了時に BLK へ変換）。
-    vessel13: Object.freeze({ id: "vessel13", name: "VESSEL 13", code: "WEAVER", hp: 50, energyPerTurn: 3, canCover: true, noiseMin: 0, noiseMax: 5, canHold: false, standbyArmor: 4 }),
+    vessel13: Object.freeze({ id: "vessel13", name: "VESSEL 13", code: "WEAVER", hp: 50, energyPerTurn: 3, canCover: true, noiseMin: 0, noiseMax: 5, canHold: false, standbyArmor: 4, cctv: Object.freeze({ cover: "assets/cctv_vessel13_cover.webp" }) }),
     // vessel00 "REACTOR"（設計書 DESIGN-REACTOR-DRAFT.md＋実装追補 DESIGN-REACTOR-IMPL-ADDENDUM.md、2026-11-17 本人決定）:
     // HP80／PWR回復4（全機体トップ）／NOISE 0〜5。固有OS『炉心溶融』＝PWR不足分を HP 5/PWR の
     // コストで払って使用可（コストは BLK・軽減の対象外、HP 0 以下で敗北＝自滅あり）。
     // 固有OS『臨界排熱』＝purgeActive／purgeCount（戦闘内のみ。始動は炉心臨界、廃棄カードで +1）。
-    vessel00: Object.freeze({ id: "vessel00", name: "VESSEL 00", code: "REACTOR", hp: 80, energyPerTurn: 4, canCover: true, noiseMin: 0, noiseMax: 5, canHold: false }),
+    vessel00: Object.freeze({ id: "vessel00", name: "VESSEL 00", code: "REACTOR", hp: 80, energyPerTurn: 4, canCover: true, noiseMin: 0, noiseMax: 5, canHold: false, cctv: Object.freeze({ cover: "assets/cctv_vessel00_cover.webp" }) }),
   });
 
   function characterDef(id) {

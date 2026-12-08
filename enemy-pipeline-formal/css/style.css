@@ -2963,13 +2963,13 @@ button { color: inherit; }
   text-shadow: 0 0 4px rgba(60, 180, 255, 0.7);
 }
 #cctv-scene[data-room="server"] .cctv-monitor__allylock.is-expose { left: 12%; bottom: 4%; height: 53%; }
-#cctv-scene[data-room="server"] .cctv-monitor__allylock.is-cover { left: 16%; bottom: 46%; height: 27%; }
+#cctv-scene[data-room="server"] .cctv-monitor__allylock.is-cover { left: 12%; bottom: 4%; height: 50%; }
 #cctv-scene[data-room="corridor"] .cctv-monitor__allylock.is-expose { left: 1%; bottom: 2%; height: 57%; }
-#cctv-scene[data-room="corridor"] .cctv-monitor__allylock.is-cover { left: 3%; bottom: 34%; height: 27%; }
+#cctv-scene[data-room="corridor"] .cctv-monitor__allylock.is-cover { left: 1%; bottom: 2%; height: 50%; }
 #cctv-scene[data-room="hangar"] .cctv-monitor__allylock.is-expose { left: 26%; bottom: 5%; height: 51%; }
-#cctv-scene[data-room="hangar"] .cctv-monitor__allylock.is-cover { left: 9%; bottom: 43%; height: 25%; }
+#cctv-scene[data-room="hangar"] .cctv-monitor__allylock.is-cover { left: 26%; bottom: 5%; height: 50%; }
 #cctv-scene[data-room="gate"] .cctv-monitor__allylock.is-expose { left: 3%; bottom: 2%; height: 57%; }
-#cctv-scene[data-room="gate"] .cctv-monitor__allylock.is-cover { left: 4%; bottom: 22%; height: 25%; }
+#cctv-scene[data-room="gate"] .cctv-monitor__allylock.is-cover { left: 3%; bottom: 2%; height: 50%; }
 
 .cctv-monitor__vessel {
   position: absolute;
@@ -2998,19 +2998,22 @@ button { color: inherit; }
 .cctv-monitor__vessel.is-expose { height: 68%; }
 .cctv-monitor__vessel.is-cover { height: 50%; }
 
-/* 部屋ごとの配置：遠近（接地ライン・大きさ）と物陰の位置に合わせる */
+/* 部屋ごとの配置：遠近（接地ライン・大きさ）に合わせる。
+   COVER は 2026-12-07 の接地化で、同部屋 EXPOSE と同じ床ライン（bottom／left）へ
+   接地させる（旧「物陰の位置に合わせた浮き配置」は廃止）。COVER 画自体が
+   「物陰の底辺＝画像下端」の接地構図で作られているため、高さは一律 50%。 */
 #cctv-scene[data-room="server"] .cctv-monitor__enemy { right: 9%; bottom: 4%; height: 68%; }
 #cctv-scene[data-room="server"] .cctv-monitor__vessel.is-expose { left: 12%; bottom: 4%; height: 53%; }
-#cctv-scene[data-room="server"] .cctv-monitor__vessel.is-cover { left: 16%; bottom: 46%; height: 27%; }
+#cctv-scene[data-room="server"] .cctv-monitor__vessel.is-cover { left: 12%; bottom: 4%; height: 50%; }
 #cctv-scene[data-room="corridor"] .cctv-monitor__enemy { right: 5%; bottom: 2%; height: 80%; }
 #cctv-scene[data-room="corridor"] .cctv-monitor__vessel.is-expose { left: 1%; bottom: 2%; height: 57%; }
-#cctv-scene[data-room="corridor"] .cctv-monitor__vessel.is-cover { left: 3%; bottom: 34%; height: 27%; }
+#cctv-scene[data-room="corridor"] .cctv-monitor__vessel.is-cover { left: 1%; bottom: 2%; height: 50%; }
 #cctv-scene[data-room="hangar"] .cctv-monitor__enemy { right: 13%; bottom: 5%; height: 64%; }
 #cctv-scene[data-room="hangar"] .cctv-monitor__vessel.is-expose { left: 26%; bottom: 5%; height: 51%; }
-#cctv-scene[data-room="hangar"] .cctv-monitor__vessel.is-cover { left: 9%; bottom: 43%; height: 25%; }
+#cctv-scene[data-room="hangar"] .cctv-monitor__vessel.is-cover { left: 26%; bottom: 5%; height: 50%; }
 #cctv-scene[data-room="gate"] .cctv-monitor__enemy { right: 7%; bottom: 2%; height: 84%; }
 #cctv-scene[data-room="gate"] .cctv-monitor__vessel.is-expose { left: 3%; bottom: 2%; height: 57%; }
-#cctv-scene[data-room="gate"] .cctv-monitor__vessel.is-cover { left: 4%; bottom: 22%; height: 25%; }
+#cctv-scene[data-room="gate"] .cctv-monitor__vessel.is-cover { left: 3%; bottom: 2%; height: 50%; }
 
 .cctv-monitor__dummy {
   position: absolute;

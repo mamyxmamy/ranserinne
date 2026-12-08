@@ -1,5 +1,5 @@
 // Enemy Pipeline FORMAL PWA service worker（正式版専用キャッシュ。デモ版とは分離）
-const CACHE = "enemy-pipeline-formal-v32";
+const CACHE = "enemy-pipeline-formal-v33";
 const CORE = [
   "./",
   "./index.html",
@@ -37,6 +37,10 @@ const CORE = [
   "./assets/cctv_enemy_echo.png",
   "./assets/cctv_vessel_cover.png",
   "./assets/cctv_vessel_expose.png",
+  "./assets/cctv_vessel07_cover.webp",
+  "./assets/cctv_vessel09_cover.webp",
+  "./assets/cctv_vessel13_cover.webp",
+  "./assets/cctv_vessel00_cover.webp",
   "./assets/vessel04_goliath.webp",
   "./assets/vessel09_ghosttape.webp",
   "./assets/vessel13_weaver.webp",
