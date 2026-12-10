@@ -43,6 +43,14 @@
   const ART_READY = {
     "depth01.webp": true, // 深度1（選定元：design/depth-clear-candidates/e01-cand1-wide.jpg）
     "depth12.webp": true, // 深度12（選定元：design/depth-clear-candidates/e12-cand1-wide.jpg）
+    // 小道具言語監査（ENDINGS-ART-AUDIT-REPORT）に基づく修正分の公式化（2026-12-10 本人選定）。
+    "depth02.webp": true, // 深度2（選定元：design/endings-candidates/fix-02/depth02-cand1.jpg）
+    "depth06.webp": true, // 深度6（選定元：design/endings-candidates/fix-06/depth06-r2cand3.jpg）
+    "depth07.webp": true, // 深度7（選定元：design/endings-candidates/fix-07/depth07-cand1.jpg）
+    "depth08.webp": true, // 深度8（選定元：design/endings-candidates/fix-08/depth08-r2cand2.jpg）
+    "depth09.webp": true, // 深度9（選定元：design/endings-candidates/fix-09/depth09-cand1.jpg）
+    "depth11.webp": true, // 深度11（選定元：design/endings-candidates/fix-11/depth11-cand1.jpg）
+    "depth13.webp": true, // 深度13（選定元：design/endings-candidates/fix-13/depth13-cand1.jpg）
   };
 
   // ---------- 回収の間（DESIGN-RECOVERY-BEAT-FINAL／RB-1〜RB-6 は推奨どおり仮確定） ----------
