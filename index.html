@@ -433,7 +433,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 </div>
                 <div id="notice-frame" class="hidden w-full">
                 <div id="raid-season-banner" onclick="window.openRaidRank(event)" class="hidden w-full border border-purple-800/80 bg-[#160D1A]/85 rounded-sm px-3 py-2 text-center shadow-[0_0_14px_rgba(88,28,135,0.35)] cursor-pointer">
-                    <p class="text-[12px] font-bold tracking-[0.2em] text-purple-200">共討戦 ― 寒霜夢幻 ― <span class="text-[#F5D97E]">開催中</span></p>
+                    <p class="text-[12px] font-bold tracking-[0.2em] text-purple-200">共討戦 ― 冬至夢幻 ― <span class="text-[#F5D97E]">開催中</span></p>
                     <p id="raid-season-banner-note" class="text-[10px] text-purple-300/80 tracking-widest mt-0.5">冥府の門に霜が降り、凍てつく霧が立ち込める。死の直後、転生の合間に番人へ挑め。</p>
                     <p class="text-[10px] text-[#F5D97E]/90 tracking-[0.25em] mt-1 font-bold">― 共討戦績（与ダメージ番付）を見る ―</p>
                 </div>
@@ -1324,7 +1324,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             { id: 'hl_aoi', name: "四葉の葵紋", hint: "戦火の中で運良く拾う品", type: "luck", value: 10, effect: "初期運 +10", flavor: "葵紋といえば徳川家の三つ葉葵が知られるが、四葉の葵紋は本来存在しない『あり得ない紋』。だからこそ見つけた者には特別な幸運が舞い込むという、戦国の野に伝わる小さな吉兆の品である。" },
             { id: 'hl_club', name: "古びた木の棍棒", hint: "素寒貧の縛りを背負い、大往生を遂げた猛者が遺す伝説の武器", type: "luck", value: 50, effect: "初期運 +50（伝説の素寒貧の証）", flavor: "名も持たぬ素寒貧が生涯握り続けた、ただの木の棍棒。金も身分も家宝の加護も捨てた者が唯一頼った武器であり、その生き様そのものが伝説となった。持たざる者の意地の結晶である。" },
             { id: 'hl_tenka_daiaku', name: "金印・天下大悪", hint: "修羅の辻を歩き切り、死の賭けに勝った者のみが手にする", type: "karma", value: 60, effect: "初期悪逆 +60", flavor: "討伐隊を退けた夜、奪った軍用金から鋳させた金印。印面には「天下大悪」の四文字。持つ者の悪名そのものを格上げする品であり、天下の大悪党の証として裏社会に知れ渡る。" },
-            { id: 'hl_kansou', name: "寒霜の宝珠", hint: "共討戦で討伐級の戦績を収めた者に授けられる", type: "reroll", value: 0, effect: "装備中、1人生に1回だけ、通常イベントの判定に失敗した瞬間、同じ確率でもう一度引き直す", flavor: "如意宝珠は、仏典に説かれる『意のままに願いを叶える珠』。寒霜夢幻の番人を討ち果たした者に授けられるこの宝珠は、砕けゆく運命の糸を一度だけ結び直す力を持つという。霜の結び目に触れた者は、失われるはずだった一瞬を取り戻す。" }
+            { id: 'hl_kansou', name: "寒霜の宝珠", hint: "共討戦で討伐級の戦績を収めた者に授けられる", type: "reroll", value: 0, effect: "装備中、1人生に1回だけ、通常イベントの判定に失敗した瞬間、同じ確率でもう一度引き直す", flavor: "如意宝珠は、仏典に説かれる『意のままに願いを叶える珠』。冬至夢幻の番人を討ち果たした者に授けられるこの宝珠は、砕けゆく運命の糸を一度だけ結び直す力を持つという。霜の結び目に触れた者は、失われるはずだった一瞬を取り戻す。" }
         ];
 
         // v54: 家宝合成システム。被った家宝は自動還元されず「素材」として家宝蔵にストックされる（sengoku_heirloom_materials）。
@@ -4956,7 +4956,7 @@ choices: [
             text += `称号：『${title}』\n`;
             const lr = calculateLifeRank(state);
             text += `総合ランク：${lr.rank}（${lr.score}点）\n`;
-            if (window.__raidCard) text += `共討戦「寒霜夢幻」：第${window.__raidCard.gen}世代の番人に ${window.__raidCard.dmg.toLocaleString()} ダメージ\n`;
+            if (window.__raidCard) text += `共討戦「冬至夢幻」：第${window.__raidCard.gen}世代の番人に ${window.__raidCard.dmg.toLocaleString()} ダメージ\n`;
             const zukanCount = (window.unlockedTitles || []).length;
             const zukanTotal = (typeof TITLES_DB !== 'undefined') ? TITLES_DB.length : 50;
             text += `二つ名図鑑：${zukanCount}/${zukanTotal}種${window.__lastTitleNew ? '（新記録！）' : ''}\n\n`;
@@ -5140,7 +5140,7 @@ if (window.__raidCard) {
 ctx.fillStyle = 'rgba(38,16,54,0.92)'; ctx.fillRect(140, 1222, 800, 96);
 ctx.strokeStyle = '#7C3AED'; ctx.lineWidth = 3; ctx.strokeRect(140, 1222, 800, 96);
 ctx.fillStyle = '#C4B5FD'; ctx.font = `bold 26px ${mincho}`;
-ctx.fillText('― 共討戦 ― 寒霜夢幻 ―', 540, 1254);
+ctx.fillText('― 共討戦 ― 冬至夢幻 ―', 540, 1254);
 ctx.fillStyle = '#FFFFFF'; ctx.font = `900 37px ${mincho}`;
 ctx.fillText(`第${window.__raidCard.gen}世代の番人に ${window.__raidCard.dmg.toLocaleString()} ダメージ`, 540, 1302);
 } else {
@@ -5225,7 +5225,7 @@ setTimeout(() => __startDraw(null), 5000);
                         const zukanCount = (window.unlockedTitles || []).length;
                         const zukanTotal = (typeof TITLES_DB !== 'undefined') ? TITLES_DB.length : 50;
                         const lr2 = calculateLifeRank(state);
-                        const shareText = `【${pName}】享年${state.age}歳、二つ名は『${title}』、総合ランク${lr2.rank}（${lr2.score}点）。二つ名図鑑：${zukanCount}/${zukanTotal}種${window.__raidCard ? `\n共討戦「寒霜夢幻」：第${window.__raidCard.gen}世代の番人に ${window.__raidCard.dmg.toLocaleString()} ダメージ` : ''}\n#個人開発ゲーム #戦国人生絵巻 #ローグライク\nhttps://mamyxmamy.github.io/ranserinne/`;
+                        const shareText = `【${pName}】享年${state.age}歳、二つ名は『${title}』、総合ランク${lr2.rank}（${lr2.score}点）。二つ名図鑑：${zukanCount}/${zukanTotal}種${window.__raidCard ? `\n共討戦「冬至夢幻」：第${window.__raidCard.gen}世代の番人に ${window.__raidCard.dmg.toLocaleString()} ダメージ` : ''}\n#個人開発ゲーム #戦国人生絵巻 #ローグライク\nhttps://mamyxmamy.github.io/ranserinne/`;
                         await navigator.share({ files: [file], text: shareText });
                         return;
                     }
@@ -6723,7 +6723,7 @@ const b = document.getElementById('raid-thanks-body');
 const badge = document.getElementById('raid-thanks-badge');
 const note = document.getElementById('raid-thanks-note');
 const fmt = function(ms) { try { return new Date(ms).toLocaleDateString('ja-JP'); } catch (e) { return ''; } };
-if (t) t.innerHTML = '共討戦 ― 寒霜夢幻 ―、閉幕<br>戦績に応じ、礼を贈る';
+if (t) t.innerHTML = '共討戦 ― 冬至夢幻 ―、閉幕<br>戦績に応じ、礼を贈る';
 let extraLines = '';
 if (reward.firstTime) extraLines += '<br>これは、あなたにとって初めての共討戦だった。初参加の礼として、冥銭は最低200を保証' + (reward.firstBonus > 0 ? 'し、不足分 +' + reward.firstBonus + ' を上乗せした。' : 'した。');
 if (reward.orbGranted) extraLines += '<br>討伐級の証として、限定家宝「寒霜の宝珠」が授けられた。家宝蔵で装備すれば、1人生に1回、運命の判定を引き直す力を得る。';
@@ -7544,7 +7544,7 @@ if (target) target.classList.remove('hidden');
 <div class="px-4 pt-12 pb-2 w-full max-w-md mx-auto">
 <div id="raid-boss-stage">
 <div class="flex items-start justify-between">
-<p class="text-[10px] tracking-[0.4em] text-fuchsia-200/90">期間限定 共討戦 ― 寒霜夢幻 ―</p>
+<p class="text-[10px] tracking-[0.4em] text-fuchsia-200/90">期間限定 共討戦 ― 冬至夢幻 ―</p>
 <span id="raid-gen" class="text-[11px] text-gold font-bold tracking-widest">第1世代</span>
 </div>
 <div class="flex items-baseline justify-between mt-0.5">
@@ -7918,7 +7918,7 @@ window.__noticeArrange = function() {
     campEl.classList.toggle('hidden', shown !== 'campaign');
     if (raidOn && campOn) {
         more.classList.remove('hidden');
-        if (label) label.innerText = (shown === 'raid') ? '新米輪廻者キャンペーン開催中' : '共討戦 ― 寒霜夢幻 ― 開催中';
+        if (label) label.innerText = (shown === 'raid') ? '新米輪廻者キャンペーン開催中' : '共討戦 ― 冬至夢幻 ― 開催中';
     } else {
         more.classList.add('hidden');
     }
