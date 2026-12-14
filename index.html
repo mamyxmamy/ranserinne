@@ -387,7 +387,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-1 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 63.0</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 64.0</span></div>
             </div>
 
             <div class="hidden">
@@ -527,6 +527,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
                         <div class="flex items-center gap-1.5 mb-1">
                             <span id="ui-faction" class="text-[10px] font-bold px-2 py-0.5 rounded-sm border border-white/20 text-white bg-[#333] transition-colors duration-500">--</span>
                             <span id="ui-mode-badge" class="text-[10px] bg-red-950 text-red-200 border border-red-600 px-1.5 py-0.5 font-bold rounded-sm hidden">戦場</span>
+                            <span id="ui-daily-badge" class="text-[10px] bg-[#2A2118] text-[#CEB27A] border border-[#6B5A2E] px-1.5 py-0.5 font-bold rounded-sm hidden">瓦版チャレンジ</span>
                             <span id="ui-trait" class="text-[10px] bg-[#2A2118] text-amber-200/90 border border-amber-900/60 px-1.5 py-0.5 rounded-sm hidden"></span>
                             <span id="ui-policy" class="text-[10px] bg-[#3A2A10] text-gold border border-yellow-800/60 px-1.5 py-0.5 font-bold rounded-sm hidden"></span>
                         </div>
@@ -1213,12 +1214,360 @@ body.pc-on #ranking-screen { font-size: 15px; }
             const scr = document.getElementById('kawara-screen');
             if (scr) scr.classList.remove('hidden');
             if (typeof window.updateStartScreenUI === 'function') window.updateStartScreenUI();
+            if (typeof window.__refreshDailyFrame === 'function') window.__refreshDailyFrame();
         };
         window.closeKawara = function(e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
             const scr = document.getElementById('kawara-screen');
             if (scr) scr.classList.add('hidden');
         };
+        // ================= v64: 日替わり「瓦版チャレンジ（今日の乱世）」 =================
+        // 全プレイヤーが同じ日付シードで同じお題（家・身分・業）に挑むデイリーモード。
+        // 通常モードの進行（輪廻・大往生・家宝・道具・加護・通常番付・共討戦）からは完全に隔離する。
+        window.DAILY_MODIFIERS = [
+            { id: 'low_hp', name: '病弱の身', flavor: '生まれつき病弱な身。されど、弱さを知る者は命の重さも知る。' },
+            { id: 'broke', name: '無一文', flavor: '一文無しで生を受ける。頼れるのは、己の才覚と運のみ。' },
+            { id: 'karma_start', name: '業深き生まれ', flavor: '前世の業か、生まれながらに影を背負う。乱世は、悪にこそ道を開く。' },
+            { id: 'virtue_start', name: '清貧の誓い', flavor: '清く貧しく生きる誓いを胸に。銭はなくとも、人の心は集まるか。' },
+            { id: 'valor_start', name: '戦狂い', flavor: '血の匂いに心躍る、戦狂いの星のもとに生まれた。戦場こそ我が故郷。' },
+            { id: 'strategy_start', name: '謀臣の血', flavor: '謀臣の血を引く生まれ。人の心の綾を読む才が、幼き身に宿る。' },
+            { id: 'luck_start', name: '天命任せ', flavor: '運否天賦。身を天に委ね、流れのままに生きる星回り。' },
+            { id: 'short_life', name: '薄命の星', flavor: '薄命の星のもとに生まれた。短き命を、いかに濃く燃やすか。' }
+        ];
+        // R-1: 日付シードの撹拌（乗算ハッシュ）。素朴な剰余だと日付の規則性が配分にそのまま出るため
+        window.__dailyHash = function(n) {
+            let x = (n >>> 0);
+            x ^= x >>> 13; x = (x * 2654435761) >>> 0; x ^= x >>> 16;
+            return x >>> 0;
+        };
+        window.__dailyChallengeSpec = function() {
+            const seed = window.__kawaraSeed();
+            const classIds = ['peasant', 'ashigaru', 'merchant', 'bushou', 'ninja', 'monk', 'kuge', 'ronin', 'bandit'];
+            const faction = FACTIONS[window.__dailyHash(seed * 31 + 7) % FACTIONS.length];
+            const cls = CLASSES.find(c => c.id === classIds[window.__dailyHash(seed * 131 + 17) % classIds.length]) || CLASSES[0];
+            const modifier = window.DAILY_MODIFIERS[window.__dailyHash(seed * 977 + 29) % window.DAILY_MODIFIERS.length];
+            return { date: window.__kawaraTodayStr(), faction: faction, factionId: faction.id, classInfo: cls, classId: cls.id, modifier: modifier, modifierId: modifier.id };
+        };
+        window.__dailySpecFromFlags = function() {
+            try {
+                const f = (state && state.flags) || {};
+                const faction = FACTIONS.find(x => x.id === f.dailyFactionId);
+                const cls = CLASSES.find(x => x.id === f.dailyClassId);
+                const modifier = window.DAILY_MODIFIERS.find(x => x.id === f.dailyModifierId);
+                if (!faction || !cls || !modifier) return null;
+                return { date: f.dailyDate || window.__kawaraTodayStr(), faction: faction, factionId: faction.id, classInfo: cls, classId: cls.id, modifier: modifier, modifierId: modifier.id };
+            } catch (e) { return null; }
+        };
+        window.__dailySpecLabel = function(spec) {
+            if (!spec) return '';
+            return `${spec.faction.name}・${spec.classInfo.name}／業：${spec.modifier.name}`;
+        };
+        window.__dailyState = function() {
+            const today = window.__kawaraTodayStr();
+            let rec = null;
+            try { rec = JSON.parse(localStorage.getItem('sengoku_daily_challenge_state') || 'null'); } catch (e) {}
+            if (!rec || rec.date !== today || typeof rec.attempts !== 'number') {
+                rec = { date: today, attempts: 0, bestScore: 0, bestAge: 0, bestTitle: '', lastScore: 0, rewardClaimed: false };
+            }
+            return rec;
+        };
+        window.__dailySaveState = function(rec) {
+            try { localStorage.setItem('sengoku_daily_challenge_state', JSON.stringify(rec)); } catch (e) {}
+        };
+        function dailyWithTimeout(promise, ms) {
+            return Promise.race([promise, new Promise(function(resolve, reject) { setTimeout(function() { reject(new Error('daily timeout')); }, ms); })]);
+        }
+        window.__dailyEntriesRef = function(dateStr) {
+            try {
+                if (!window.firebase || !firebase.firestore) return null;
+                return firebase.firestore().collection('artifacts').doc('sengoku-life-app').collection('daily_board').doc(dateStr).collection('entries');
+            } catch (e) { return null; }
+        };
+        window.__dailyUid = function() {
+            try {
+                if (window.__currentUser && window.__currentUser.uid) return window.__currentUser.uid;
+                if (window.firebase && firebase.auth && firebase.auth().currentUser) return firebase.auth().currentUser.uid;
+            } catch (e) {}
+            return null;
+        };
+        // 自己ベスト更新時のみ送信。既存ドキュメントのスコアが上なら上書きしない（§7-4）
+        window.__dailySubmitBest = async function(rec, spec, rankStr) {
+            try {
+                const uid = window.__dailyUid();
+                const ref = window.__dailyEntriesRef(rec.date);
+                if (!uid || !ref || !spec) return false;
+                const docRef = ref.doc(uid);
+                const snap = await dailyWithTimeout(docRef.get(), 4000);
+                if (snap && snap.exists) {
+                    const d = snap.data();
+                    if (d && typeof d.score === 'number' && d.score >= rec.bestScore) return true;
+                }
+                await dailyWithTimeout(docRef.set({
+                    uid: uid,
+                    name: (state && state.playerName) || '名無しの権兵衛',
+                    score: rec.bestScore,
+                    age: rec.bestAge,
+                    title: rec.bestTitle || '',
+                    rank: rankStr || '',
+                    factionId: spec.factionId,
+                    classId: spec.classId,
+                    modifierId: spec.modifierId,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }), 4000);
+                return true;
+            } catch (e) { console.warn('daily board submit failed:', e); return false; }
+        };
+        window.__dailyFetchBoard = async function(dateStr) {
+            try {
+                const ref = window.__dailyEntriesRef(dateStr);
+                if (!ref) return null;
+                const snap = await dailyWithTimeout(ref.orderBy('score', 'desc').limit(30).get(), 4000);
+                const arr = [];
+                snap.forEach(function(d) { arr.push(d.data()); });
+                return arr;
+            } catch (e) { return null; }
+        };
+        window.__dailyFetchMyRank = async function(dateStr, score) {
+            try {
+                const ref = window.__dailyEntriesRef(dateStr);
+                if (!ref) return null;
+                const snap = await dailyWithTimeout(ref.where('score', '>', score).get(), 4000);
+                return (snap ? snap.size : 0) + 1;
+            } catch (e) { return null; }
+        };
+        window.__dailyYesterdayStr = function() {
+            const d = new Date(); d.setDate(d.getDate() - 1);
+            const m = ('0' + (d.getMonth() + 1)).slice(-2);
+            const day = ('0' + d.getDate()).slice(-2);
+            return d.getFullYear() + '-' + m + '-' + day;
+        };
+        // 決算：死亡確定分岐（checkSurvival）からデイリー時のみ呼ばれる。通常進行には一切触れない
+        window.__settleDailyChallenge = function(finalTitle) {
+            const res = { reward: 0, score: 0, newBest: false };
+            try {
+                const lr = calculateLifeRank(state);
+                res.score = lr.score;
+                const startDate = state.flags.dailyDate;
+                // J-5: 日付をまたいだ人生は記録・報酬の対象外（プレイは最後まで可）
+                if (!startDate || startDate !== window.__kawaraTodayStr()) { window.__dailyCard = null; return res; }
+                const rec = window.__dailyState();
+                rec.lastScore = lr.score;
+                if (!rec.rewardClaimed) {
+                    rec.rewardClaimed = true;
+                    res.reward = 20;
+                    window.meisen = (window.meisen || 0) + 20;
+                }
+                if (lr.score > rec.bestScore) {
+                    rec.bestScore = lr.score; rec.bestAge = state.age; rec.bestTitle = finalTitle || '';
+                    res.newBest = true;
+                }
+                window.__dailySaveState(rec);
+                if (res.reward > 0) saveMetaProgress();
+                const spec = window.__dailySpecFromFlags();
+                window.__dailyCard = { date: startDate, label: window.__dailySpecLabel(spec), score: lr.score, rank: null };
+                if (res.newBest) {
+                    window.__dailySubmitBest(rec, spec, lr.rank).then(function(ok) {
+                        if (ok) window.__dailyFetchMyRank(startDate, lr.score).then(function(r) { if (window.__dailyCard) window.__dailyCard.rank = r; });
+                    });
+                } else {
+                    window.__dailyFetchMyRank(startDate, lr.score).then(function(r) { if (window.__dailyCard) window.__dailyCard.rank = r; });
+                }
+            } catch (e) { console.warn('daily settle error:', e); }
+            return res;
+        };
+        window.__applyDailyModifier = function(modId) {
+            const track = function(key, before) {
+                if (state.flags.birthBonuses && typeof state.flags.birthBonuses[key] === 'number') state.flags.birthBonuses[key] += (state[key] - before);
+            };
+            let b;
+            switch (modId) {
+                case 'low_hp': b = state.health; state.health = Math.max(40, state.health - 20); track('health', b); break;
+                case 'broke': b = state.money; state.money = 0; track('money', b); break;
+                case 'karma_start': b = state.karma; state.karma += 25; track('karma', b); break;
+                case 'virtue_start': b = state.virtue; state.virtue += 25; track('virtue', b); b = state.money; state.money = 0; track('money', b); break;
+                case 'valor_start': b = state.valor; state.valor += 25; track('valor', b); b = state.health; state.health = Math.max(1, state.health - 10); track('health', b); break;
+                case 'strategy_start': b = state.strategy; state.strategy += 25; track('strategy', b); b = state.virtue; state.virtue = Math.max(0, state.virtue - 10); track('virtue', b); break;
+                case 'luck_start': b = state.luck; state.luck += 30; track('luck', b); b = state.health; state.health = Math.max(1, state.health - 15); track('health', b); break;
+                case 'short_life': break; // 寿命は checkSurvival 側で固定する
+            }
+        };
+        window.startDailyChallengeEntry = function(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const rec = window.__dailyState();
+            if (rec.attempts >= 3) return;
+            if (!window.getRegisteredPlayerName()) { window.openNameEntry('daily'); return; }
+            window.startDailyChallenge();
+        };
+        window.startDailyChallenge = function() {
+            if (isProcessing) return;
+            const rec = window.__dailyState();
+            if (rec.attempts >= 3) return;
+            const spec = window.__dailyChallengeSpec();
+            // 挑戦回数は人生開始時に数える（リロードによるリセマラ防止）
+            rec.attempts += 1;
+            window.__dailySaveState(rec);
+            // M-7: 前回人生の残留グローバルを明示的にクリアする
+            window.__lastHeirloomDraw = null;
+            window.__lastTitleNew = false;
+            window.__lastKiwami = { earned: [], fresh: [] };
+            window.__pendingBoardRank = null;
+            window.__saLastEarnedMeisen = 0;
+            window.__raidCard = null;
+            window.__dailyCard = null;
+            window.closeKawara();
+            const finalName = window.getRegisteredPlayerName() || '名無しの権兵衛';
+            resetAllStateAndUI(); localStorage.removeItem('sengoku_current_run');
+            setSceneBGM('main');
+            const cls = spec.classInfo; const faction = spec.faction;
+            state = { playerName: finalName, age: 14, health: cls.initHealth, money: cls.initMoney, classInfo: cls, faction: faction, isAlive: true, lastDamageEvent: '', deathCause: '', valor: 0, karma: 0, luck: 0, strategy: 0, virtue: 0, mode: 'normal', lastMode: 'normal', modeTurn: 0, flags: {}, chronology: [] };
+            state.flags.isDailyChallenge = true;
+            state.flags.dailyDate = spec.date;
+            state.flags.dailyModifierId = spec.modifierId;
+            state.flags.dailyFactionId = spec.factionId;
+            state.flags.dailyClassId = spec.classId;
+            state.flags.dailyShortLife = (spec.modifierId === 'short_life');
+            // M-3: 前世の因果／共討戦の寿命予約／瓦版ボーナス／キャンペーンボーナスは一切読み取らない（ここでは素通りする）
+            // 身分固有の出生ボーナス（通常開始と同一）
+            if (cls.id === 'bushou') state.valor += 20;
+            if (cls.id === 'monk') state.virtue += 30;
+            if (cls.id === 'ninja') { state.strategy += 20; state.luck += 20; }
+            if (cls.id === 'kuge') { state.strategy += 20; state.virtue += 10; }
+            state.flags.birthBonuses = { valor: 0, karma: 0, luck: 0, strategy: 0, virtue: 0, money: 0, health: 0 };
+            // 領地特性（FACTION_TRAITS）は通常どおり適用する
+            const ft = FACTION_TRAITS[faction.id];
+            if (ft) {
+                state.flags.factionTrait = faction.id;
+                const applyTrait = (key, delta) => {
+                    if (!delta) return;
+                    const before = state[key];
+                    if (key === 'money') state.money = Math.max(0, state.money + delta);
+                    else if (key === 'health') state.health = Math.max(1, state.health + delta);
+                    else state[key] = Math.max(0, state[key] + delta);
+                    state.flags.birthBonuses[key] += (state[key] - before);
+                };
+                applyTrait(ft.buffKey, ft.buffVal);
+                applyTrait(ft.debuffKey, ft.debuffVal);
+            }
+            // 家宝・持込道具・輪廻の加護は適用も消費もしない（完全フェア条件）
+            window.__applyDailyModifier(spec.modifierId);
+            if (state.health > 150) state.health = 150;
+            recordChronology(`生を享ける（身分: ${cls.name}）`);
+            recordChronology(`瓦版チャレンジ ― ${window.__dailySpecLabel(spec)}`);
+            recordChronology(spec.modifier.flavor); // G-1: 年表に業のフレーバーを刻む
+            if (startScreen) startScreen.classList.add('hidden');
+            // ルーレットはスキップし、お題を掲げた専用イントロへ直行する
+            isProcessing = true;
+            window.showDailyIntro(cls, faction, spec);
+        };
+        window.showDailyIntro = function(cls, faction, spec) {
+            introScreen.classList.remove('hidden');
+            introText.classList.remove('opacity-100'); introText.classList.add('opacity-0');
+            introPrompt.classList.remove('opacity-100'); introPrompt.classList.add('opacity-0');
+            let hlText = '';
+            if (state.flags.factionTrait && window.FACTION_TRAITS && window.FACTION_TRAITS[state.flags.factionTrait]) {
+                const ft3 = window.FACTION_TRAITS[state.flags.factionTrait];
+                const fmt = (k, v) => STAT_LABELS[k] + (v > 0 ? '+' + v : v);
+                hlText += `<p class="text-amber-200/80 mt-2 text-[10px]">${faction.name}の家風 ― ${ft3.buffName}（${fmt(ft3.buffKey, ft3.buffVal)}）／${ft3.debuffName}（${fmt(ft3.debuffKey, ft3.debuffVal)}）</p>`;
+            }
+            introText.innerHTML = `
+                <p>時は乱世。</p><p>果てなき戦乱が続き、<br>人命は草芥のごとく散りゆく時代。</p>
+                <p class="mt-6 text-yellow-500">【${state.playerName}】よ。<br>あなたは今、${faction.name}の領内で<br>「<span class="text-xl">${cls.name}</span>」として新たな生を受けた。</p>
+                <div class="inline-block border border-[#6B5A2E] bg-black/50 px-3 py-1.5 mt-3 rounded-sm shadow-lg">
+                    <p class="text-[10px] text-[#CEB27A] font-bold tracking-widest">― 瓦版チャレンジ 本日のお題 ―</p>
+                    <p class="text-sm text-white font-bold mt-1">${window.__dailySpecLabel(spec)}</p>
+                    <p class="text-[8px] text-gray-500 mt-0.5">全ての挑戦者が、同じ運命で競い合う</p>
+                </div>
+                <p class="text-xs text-gray-300 mt-5 leading-relaxed">${cls.intro}</p>
+                <p class="text-xs text-[#CEB27A] mt-4 leading-relaxed">${spec.modifier.flavor}</p>
+                <p class="mt-6 text-red-500 font-black">己の才覚と運命のみを頼りに、<br>この過酷な時代を生き抜け。</p>
+                ${hlText}
+            `;
+            setTimeout(() => { introText.classList.remove('opacity-0'); introText.classList.add('opacity-100'); }, 100);
+            setTimeout(() => { introPrompt.classList.remove('opacity-0'); introPrompt.classList.add('opacity-100'); isProcessing = false; }, 2500);
+        };
+        window.__dailyEsc = function(s) {
+            return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        window.__refreshDailyFrame = function() {
+            const spec = window.__dailyChallengeSpec();
+            const rec = window.__dailyState();
+            const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+            setText('daily-spec', window.__dailySpecLabel(spec));
+            setText('daily-mod-flavor', spec.modifier.flavor); // G-1: 挑戦枠に業のフレーバー
+            const remain = Math.max(0, 3 - rec.attempts);
+            setText('daily-status', `残り ${remain}/3 回`);
+            const bestEl = document.getElementById('daily-best');
+            if (bestEl) {
+                if (rec.bestScore > 0) {
+                    bestEl.innerText = `本日のベスト：${rec.bestScore}点（享年${rec.bestAge}歳）`;
+                    // G-4: 暫定順位を併記する（取得失敗時はスコアのみ）
+                    window.__dailyFetchMyRank(rec.date, rec.bestScore).then(function(r) {
+                        const el2 = document.getElementById('daily-best');
+                        if (el2 && r) el2.innerText = `本日のベスト：${rec.bestScore}点（享年${rec.bestAge}歳）・現在${r}位`;
+                    });
+                } else bestEl.innerText = '本日のベスト：未挑戦';
+            }
+            // G-3: 2回目以降はベストとの差分（あと〇点＝あと約〇歳ぶん）を出す
+            const gapEl = document.getElementById('daily-gap');
+            if (gapEl) {
+                if (rec.attempts >= 1 && rec.bestScore > 0 && remain > 0) {
+                    if (rec.lastScore > 0 && rec.lastScore < rec.bestScore) {
+                        const gap = rec.bestScore - rec.lastScore;
+                        gapEl.innerText = `前回はベストまであと${gap}点（＝あと約${Math.max(1, Math.ceil(gap / 2))}歳ぶん）`;
+                    } else {
+                        gapEl.innerText = `ベスト更新には ${rec.bestScore + 1}点以上（＝あと約1歳ぶん）`;
+                    }
+                    gapEl.classList.remove('hidden');
+                } else gapEl.classList.add('hidden');
+            }
+            const btn = document.getElementById('daily-start-btn');
+            if (btn) btn.disabled = (remain <= 0);
+            // G-2: 昨日の1位を1行出す（取得失敗時は行ごと省略）
+            const yEl = document.getElementById('daily-yesterday');
+            if (yEl) {
+                yEl.classList.add('hidden');
+                window.__dailyFetchBoard(window.__dailyYesterdayStr()).then(function(board) {
+                    const el3 = document.getElementById('daily-yesterday');
+                    if (el3 && board && board.length > 0) {
+                        el3.innerText = `昨日の1位：${board[0].name || '名無し'}（${board[0].score || 0}点）`;
+                        el3.classList.remove('hidden');
+                    }
+                });
+            }
+        };
+        window.openDailyRank = async function(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const scr = document.getElementById('daily-rank-screen');
+            if (scr) scr.classList.remove('hidden');
+            const spec = window.__dailyChallengeSpec();
+            const rec = window.__dailyState();
+            const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+            setText('daily-rank-date', window.__kawaraTodayStr());
+            setText('daily-rank-spec', '本日のお題：' + window.__dailySpecLabel(spec));
+            const listEl = document.getElementById('daily-rank-list');
+            const meEl = document.getElementById('daily-rank-me');
+            if (listEl) listEl.innerHTML = '<p class="text-[11px] text-gray-500 text-center py-2">読み込み中…</p>';
+            if (meEl) meEl.innerText = rec.bestScore > 0 ? `あなたの記録：${rec.bestScore}点（享年${rec.bestAge}歳）` : 'あなたの記録：未挑戦';
+            const board = await window.__dailyFetchBoard(window.__kawaraTodayStr());
+            if (!listEl) return;
+            if (!board) { listEl.innerHTML = '<p class="text-[11px] text-gray-500 text-center py-2">番付を取得できませんでした</p>'; return; }
+            if (board.length === 0) { listEl.innerHTML = '<p class="text-[11px] text-gray-500 text-center py-2">まだ記録がありません。最初の挑戦者になろう</p>'; return; }
+            const myUid = window.__dailyUid();
+            listEl.innerHTML = board.map(function(d, i) {
+                const mine = myUid && d.uid === myUid;
+                return `<div class="flex justify-between items-baseline gap-2 py-1 border-b border-[#2A251E] ${mine ? 'text-purple-300 font-bold' : 'text-gray-200'}"><span class="text-[11px] whitespace-nowrap">${i + 1}位 ${window.__dailyEsc(d.name || '名無し')}</span><span class="text-[11px] text-right">${d.score || 0}点 <span class="text-gray-500">${d.age || 0}歳・${window.__dailyEsc(d.title || '')}</span></span></div>`;
+            }).join('');
+            if (rec.bestScore > 0 && meEl) {
+                const r = await window.__dailyFetchMyRank(window.__kawaraTodayStr(), rec.bestScore);
+                if (r) meEl.innerText = `あなたの記録：${rec.bestScore}点（享年${rec.bestAge}歳） ― 現在 ${r} 位`;
+            }
+        };
+        window.closeDailyRank = function(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const scr = document.getElementById('daily-rank-screen');
+            if (scr) scr.classList.add('hidden');
+        };
+
 
         const CLASSES = [
             { id: 'peasant', name: '農民', weight: 60, initHealth: 80, initMoney: 5, intro: '泥にまみれ、草のように這いつくばって生きる下賤な生を受けた。この世は奪われるだけの地獄か、それとも。' },
@@ -3295,7 +3644,7 @@ logFail: (g, l) => '襲撃の刃に傷を負い、荷の一部を奪われた。
                 choices: [
                     { text: '家督を譲り、現役を退く', condition: () => true, hint: '即座に大往生クリア', effect: (s) => { 
                         s.flags.inherit50 = true; s.deathCause = 'oldage'; 
-                        const absoluteMaxAge = 70 + Math.floor((window.greatDeathCount || 0) / 10) * 5 + ((s.flags && s.flags.dailyAgeBonus) || 0) + ((s.flags && s.flags.campaignAgeBonus) || 0) + ((s.flags && s.flags.blessingAgeBonus) || 0);
+                        const absoluteMaxAge = (s.flags && s.flags.isDailyChallenge) ? (s.flags.dailyShortLife ? 60 : 70) : (70 + Math.floor((window.greatDeathCount || 0) / 10) * 5 + ((s.flags && s.flags.dailyAgeBonus) || 0) + ((s.flags && s.flags.campaignAgeBonus) || 0) + ((s.flags && s.flags.blessingAgeBonus) || 0));
                         s.age = absoluteMaxAge; 
                         return { hp: -999, log: 'すべてを後進に託し、戦乱の世から完全に身を引いた。縁側で茶をすする平和な余生が始まった……。' }; 
                     } },
@@ -3506,7 +3855,7 @@ choices: [
 title: '討伐隊との決着', text: '討伐隊が、ついにあなたの根城を取り囲んだ。数は十倍。だが、ここまで歩いてきた道の果てがこの戦であることだけは確かだ。逃げ道は既に断った。あとは、どう戦い切るかだけが残されている。',
 choices: [
 { text: '正面から討伐隊を迎え撃つ', condition: () => true, hint: '悪逆で判定・即死はない', effect: (s) => { if (critRoll('karma', Math.min(0.85, 0.4 + (s.karma || 0) * 0.003))) { s.karma += 15; routeAdvance(s, true); recordChronology("討伐隊を退け、天下の大悪党として名を残す"); return { money: 300, hp: 0, log: '十倍の兵を相手に、根城は落ちなかった。夜明け、討伐隊は旗を巻いて退いた。天下の大悪党の名は、この日をもって揺るがぬものとなった。（悪逆 +15）'};} s.deathCause = 'battle'; routeAdvance(s, true); recordChronology("討伐隊を退け、天下の大悪党として名を残す"); return { hp: -45, log: '討伐隊は退けた。だが体中を斬られ、立っているのがやっとだった。それでも――道は、歩き切った。'};}},
-{ text: '死出の賭け――単身、敵陣の只中で軍用金を奪う', kansouNG: true, condition: () => true, hint: '死と隣り合わせ・成功率 最大50%（悪逆で変動）・勝てば莫大な報酬', effect: (s) => { if (critRoll('karma', Math.min(0.50, 0.35 + (s.karma || 0) * 0.0005))) { s.karma += 150; s.valor += 50; s.money = (s.money || 0) + 300000; if (!window.unlockedHeirlooms) window.unlockedHeirlooms = []; if (!window.unlockedHeirlooms.some(h => h.id === 'hl_tenka_daiaku')) { const inst = heirloomInstance('hl_tenka_daiaku'); if (inst) { window.unlockedHeirlooms.push(inst); if (!window.heirloomHistory) window.heirloomHistory = []; if (!window.heirloomHistory.includes('hl_tenka_daiaku')) window.heirloomHistory.push('hl_tenka_daiaku');}} saveMetaProgress(); routeAdvance(s, true); recordChronology("死出の賭けに勝ち、軍用金を奪い尽くす"); return { hp: 0, log: '単身で敵陣に躍り込み、総大将の首級寸前まで迫って軍用金の在処を吐かせた。奪った金は山と積まれ、その夜、奪った金から金印を鋳させた。印面には「天下大悪」の四文字。死の賭けに勝った者だけが持つ、悪の証である。（悪逆 +150）（武功 +50）'};} s.deathCause = 'battle'; recordChronology("討伐隊の只中で、笑いながら斃れる"); return { hp: -999, log: '敵陣の只中で、矢と槍に囲まれた。笑いながら斃れたと、後に残った者たちが語ったという。'};}},
+{ text: '死出の賭け――単身、敵陣の只中で軍用金を奪う', kansouNG: true, condition: () => true, hint: '死と隣り合わせ・成功率 最大50%（悪逆で変動）・勝てば莫大な報酬', effect: (s) => { if (critRoll('karma', Math.min(0.50, 0.35 + (s.karma || 0) * 0.0005))) { s.karma += 150; s.valor += 50; s.money = (s.money || 0) + 300000; if (!window.unlockedHeirlooms) window.unlockedHeirlooms = []; if (!(s.flags && s.flags.isDailyChallenge) && !window.unlockedHeirlooms.some(h => h.id === 'hl_tenka_daiaku')) { const inst = heirloomInstance('hl_tenka_daiaku'); if (inst) { window.unlockedHeirlooms.push(inst); if (!window.heirloomHistory) window.heirloomHistory = []; if (!window.heirloomHistory.includes('hl_tenka_daiaku')) window.heirloomHistory.push('hl_tenka_daiaku');}} saveMetaProgress(); routeAdvance(s, true); recordChronology("死出の賭けに勝ち、軍用金を奪い尽くす"); return { hp: 0, log: '単身で敵陣に躍り込み、総大将の首級寸前まで迫って軍用金の在処を吐かせた。奪った金は山と積まれ、その夜、奪った金から金印を鋳させた。印面には「天下大悪」の四文字。死の賭けに勝った者だけが持つ、悪の証である。（悪逆 +150）（武功 +50）'};} s.deathCause = 'battle'; recordChronology("討伐隊の只中で、笑いながら斃れる"); return { hp: -999, log: '敵陣の只中で、矢と槍に囲まれた。笑いながら斃れたと、後に残った者たちが語ったという。'};}},
 { text: '夜陰に紛れて根城を捨て、逃げ延びる', condition: () => true, hint: '今回は逃げる（完走は持ち越し）', effect: (s) => { routeHold(s); return { hp: -10, log: '根城を捨て、闇に紛れた。道はまだ終わっていない。だが討伐隊も、まだ諦めていない。'};}}
 ]},
 // ===== 人徳ルート「衆生の灯」 =====
@@ -4956,12 +5305,13 @@ choices: [
             text += `称号：『${title}』\n`;
             const lr = calculateLifeRank(state);
             text += `総合ランク：${lr.rank}（${lr.score}点）\n`;
-            if (window.__raidCard) text += `共討戦「冬至夢幻」：第${window.__raidCard.gen}世代の番人に ${window.__raidCard.dmg.toLocaleString()} ダメージ\n`;
+            if (window.__dailyCard) text += `瓦版チャレンジ ${window.__dailyCard.date}『${window.__dailyCard.label}』${window.__dailyCard.rank ? ` 全国${window.__dailyCard.rank}位` : ''}\n`;
+            else if (window.__raidCard) text += `共討戦「冬至夢幻」：第${window.__raidCard.gen}世代の番人に ${window.__raidCard.dmg.toLocaleString()} ダメージ\n`;
             const zukanCount = (window.unlockedTitles || []).length;
             const zukanTotal = (typeof TITLES_DB !== 'undefined') ? TITLES_DB.length : 50;
             text += `二つ名図鑑：${zukanCount}/${zukanTotal}種${window.__lastTitleNew ? '（新記録！）' : ''}\n\n`;
             text += `天下の番付に挑戦せよ！\n`;
-            text += `#個人開発ゲーム #戦国人生絵巻 #ローグライク\n`;
+            text += window.__dailyCard ? `#乱世の輪廻 #今日の瓦版チャレンジ\n` : `#個人開発ゲーム #戦国人生絵巻 #ローグライク\n`;
             text += `https://mamyxmamy.github.io/ranserinne/`;
 
             const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
@@ -5024,7 +5374,7 @@ const earned = (typeof window.__saLastEarnedMeisen === 'number') ? window.__saLa
 const reasonEl = document.getElementById(isPremium? 'premium-reason': 'go-reason');
 const reasonText = reasonEl? reasonEl.innerText.trim(): '';
 const jisei = window.__jiseiPick(isPremium, deathText, title);
-let birthId = null; try { birthId = localStorage.getItem('sengoku_last_birth_class');} catch (e) {}
+let birthId = null; try { birthId = (state.flags && state.flags.isDailyChallenge) ? null : localStorage.getItem('sengoku_last_birth_class');} catch (e) {}
 const birthCls = (typeof CLASSES!== 'undefined' && birthId)? CLASSES.find(c => c.id === birthId): null;
 let origin = '';
 if (state.flags && state.flags.sukanpin) origin = '素寒貧として、棍棒一本で生きた';
@@ -5136,7 +5486,14 @@ let rp3 = rPt(3, 1); ctx.textAlign = 'right'; ctx.fillText(rLabel(3), rp3[0] - 1
 let rp4 = rPt(4, 1); ctx.textAlign = 'right'; ctx.fillText(rLabel(4), rp4[0] - 16, rp4[1] + 13);
 ctx.textAlign = 'center';
 
-if (window.__raidCard) {
+if (window.__dailyCard) {
+ctx.fillStyle = 'rgba(24,20,16,0.92)'; ctx.fillRect(140, 1222, 800, 96);
+ctx.strokeStyle = '#C9A227'; ctx.lineWidth = 3; ctx.strokeRect(140, 1222, 800, 96);
+ctx.fillStyle = '#CEB27A'; ctx.font = `bold 26px ${mincho}`;
+ctx.fillText(`― 瓦版チャレンジ ${window.__dailyCard.date} ―`, 540, 1254);
+ctx.fillStyle = '#FFFFFF';
+fit(window.__dailyCard.rank ? `『${window.__dailyCard.label}』 全国 ${window.__dailyCard.rank}位（${window.__dailyCard.score}点）` : `『${window.__dailyCard.label}』 ${window.__dailyCard.score}点`, 1302, 37, '#FFFFFF', '900', 780);
+} else if (window.__raidCard) {
 ctx.fillStyle = 'rgba(38,16,54,0.92)'; ctx.fillRect(140, 1222, 800, 96);
 ctx.strokeStyle = '#7C3AED'; ctx.lineWidth = 3; ctx.strokeRect(140, 1222, 800, 96);
 ctx.fillStyle = '#C4B5FD'; ctx.font = `bold 26px ${mincho}`;
@@ -5226,7 +5583,8 @@ setTimeout(() => __startDraw(null), 5000);
                         const zukanTotal = (typeof TITLES_DB !== 'undefined') ? TITLES_DB.length : 50;
                         const lr2 = calculateLifeRank(state);
                         const shareText = `【${pName}】享年${state.age}歳、二つ名は『${title}』、総合ランク${lr2.rank}（${lr2.score}点）。二つ名図鑑：${zukanCount}/${zukanTotal}種${window.__raidCard ? `\n共討戦「冬至夢幻」：第${window.__raidCard.gen}世代の番人に ${window.__raidCard.dmg.toLocaleString()} ダメージ` : ''}\n#個人開発ゲーム #戦国人生絵巻 #ローグライク\nhttps://mamyxmamy.github.io/ranserinne/`;
-                        await navigator.share({ files: [file], text: shareText });
+                        const dailyShareText = window.__dailyCard ? `【${pName}】瓦版チャレンジ ${window.__dailyCard.date}『${window.__dailyCard.label}』享年${state.age}歳、二つ名は『${title}』、${lr2.score}点${window.__dailyCard.rank ? `（全国${window.__dailyCard.rank}位）` : ''}。\n#乱世の輪廻 #今日の瓦版チャレンジ\nhttps://mamyxmamy.github.io/ranserinne/` : null;
+                        await navigator.share({ files: [file], text: dailyShareText || shareText });
                         return;
                     }
                 } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -5303,14 +5661,14 @@ setTimeout(() => __startDraw(null), 5000);
             try { return (localStorage.getItem('sengoku_player_name') || '').trim(); } catch (e) { return ''; }
         };
         window.openNameEntry = function(mode) {
-            window.__nameEntryMode = (mode === 'change') ? 'change' : 'start';
+            window.__nameEntryMode = (mode === 'change') ? 'change' : (mode === 'daily') ? 'daily' : 'start';
             const screen = document.getElementById('name-entry-screen');
             if (!screen) return;
             const isChange = window.__nameEntryMode === 'change';
             const input = document.getElementById('player-name-input');
             if (input && isChange) input.value = window.getRegisteredPlayerName();
             const confirmBtn = document.getElementById('name-entry-confirm-btn');
-            if (confirmBtn) confirmBtn.innerText = isChange ? 'この名前に変更する' : 'この名前で生まれる';
+            if (confirmBtn) confirmBtn.innerText = isChange ? 'この名前に変更する' : (window.__nameEntryMode === 'daily' ? 'この名前で挑む' : 'この名前で生まれる');
             const skipBtn = document.getElementById('name-entry-skip-btn');
             if (skipBtn) skipBtn.classList.toggle('hidden', isChange);
             const cancelBtn = document.getElementById('name-entry-cancel-btn');
@@ -5333,15 +5691,19 @@ setTimeout(() => __startDraw(null), 5000);
             if (mode === 'start') {
                 window.__nameStepPassed = true;
                 window.startGame();
+            } else if (mode === 'daily') {
+                window.__nameStepPassed = true;
+                window.startDailyChallenge();
             }
         };
         window.skipNameEntry = function() {
             // 「名前を決めずに生まれる」：入力途中の文字列は登録せず、今回の人生はデフォルト名で進める（未登録のままなので、次回の開始時にもう一度尋ねる）
             const input = document.getElementById('player-name-input');
             if (input) input.value = '';
+            const skipMode = window.__nameEntryMode;
             window.closeNameEntry();
             window.__nameStepPassed = true;
-            window.startGame();
+            if (skipMode === 'daily') window.startDailyChallenge(); else window.startGame();
         };
         window.updateTitleNameRow = function() {
             const row = document.getElementById('title-name-row');
@@ -5953,7 +6315,7 @@ setTimeout(() => __startDraw(null), 5000);
             const hbar = document.getElementById('ui-health-bar');
             if (hbar) { const pct = Math.max(0, Math.min(100, (state.health / maxHp) * 100)); hbar.style.width = pct + '%'; hbar.style.backgroundColor = state.health <= 30 ? '#B02A1E' : (pct < 50 ? '#B8860B' : '#6B8E23'); hbar.className = 'h-full transition-all duration-500' + (state.health <= 30 ? ' animate-pulse' : ''); }
             const ageRem = document.getElementById('ui-age-remaining');
-            if (ageRem) { const lifeLimit = 70 + Math.floor((window.greatDeathCount || 0) / 10) * 5 + ((state.flags && state.flags.raidLifeBonus) || 0) + ((state.flags && state.flags.dailyAgeBonus) || 0) + ((state.flags && state.flags.campaignAgeBonus) || 0) + ((state.flags && state.flags.blessingAgeBonus) || 0) + (window.__raidPermAge ? window.__raidPermAge() : 0); ageRem.innerText = state.age < 60 ? `あと${60 - state.age}年で大往生認定（限界${lifeLimit}歳）` : `大往生認定済（限界${lifeLimit}歳）`; }
+            if (ageRem) { const lifeLimit = (state.flags && state.flags.isDailyChallenge) ? (state.flags.dailyShortLife ? 60 : 70) : (70 + Math.floor((window.greatDeathCount || 0) / 10) * 5 + ((state.flags && state.flags.raidLifeBonus) || 0) + ((state.flags && state.flags.dailyAgeBonus) || 0) + ((state.flags && state.flags.campaignAgeBonus) || 0) + ((state.flags && state.flags.blessingAgeBonus) || 0) + (window.__raidPermAge ? window.__raidPermAge() : 0)); ageRem.innerText = state.age < 60 ? `あと${60 - state.age}年で大往生認定（限界${lifeLimit}歳）` : `大往生認定済（限界${lifeLimit}歳）`; }
             if (uiValor) uiValor.innerText = state.valor; if (uiKarma) uiKarma.innerText = state.karma; if (uiStrategy) uiStrategy.innerText = state.strategy; if (uiVirtue) uiVirtue.innerText = state.virtue; if (uiLuck) uiLuck.innerText = state.luck;
             if (state.faction) { uiFaction.innerText = state.faction.name; uiFaction.style.backgroundColor = state.faction.color; }
             const traitEl = document.getElementById('ui-trait');
@@ -5969,6 +6331,15 @@ setTimeout(() => __startDraw(null), 5000);
                 modeBadge.classList.add('hidden');
                 if (state.mode === 'battle') { if (appContainer) appContainer.classList.add('mode-battle'); modeBadge.innerText = '戦場'; modeBadge.className = 'text-[10px] bg-red-950 text-red-200 border border-red-600 px-1.5 py-0.5 font-bold rounded-sm'; modeBadge.classList.remove('hidden'); }
                 else if (state.mode === 'fugitive') { if (appContainer) appContainer.classList.add('mode-fugitive'); modeBadge.innerText = '逃亡'; modeBadge.className = 'text-[10px] bg-gray-900 text-gray-300 border border-gray-600 px-1.5 py-0.5 font-bold rounded-sm'; modeBadge.classList.remove('hidden'); }
+            }
+            const dailyBadgeEl = document.getElementById('ui-daily-badge');
+            if (dailyBadgeEl) {
+                if (state.flags && state.flags.isDailyChallenge) {
+                    const drec = window.__dailyState ? window.__dailyState() : null;
+                    const dremain = drec ? Math.max(0, 3 - (drec.attempts || 0)) : 0;
+                    dailyBadgeEl.innerText = `瓦版チャレンジ（残り${dremain}回）`;
+                    dailyBadgeEl.classList.remove('hidden');
+                } else dailyBadgeEl.classList.add('hidden');
             }
 
             if (!isWaitingForChoice && advanceBtnText) { 
@@ -6002,13 +6373,14 @@ setTimeout(() => __startDraw(null), 5000);
         function checkSurvival() {
             if (!state.isAlive) return false;
 
-            const bonusAge = Math.floor((window.greatDeathCount || 0) / 10) * 5;
-            const raidBonusAge = (state.flags && state.flags.raidLifeBonus) || 0;
-            const dailyBonusAge = (state.flags && state.flags.dailyAgeBonus) || 0;
-            const campaignBonusAge = (state.flags && state.flags.campaignAgeBonus) || 0;
-            const blessingBonusAge = (state.flags && state.flags.blessingAgeBonus) || 0;
-            const absoluteMaxAge = 70 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge;
-            const randomDeathStart = 60 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge;
+            const __isDailyLife = !!(state.flags && state.flags.isDailyChallenge);
+            const bonusAge = __isDailyLife ? 0 : Math.floor((window.greatDeathCount || 0) / 10) * 5;
+            const raidBonusAge = __isDailyLife ? 0 : ((state.flags && state.flags.raidLifeBonus) || 0);
+            const dailyBonusAge = __isDailyLife ? 0 : ((state.flags && state.flags.dailyAgeBonus) || 0);
+            const campaignBonusAge = __isDailyLife ? 0 : ((state.flags && state.flags.campaignAgeBonus) || 0);
+            const blessingBonusAge = __isDailyLife ? 0 : ((state.flags && state.flags.blessingAgeBonus) || 0);
+            const absoluteMaxAge = __isDailyLife ? (state.flags.dailyShortLife ? 60 : 70) : (70 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge);
+            const randomDeathStart = __isDailyLife ? (state.flags.dailyShortLife ? 50 : 60) : (60 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge);
 
             if (state.age >= absoluteMaxAge && state.deathCause !== 'oldage') { 
                 state.health = 0; state.lastDamageEvent = '天寿'; state.deathCause = 'oldage'; 
@@ -6054,19 +6426,20 @@ setTimeout(() => __startDraw(null), 5000);
 
             if (state.health <= 0) {
                 state.isAlive = false; stopAutoPlay(); isWaitingForChoice = false; isProcessing = false;
+                const isDaily = !!(state.flags && state.flags.isDailyChallenge);
                 // v31: 年表の締めは死因別の一行にする
                 const deathChronicleTexts = { battle: "戦場に散り、露と消える", oldage: "畳の上で安らかに眠る", starvation: "飢えに倒れ、路傍の土となる", plague: "病に蝕まれ、静かに息を引き取る", execution: "刑場の露と消える", hunted: "落武者狩りに倒れ、名もなき骸となる" };
                 recordChronology(deathChronicleTexts[state.deathCause] || "この世を去る"); localStorage.removeItem('sengoku_current_run');
 
-                if (state.age >= 60) window.greatDeathCount = (window.greatDeathCount || 0) + 1;
+                if (state.age >= 60 && !isDaily) window.greatDeathCount = (window.greatDeathCount || 0) + 1;
 
-                let earnedMeisen = Math.floor((state.age + state.valor + state.karma + state.luck + state.strategy + state.virtue) / 10);
+                let earnedMeisen = isDaily ? 0 : Math.floor((state.age + state.valor + state.karma + state.luck + state.strategy + state.virtue) / 10);
                 // v60: オートを使った人生は死亡時の冥銭収入も8割（大往生・共討戦等の寿命加算は対象外）
                 if (state.flags && state.flags.saAutoUsed) earnedMeisen = Math.floor(earnedMeisen * 0.8);
                 window.__saLastEarnedMeisen = earnedMeisen;
                 window.meisen += earnedMeisen;
 
-                if (!window.unlockedDeaths.includes(state.deathCause)) window.unlockedDeaths.push(state.deathCause);
+                if (!isDaily && !window.unlockedDeaths.includes(state.deathCause)) window.unlockedDeaths.push(state.deathCause);
 
                 let reason = "戦国の風雲に呑まれ、血の海に沈んで息絶えた。";
                 if (state.deathCause === 'starvation') reason = "泥を啜るような極限の飢餓の中、腹を抱えて悶え死んだ。";
@@ -6077,7 +6450,7 @@ setTimeout(() => __startDraw(null), 5000);
                 else reason = `${state.lastDamageEvent}により深い手傷を負い、無念のまま命を落とした。`;
 
                 let lostHeirlooms = [];
-                if (state.age < 60 && window.activeHeirlooms.length > 0) {
+                if (!isDaily && state.age < 60 && window.activeHeirlooms.length > 0) {
                     // v62: ロスト緩和。非業の死で失うのは装備家宝のうち1つまで。
                     // 失う1つの決め方：限定家宝「寒霜の宝珠」は候補から外し（他に候補がある限り守る）、
                     // 残りの中で「強化段階が最も低いもの」を失う。同段階なら効果値の小さいもの。
@@ -6089,8 +6462,8 @@ setTimeout(() => __startDraw(null), 5000);
                     window.activeHeirlooms = window.activeHeirlooms.filter(h => h.id !== lostOne.id);
                 }
 
-                const finalTitle = calculateTitle(state); const nextHeirloom = determineHeirloom(state);
-                window.currentReincarnationCount = (window.currentReincarnationCount || 0) + 1;
+                const finalTitle = calculateTitle(state); const nextHeirloom = isDaily ? null : determineHeirloom(state);
+                if (!isDaily) window.currentReincarnationCount = (window.currentReincarnationCount || 0) + 1;
 
                 // v29: 棍棒は「この死亡で新規授与される前から所持していたか」を先に控える（新規授与直後の即時強化を防ぐ）
                 const clubBefore = (window.unlockedHeirlooms || []).find(h => h.id === 'hl_club') || null;
@@ -6133,27 +6506,33 @@ setTimeout(() => __startDraw(null), 5000);
                 
                 // 追加：称号の保存
                 if (!window.unlockedTitles) window.unlockedTitles = [];
-                window.__lastTitleNew = !window.unlockedTitles.includes(finalTitle);
+                window.__lastTitleNew = !isDaily && !window.unlockedTitles.includes(finalTitle);
                 if (window.__lastTitleNew) window.unlockedTitles.push(finalTitle);
 
                 // v52: 極・二つ名の判定（finalTitle確定後・最終ステータスで判定。saveMetaProgressで一緒に永続化される）
-                window.__lastKiwami = window.evaluateKiwami ? window.evaluateKiwami(state) : { earned: [], fresh: [] };
+                window.__lastKiwami = isDaily ? { earned: [], fresh: [] } : (window.evaluateKiwami ? window.evaluateKiwami(state) : { earned: [], fresh: [] });
 
                 saveMetaProgress();
 
-                try {
+                if (!isDaily) try {
                     const past = JSON.parse(localStorage.getItem('sengoku_past_lives') || '[]');
                     past.unshift({ playerName: state.playerName, age: state.age, className: state.classInfo ? state.classInfo.name : '不明', faction: state.faction ? state.faction.name : '不明', title: finalTitle, reason: reason, valor: state.valor, karma: state.karma, luck: state.luck, money: state.money, strategy: state.strategy, virtue: state.virtue, timestamp: Date.now(), chronology: state.chronology });
                     localStorage.setItem('sengoku_past_lives', JSON.stringify(past.slice(0, 30)));
                 } catch (e) {}
 
                 window.__pendingBoardRank = null;
-                if (typeof window.__saveDeathData === 'function') {
+                if (!isDaily && typeof window.__saveDeathData === 'function') {
                     const savePromise = window.__saveDeathData(state.age, state.classInfo ? state.classInfo.name : '', state.faction ? state.faction.name : '', finalTitle, reason, state, nextHeirloom);
                     // v39: 番付登録が完了してから、今回の記録の総合順位（相当）を算出する。取得できない場合は null のままにし、結果画面では順位表示を省略する
                     window.__pendingBoardRank = Promise.resolve(savePromise)
                         .then(() => (typeof window.__calcMyTotalRank === 'function') ? window.__calcMyTotalRank(state.playerName || '名無しの権兵衛', calculateLifeRank(state).score) : null)
                         .catch(() => null);
+                }
+
+                if (isDaily) {
+                    const dailySettle = (typeof window.__settleDailyChallenge === 'function') ? window.__settleDailyChallenge(finalTitle) : { reward: 0 };
+                    earnedMeisen = dailySettle.reward || 0;
+                    window.__saLastEarnedMeisen = earnedMeisen;
                 }
 
                 // v21: 死亡・大往生が確定しても結果画面へ自動遷移しない。最期のログの画面で止め、
@@ -6183,7 +6562,7 @@ setTimeout(() => __startDraw(null), 5000);
             const goNameEl = document.getElementById('go-player-name');
             if(goNameEl) goNameEl.innerText = state.playerName || '名無しの権兵衛';
 
-            document.getElementById('go-age').innerText = state.age; window.__raidRefreshButtons(); window.__raidAutoEnter(false); document.getElementById('go-class').innerText = state.classInfo ? state.classInfo.name : '--'; document.getElementById('go-faction').innerText = state.faction ? `[${state.faction.name}]` : ''; document.getElementById('go-title').innerText = title;
+            document.getElementById('go-age').innerText = state.age; window.__raidRefreshButtons(); if (!(state.flags && state.flags.isDailyChallenge)) window.__raidAutoEnter(false); document.getElementById('go-class').innerText = state.classInfo ? state.classInfo.name : '--'; document.getElementById('go-faction').innerText = state.faction ? `[${state.faction.name}]` : ''; document.getElementById('go-title').innerText = title;
             document.getElementById('go-valor').innerText = state.valor; document.getElementById('go-karma').innerText = state.karma; document.getElementById('go-luck').innerText = state.luck; document.getElementById('go-strategy').innerText = state.strategy; document.getElementById('go-virtue').innerText = state.virtue; document.getElementById('go-money').innerText = state.money; document.getElementById('go-reason').innerText = reason;
             const goLifeRank = calculateLifeRank(state);
             const goRankEl = document.getElementById('go-rank');
@@ -6233,7 +6612,7 @@ setTimeout(() => __startDraw(null), 5000);
             const premNameEl = document.getElementById('premium-player-name');
             if(premNameEl) premNameEl.innerText = state.playerName || '名無しの権兵衛';
 
-            document.getElementById('premium-title').innerText = title; window.__raidRefreshButtons(); window.__raidAutoEnter(true); document.getElementById('premium-age').innerText = state.age; document.getElementById('premium-class').innerText = state.classInfo ? state.classInfo.name : '--'; document.getElementById('premium-faction').innerText = state.faction ? `[${state.faction.name}]` : '';
+            document.getElementById('premium-title').innerText = title; window.__raidRefreshButtons(); if (!(state.flags && state.flags.isDailyChallenge)) window.__raidAutoEnter(true); document.getElementById('premium-age').innerText = state.age; document.getElementById('premium-class').innerText = state.classInfo ? state.classInfo.name : '--'; document.getElementById('premium-faction').innerText = state.faction ? `[${state.faction.name}]` : '';
             document.getElementById('premium-valor').innerText = state.valor; document.getElementById('premium-karma').innerText = state.karma; document.getElementById('premium-luck').innerText = state.luck; document.getElementById('premium-strategy').innerText = state.strategy; document.getElementById('premium-virtue').innerText = state.virtue; document.getElementById('premium-money').innerText = state.money;
             const premiumLifeRank = calculateLifeRank(state);
             const premiumRankEl = document.getElementById('premium-rank');
@@ -7658,7 +8037,29 @@ if (target) target.classList.remove('hidden');
       <p id="kawara-item-text" class="text-[11px] text-gray-300 leading-relaxed text-left"></p>
     </div>
     <p id="kawara-reward" class="text-[11px] text-purple-300 font-bold mb-4"></p>
+    <div class="border border-[#6B5A2E] bg-[#181410] rounded-sm p-3 mb-4">
+      <p class="text-[10px] text-[#CEB27A] font-bold tracking-widest mb-1">― 本日の瓦版チャレンジ ―</p>
+      <p id="daily-spec" class="text-sm font-bold text-gold mb-1"></p>
+      <p id="daily-mod-flavor" class="text-[11px] text-gray-300 leading-relaxed mb-2"></p>
+      <p id="daily-yesterday" class="hidden text-[11px] text-gray-400 mb-1"></p>
+      <p id="daily-status" class="text-[11px] text-gray-300 mb-1"></p>
+      <p id="daily-best" class="text-[11px] text-gray-300 mb-1"></p>
+      <p id="daily-gap" class="hidden text-[11px] text-purple-300 font-bold mb-2"></p>
+      <button id="daily-start-btn" type="button" onclick="window.startDailyChallengeEntry(event)" class="w-full bg-[#6B1717] hover:bg-[#8B0000] text-white border border-[#A32020] py-2.5 text-sm font-bold tracking-[0.2em] rounded-sm active:scale-95 transition-all disabled:opacity-40 disabled:pointer-events-none mb-2">⚔ 本日のチャレンジに挑む</button>
+      <button type="button" onclick="window.openDailyRank(event)" class="w-full bg-[#3A322A] hover:bg-[#4A4036] text-white border border-[#6B5A2E] py-2 text-xs font-bold tracking-[0.25em] rounded-sm active:scale-95 transition-all">本日の番付を見る</button>
+    </div>
     <button type="button" onclick="window.closeKawara(event)" class="w-full bg-[#3A322A] hover:bg-[#4A4036] text-white border border-[#6B5A2E] py-2.5 text-sm font-bold tracking-[0.25em] rounded-sm active:scale-95 transition-all">閉じる</button>
+  </div>
+</div>
+<div id="daily-rank-screen" class="hidden fixed inset-0 z-[195] bg-black/85 flex items-center justify-center p-4">
+  <div class="w-full max-w-sm border border-[#6B5A2E] bg-[#12100C] rounded-sm shadow-2xl p-5 text-center max-h-[85vh] overflow-y-auto">
+    <p class="text-[10px] text-gray-500 tracking-[0.3em] mb-1">― 日替わり番付 ―</p>
+    <h3 class="text-gold text-lg font-black tracking-[0.3em] mb-1">瓦版チャレンジ番付</h3>
+    <p id="daily-rank-date" class="text-[10px] text-gray-500 mb-1"></p>
+    <p id="daily-rank-spec" class="text-[11px] text-[#CEB27A] font-bold mb-3"></p>
+    <div id="daily-rank-list" class="text-left mb-3"></div>
+    <p id="daily-rank-me" class="text-[11px] text-purple-300 font-bold mb-4"></p>
+    <button type="button" onclick="window.closeDailyRank(event)" class="w-full bg-[#3A322A] hover:bg-[#4A4036] text-white border border-[#6B5A2E] py-2.5 text-sm font-bold tracking-[0.25em] rounded-sm active:scale-95 transition-all">閉じる</button>
   </div>
 </div>
 <div id="raid-thanks-screen" class="hidden fixed inset-0 z-[200] bg-black/85 flex items-center justify-center p-4">
