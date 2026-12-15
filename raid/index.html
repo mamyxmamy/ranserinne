@@ -387,7 +387,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-1 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 64.0</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 64.1</span></div>
             </div>
 
             <div class="hidden">
@@ -1131,7 +1131,8 @@ body.pc-on #ranking-screen { font-size: 15px; }
             if (!window.blessings || typeof window.blessings !== 'object' || Array.isArray(window.blessings)) window.blessings = {};
         } catch (e) {}
 
-        // v52: 今日の瓦版（デイリー）。その日初めて読むと特典を1日1回付与（冥銭+5／その日に始める人生は寿命限界+5・素寒貧を除く）
+        // v52: 今日の瓦版（デイリー）。v64.1: 読んだ印ボーナス（冥銭+5／寿命限界+5）は廃止し、瓦版はチャレンジの入口に一本化。
+        // 既存レコードの granted（v64以前に本日分を受け取り済み）はその日限り尊重し、遡って剥奪しない。
         window.__kawaraTodayStr = function() {
             const d = new Date();
             const m = ('0' + (d.getMonth() + 1)).slice(-2);
@@ -1149,7 +1150,12 @@ body.pc-on #ranking-screen { font-size: 15px; }
             const rec = window.__kawaraRecord();
             return !!(rec && rec.date === window.__kawaraTodayStr() && rec.granted);
         };
-        // 開始画面の寿命プレビュー用: 本日特典を受けていれば +5
+        // v64.1: 本日すでに瓦版を開いたか（ボーナス付与とは無関係の既読判定。自動表示やボタン表示に使う）
+        window.__kawaraReadToday = function() {
+            const rec = window.__kawaraRecord();
+            return !!(rec && rec.date === window.__kawaraTodayStr());
+        };
+        // 開始画面の寿命プレビュー用: v64以前に本日特典を受け取り済みの場合のみ +5（v64.1以降は新規付与なし）
         window.__kawaraDailyAge = function() { return window.__kawaraClaimedToday() ? 5 : 0; };
         window.KAWARA_WORDS = {
             spring: [
@@ -1187,30 +1193,25 @@ body.pc-on #ranking-screen { font-size: 15px; }
             const note = document.getElementById('kawara-btn-note');
             if (!note) return;
             const kbtn = document.getElementById('kawara-btn');
-            if (kbtn) kbtn.classList.toggle('kawara-slim', window.__kawaraClaimedToday());
-            note.innerText = window.__kawaraClaimedToday()
-                ? '受取済み'
-                : '本日の特典あり ― 読むと冥銭+5／本日始める人生は寿命限界+5';
+            if (kbtn) kbtn.classList.toggle('kawara-slim', window.__kawaraReadToday());
+            note.innerText = window.__kawaraReadToday()
+                ? '本日のお題はこちら ― 瓦版チャレンジ'
+                : '本日の瓦版チャレンジ ― 今日のお題が届いている';
         };
         window.openKawara = function(e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
             const content = window.__kawaraContent();
-            const firstToday = !window.__kawaraClaimedToday();
-            let rewardText;
-            if (firstToday) {
-                window.meisen = (window.meisen || 0) + 5;
-                try { localStorage.setItem('sengoku_daily_kawara', JSON.stringify({ date: window.__kawaraTodayStr(), granted: true })); } catch (err) {}
-                saveMetaProgress();
-                rewardText = '【読んだ印】冥銭 +5 ／ 本日始める人生は寿命限界 +5（素寒貧の人生を除く）';
-            } else {
-                rewardText = '本日の特典は受け取り済みです。寿命限界+5は、本日始める人生に有効です';
+            // v64.1: 読んだ印ボーナス（冥銭+5／寿命限界+5）は廃止。新規の付与は行わない。
+            // 既存レコード（v64以前に本日分を受け取り済み＝granted）は上書きせず、その日限り尊重する。
+            const rec = window.__kawaraRecord();
+            if (!rec || rec.date !== window.__kawaraTodayStr()) {
+                try { localStorage.setItem('sengoku_daily_kawara', JSON.stringify({ date: window.__kawaraTodayStr(), read: true })); } catch (err) {}
             }
             const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
             setText('kawara-date', window.__kawaraTodayStr());
             setText('kawara-word', content.word);
             setText('kawara-item-name', '家宝『' + content.itemName + '』');
             setText('kawara-item-text', content.itemText);
-            setText('kawara-reward', rewardText);
             const scr = document.getElementById('kawara-screen');
             if (scr) scr.classList.remove('hidden');
             if (typeof window.updateStartScreenUI === 'function') window.updateStartScreenUI();
@@ -6995,7 +6996,7 @@ setTimeout(() => __startDraw(null), 5000);
                 playerNameInput.value = savedName;
             }
             window.updateStartScreenUI();
-            setTimeout(function() { if (window.__kawaraClaimedToday && !window.__kawaraClaimedToday()) window.openKawara(); }, 1200);
+            setTimeout(function() { if (window.__kawaraReadToday && !window.__kawaraReadToday()) window.openKawara(); }, 1200);
         }
         
 
@@ -8027,17 +8028,13 @@ if (target) target.classList.remove('hidden');
     <p class="text-[10px] text-gray-500 tracking-[0.3em] mb-1">― 冥府瓦版 ―</p>
     <h3 class="text-gold text-xl font-black tracking-[0.3em] mb-1">今日の瓦版</h3>
     <p id="kawara-date" class="text-[10px] text-gray-500 mb-3"></p>
-    <div class="border-y border-[#3A322A] py-3 mb-3">
-      <p class="text-[10px] text-[#CEB27A] font-bold tracking-widest mb-1">輪廻子の一言</p>
-      <p id="kawara-word" class="text-sm text-gray-100 leading-relaxed"></p>
-    </div>
-    <div class="mb-3">
-      <p class="text-[10px] text-[#CEB27A] font-bold tracking-widest mb-1">今日の一文</p>
-      <p id="kawara-item-name" class="text-sm font-bold text-gold mb-1"></p>
-      <p id="kawara-item-text" class="text-[11px] text-gray-300 leading-relaxed text-left"></p>
-    </div>
-    <p id="kawara-reward" class="text-[11px] text-purple-300 font-bold mb-4"></p>
     <div class="border border-[#6B5A2E] bg-[#181410] rounded-sm p-3 mb-4">
+      <div class="border-b border-[#3A322A] pb-2 mb-2">
+        <p class="text-[10px] text-[#CEB27A] font-bold tracking-widest mb-0.5">輪廻子の一言</p>
+        <p id="kawara-word" class="text-[11px] text-gray-200 leading-relaxed mb-1.5"></p>
+        <p class="text-[10px] text-[#CEB27A] font-bold tracking-widest">今日の一文</p>
+        <p class="text-[11px] leading-relaxed"><span id="kawara-item-name" class="font-bold text-gold"></span> <span id="kawara-item-text" class="text-gray-300"></span></p>
+      </div>
       <p class="text-[10px] text-[#CEB27A] font-bold tracking-widest mb-1">― 本日の瓦版チャレンジ ―</p>
       <p id="daily-spec" class="text-sm font-bold text-gold mb-1"></p>
       <p id="daily-mod-flavor" class="text-[11px] text-gray-300 leading-relaxed mb-2"></p>
@@ -8366,7 +8363,7 @@ window.__guideFirstChain = function() { var c = window.__guideRinneCount(); if (
 window.__guideEligible = function(id) { return window.__guideFirstChain() && window.__guideSeenList().indexOf(id) < 0; };
 window.__guideShow = function(id) { var card = window.__GUIDE_CARDS[id]; if (!card) return; window.__guideCurrent = id; var k = document.getElementById('guide-kicker'); if (k) k.innerText = card.kicker; var t = document.getElementById('guide-title'); if (t) t.innerText = card.title; var b = document.getElementById('guide-body'); if (b) b.innerText = card.body; var m = document.getElementById('guide-screen'); if (m) m.classList.remove('hidden'); };
 window.__guideHide = function() { var m = document.getElementById('guide-screen'); if (m) m.classList.add('hidden'); window.__guideCurrent = null; };
-window.__guideReleaseGate = function() { if (!window.__guideGate) return; window.__guideGate = false; if (window.__guideCampaignDeferred) { window.__guideCampaignDeferred = false; try { window.__campaignRefresh(); } catch (e) {} } if (window.__guideKawaraDeferred) { window.__guideKawaraDeferred = false; setTimeout(function() { try { if (window.__kawaraClaimedToday && !window.__kawaraClaimedToday()) window.openKawara(); } catch (e) {} }, 400); } };
+window.__guideReleaseGate = function() { if (!window.__guideGate) return; window.__guideGate = false; if (window.__guideCampaignDeferred) { window.__guideCampaignDeferred = false; try { window.__campaignRefresh(); } catch (e) {} } if (window.__guideKawaraDeferred) { window.__guideKawaraDeferred = false; setTimeout(function() { try { if (window.__kawaraReadToday && !window.__kawaraReadToday()) window.openKawara(); } catch (e) {} }, 400); } };
 window.closeGuide = function(e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (window.__guideReplayQueue) { var next = window.__guideReplayQueue.shift(); if (next) { window.__guideShow(next); return; } window.__guideReplayQueue = null; window.__guideHide(); return; } var id = window.__guideCurrent; if (id) window.__guideMarkSeen(id); window.__guideHide(); if (id === 'g1') window.__guideReleaseGate(); };
 window.finishGuide = function(e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (window.__guideReplayQueue) { window.__guideReplayQueue = null; window.__guideHide(); return; } var wasG1 = (window.__guideCurrent === 'g1'); try { localStorage.setItem('sengoku_guide_seen', JSON.stringify(['g1', 'g2', 'g3', 'g4', 'g5'])); } catch (err) {} window.__guideHide(); if (wasG1) window.__guideReleaseGate(); };
 window.replayGuide = function(e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (typeof window.closeHelp === 'function') window.closeHelp(); window.__guideReplayQueue = ['g2', 'g3', 'g4', 'g5']; window.__guideShow('g1'); };
