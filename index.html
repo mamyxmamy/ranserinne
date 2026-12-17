@@ -387,7 +387,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-1 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 64.1</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 64.2</span></div>
             </div>
 
             <div class="hidden">
@@ -3944,11 +3944,11 @@ choices: [
 { text: '引き分けを申し出て、教えを乞う', condition: () => true, hint: '確実・武功と人徳上昇', effect: (s) => { routeAdvance(s, false); s.valor += 10; s.virtue += 5; return { hp: 0, log: '剣を収め、頭を下げた。剣豪はしばし黙し、やがて型の癖を一つだけ指摘して去った。その一言が、何十日もの稽古に値した。（武功 +10）'};}}
 ]},
 { id: 'route_valor_2', mode: ['normal'], weight: 150, condition: (s) => routeReady(s, 'valor', 2),
-title: '一騎打ち', text: '大合戦の最中、敵の総大将が馬を進め、一騎打ちを申し込んできた。両軍数万の視線が、二人の上に集まる。ここで勝てば、武名は諸国に響く。敗れれば――戦の帰趨さえ左右しかねない。',
+title: '御前の一戦', text: 'あなたの剣名は、ついに大名の耳にも届いた。催された御前果たし合い、相手は諸国に名高い強敵だった。大広間を埋めた諸家の武士たちの視線が、二人の上に集まる。ここで勝てば、武名は諸国に響く。敗れれば――その名は地に落ちるだろう。',
 choices: [
-{ text: '一騎打ちを受け、敵将と正面から斬り合う', condition: () => true, hint: '武功で判定・勝てば武名、敗れれば重傷', effect: (s) => { routeAdvance(s, false); if (critRoll('valor', Math.min(0.85, 0.4 + (s.valor || 0) * 0.004))) { s.valor += 15; recordChronology("大合戦の一騎打ちで敵将を討ち、武名を轟かせる"); return { money: 100, hp: 0, log: '敵将の馬印が、泥に倒れた。両軍にどよめきが走り、戦の流れは一気に味方へ傾いた。その一騎打ちは、諸国の語り草となった。（武功 +15）'};} s.deathCause = 'battle'; return { hp: -45, log: '敵将の槍に敗れ、味方に担ぎ出された。戦は続いたが、あなたの出番は終わった。'};}},
-{ text: '敵将の槍先をいなし、味方の盾として戦い抜く', condition: () => true, hint: '確実・人徳と武功上昇、負傷', effect: (s) => { routeAdvance(s, false); s.virtue += 10; s.valor += 5; return { hp: -20, log: '一騎打ちの華は譲り、崩れかける味方の前で盾となった。名は上がらなかったが、その背中を守られた兵たちは、後々まであなたを慕った。（人徳 +10）'};}},
-{ text: '一騎打ちの隙に、敵の本陣を突く', condition: () => true, hint: '武功で判定（低め）・成功で大功、失敗で重傷', effect: (s) => { routeAdvance(s, false); if (critRoll('valor', 0.3 + (s.valor || 0) * 0.004)) { s.valor += 15; s.karma += 5; return { money: 150, hp: 0, log: '一騎打ちの誘いを囮と見抜き、虚を突いて本陣を崩した。卑劣との声もあったが、戦は勝った者のものだ。（武功 +15）'};} s.deathCause = 'battle'; return { hp: -50, log: '本陣の守りは固く、深手を負って退いた。策と腕、どちらも半端だったと悟った。'};}}
+{ text: '勝負を受け、相手と正面から斬り合う', condition: () => true, hint: '武功で判定・勝てば武名、敗れれば重傷', effect: (s) => { routeAdvance(s, false); if (critRoll('valor', Math.min(0.85, 0.4 + (s.valor || 0) * 0.004))) { s.valor += 15; recordChronology("御前果たし合いで強敵を破り、武名を轟かせる"); return { money: 100, hp: 0, log: '打ち合いは一瞬だった。相手の太刀が届くより早く、あなたの刃が閃いた。静まり返る大広間に、やがて大きなざわめきが広がった。その一戦は、諸国の語り草となった。（武功 +15）'};} s.deathCause = 'battle'; return { hp: -45, log: '相手の槍に敗れ、担ぎ出された。勝負は終わったが、あなたの剣の道は、まだここからだった。'};}},
+{ text: '相手の猛攻をいなし、守りを固めて戦い抜く', condition: () => true, hint: '確実・人徳と武功上昇、負傷', effect: (s) => { routeAdvance(s, false); s.virtue += 10; s.valor += 5; return { hp: -20, log: '勝ち負けの華は譲り、相手の猛攻を全て受け止め、礼を尽くして剣を収めた。勝負にこそ敗れたが、その戦いぶりを見届けた武士たちは、後々まであなたを慕った。（人徳 +10）'};}},
+{ text: '勝負の隙に、不意を突いて勝ちを拾う', condition: () => true, hint: '武功で判定（低め）・成功で大功、失敗で重傷', effect: (s) => { routeAdvance(s, false); if (critRoll('valor', 0.3 + (s.valor || 0) * 0.004)) { s.valor += 15; s.karma += 5; return { money: 150, hp: 0, log: '作法を破る一撃は、相手の虚を突いた。卑劣との声も上がったが、勝負は勝った者のものだ。（武功 +15）'};} s.deathCause = 'battle'; return { hp: -50, log: '不意打ちは読まれ、深手を負って退いた。策と腕、どちらも半端だったと悟った。'};}}
 ]},
 { id: 'route_valor_3', mode: ['normal'], weight: 150, condition: (s) => routeReady(s, 'valor', 3),
 title: '守るもの', text: '果たし合いで倒した剣士の遺族が、あなたの元を訪ねてきた。恨みの言葉を吐くかと思えば、そうではなかった。行き場を失ったその子は、あなたの剣に憧れ、弟子入りを願っているという。強くなるほど、背負うものが増えていく。それが、剣の道の代償だった。',
