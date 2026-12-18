@@ -387,7 +387,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-1 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 64.2</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 64.3</span></div>
             </div>
 
             <div class="hidden">
@@ -2867,9 +2867,9 @@ return res;
                     { text: '使者を追い返す', condition: () => true, hint: '忠義', effect: (s) => { s.virtue += 15; return { hp: 0, log: '密使を毅然と追い返した。その忠誠心は主君の耳にも入った。' }; } }
                 ] },
             { id: 'encounter_nobunaga', mode: ['normal', 'battle'], weight: 15, condition: (s) => s.faction && s.faction.id === 'oda' && s.valor >= 20 && !s.flags.metNobunaga && !['bandit', 'ronin', 'sukanpin', 'daimyo'].includes(s.classInfo.id),
-                title: '【御前】魔王の眼差し', text: '静まり返った広間。上座には、狂気を纏った第六天魔王・織田信長が座している。「貴様、何のために戦う？」',
+                title: '【御前】魔王の眼差し', text: '御前に呼び出された。上座には、狂気を纏った第六天魔王・織田信長が座している。「貴様、何のために生きる？」',
                 choices: [
-                    { text: '「天下布武のため」と吠える', condition: () => true, hint: '武功・悪逆上昇', effect: (s) => { s.valor+=20; s.karma+=20; s.flags.metNobunaga = true; return { hp: 0, log: '信長は不敵に笑って去っていった。覇道へ付き従う覚悟が決まる。' }; } },
+                    { text: '「天下布武のため」と答える', condition: () => true, hint: '武功・悪逆上昇', effect: (s) => { s.valor+=20; s.karma+=20; s.flags.metNobunaga = true; return { hp: 0, log: '信長は不敵に笑って去っていった。覇道への共鳴が、胸に刻まれた。' }; } },
                     { text: '【知略40】不敵に返す', condition: (s) => s.strategy >= 40, hint: '銭獲得', effect: (s) => { s.strategy+=15; s.flags.metNobunaga = true; return { money: 100, hp: 0, log: '見事な返答に信長は大笑いし、褒美を下賜された。' }; } }
                 ] },
             { id: 'shuppon', mode: ['normal'], weight: 20, condition: (s) => (s.classInfo.id === 'bushou' || s.classInfo.id === 'ashigaru' || s.classInfo.id === 'ninja') && s.age >= 20 && !s.flags.shupponDeclined,
@@ -3406,10 +3406,10 @@ return res;
                     { text: '関所を閉じて封じ込める', condition: () => true, hint: '悪逆・知略上昇', effect: (s) => { s.karma += 5; s.strategy += 10; return { hp: 0, log: '冷徹な封じ込めだったが、被害の拡大は防いだ。' }; } }
                 ] },
             { id: 'daimyo_hostage', mode: ['normal'], weight: 20, condition: (s) => s.classInfo.id === 'daimyo',
-                title: '【人質】同盟の証', text: '隣国との同盟の証として、互いの嫡子を人質に差し出す申し出があった。家の未来を人質に取る話だ。',
+                title: '【人質】同盟の証', text: '隣国との同盟の証として、互いの近親を人質に差し出す申し出があった。家の未来を人質に取る話だ。',
                 choices: [
-                    { text: '嫡子を人質に出し、同盟を固める', condition: () => true, hint: '銭獲得・人徳減少', effect: (s) => { s.virtue -= 10; return { money: 200, hp: 0, log: '同盟は固まり、戦費の心配が減った。だが夜、嫡子の部屋の静けさが胸に痛い。' }; } },
-                    { text: '断固として断る', condition: () => true, hint: '武功上昇', effect: (s) => { s.valor += 10; return { hp: 0, log: '「我が子は渡さん」と言い切った。同盟は遠のいたが、家臣の士気は上がった。' }; } },
+                    { text: '近親を人質に出し、同盟を固める', condition: () => true, hint: '銭獲得・人徳減少', effect: (s) => { s.virtue -= 10; return { money: 200, hp: 0, log: '同盟は固まり、戦費の心配が減った。だが夜、人質に出した者の部屋の静けさが胸に痛い。' }; } },
+                    { text: '断固として断る', condition: () => true, hint: '武功上昇', effect: (s) => { s.valor += 10; return { hp: 0, log: '「我が身内は渡さん」と言い切った。同盟は遠のいたが、家臣の士気は上がった。' }; } },
                     { text: '【知略50】互いの人質交換に持ち込む', condition: (s) => s.strategy >= 50, hint: '知略上昇・年表', effect: (s) => { s.strategy += 15; recordChronology("人質交換で対等な同盟を結ぶ"); return { hp: 0, log: '一方的な人質を、対等な交換に変えた。外交の妙手と評判になった。' }; } }
                 ] },
             { id: 'daimyo_era', mode: ['normal'], weight: 20, condition: (s) => s.classInfo.id === 'daimyo',
@@ -3420,14 +3420,14 @@ return res;
                     { text: '混乱に乗じて版図を広げる', condition: () => true, hint: '悪逆上昇・武功で判定', effect: (s) => { s.karma += 20; if (critRoll('valor', Math.min(0.9, 0.4 + (s.valor * 0.004)))) { s.valor += 20; return { money: 150, hp: 0, log: '混乱の中で隣領の一部を併せた。攻め時を見抜く目が実を結んだ。' }; } return { hp: -20, log: '出兵は裏目に出た。兵も金も失い、静けさだけが戻った。' }; } }
                 ] },
             { id: 'ashigaru_credit', mode: ['normal'], weight: 20, condition: (s) => s.classInfo.id === 'ashigaru',
-                title: '【陣中】手柄の横取り', text: '合戦で討ち取ったはずの敵の首を、組頭が自分の手柄として報告してしまった。恩賞は目前で他人へ渡ろうとしている。',
+                title: '手柄の横取り', text: '先の合戦で討ち取ったはずの敵の首を、組頭が自分の手柄として報告してしまった。恩賞は目前で他人へ渡ろうとしている。',
                 choices: [
                     { text: '自分の手柄だと、声を上げて主張する', condition: () => true, hint: '武功上昇・人徳減少', effect: (s) => { s.valor += 20; s.virtue -= 10; return { hp: 0, log: '首実検の場で堂々と主張し、手柄を取り戻した。だが組頭との溝は、深く残った。'};}},
                     { text: '手柄を譲り、組頭の覚えを良くする', condition: () => true, hint: '人徳で判定・人徳・銭獲得', effect: (s) => { if (critRoll('virtue', Math.min(0.95, 0.3 + (s.virtue * 0.007)))) { s.virtue += 20; return { money: 30, hp: 0, log: '手柄は譲った。だが組頭は借りを忘れず、後日こっそりと礼の銭を握らせてきた。出世の道は、意外なところに開ける。'}; } s.virtue += 10; return { hp: 0, log: '手柄を譲ったが、組頭はそれを当然と受け取り、礼の言葉すらなかった。情けは残ったが、懐は温まらなかった。'}; } },
                     { text: '証人を集め、事実を明らかにする', condition: () => true, hint: '知略・武功上昇', effect: (s) => { s.strategy += 15; s.valor += 10; return { hp: 0, log: '共に戦った兵たちを証人に立てた。事実は明らかとなり、手柄も恩賞も正しく戻ってきた。'};}}
             ]},
             { id: 'ashigaru_appeal', mode: ['normal'], weight: 20, condition: (s) => s.classInfo.id === 'ashigaru',
-                title: '【陣中】恩賞の直訴', text: '度重なる戦働きにもかかわらず、恩賞の沙汰が一向にない。このままでは、命を懸けた日々が報われないままだ。',
+                title: '恩賞の直訴', text: 'これまでの戦働きにもかかわらず、恩賞の沙汰が一向にない。このままでは、命を懸けた日々が報われないままだ。',
                 choices: [
                     { text: '主君への目通りを願い出て、直訴する', condition: () => true, hint: '運で判定', effect: (s) => {
                             if (critRoll('luck', 0.4 + (s.luck * 0.003))) { s.valor += 10; recordChronology("恩賞の直訴が認められ、名が知られる"); return { money: 150, hp: 0, log: '直訴は聞き届けられた！思わぬ厚い恩賞と共に、主君に名を覚えられる栄誉まで得た。'};}
@@ -3735,7 +3735,7 @@ logFail: (g, l) => '襲撃の刃に傷を負い、荷の一部を奪われた。
                     { text: '分不相応だと優しく諭して帰す', condition: () => true, hint: '人徳・運上昇', effect: (s) => { s.flags.petition=true; s.luck+=20; s.virtue+=10; return { hp: 0, log: '野心を捨てたその無欲な姿に、民衆はあなたを生き神としてさらに深く崇拝した。' }; } }
                 ] },
             { id: 'wandering_swordsman', mode: ['normal', 'battle'], weight: 20, condition: (s) => s.valor >= 60 && !s.flags.metSwordsman,
-                title: '【邂逅】流れの剣豪', text: '街道で、異様なまでの剣気を放つ流れの剣豪と行き会った。互いの実力を見抜いた者同士、言葉より先に視線が交錯する。',
+                title: '【邂逅】流れの剣豪', text: '異様なまでの剣気を放つ流れの剣豪と行き会った。互いの実力を見抜いた者同士、言葉より先に視線が交錯する。',
                 choices: [
                     { text: '果たし合いを申し込む', condition: () => true, hint: '勝てば武功大幅上昇・負ければ重傷', effect: (s) => {
                         s.flags.metSwordsman = true;
@@ -3771,12 +3771,12 @@ logFail: (g, l) => '襲撃の刃に傷を負い、荷の一部を奪われた。
             { id: 'sekigahara', mode: ['normal', 'battle'], weight: 5, condition: (s) => s.age >= 45 && !s.flags.sekigahara,
                 title: '【決戦】関ヶ原の戦い', text: '天下分け目の大決戦が始まった。東軍か、西軍か。諸将の寝返り一つで勝敗が決する、まさに時代の転換点である。',
                 choices: [
-                    { text: '【知略40】勝ち馬を見極めて味方する', condition: (s) => s.strategy >= 40, hint: '大金・知略上昇', effect: (s) => {
+                    { text: '【知略40】勝ち馬を見極め、勝者側に取り入る', condition: (s) => s.strategy >= 40, hint: '大金・知略上昇', effect: (s) => {
                         s.flags.sekigahara = true;
-                        if (critRoll('strategy', 0.6 + (s.strategy * 0.003))) { s.strategy += 20; recordChronology("関ヶ原で勝ち馬を見極め、新時代の勝者となる"); return { money: 300, hp: 0, log: '寝返りの時機を完璧に見極め、新たな覇者の陣営で大きな地歩を築いた！' }; }
-                        else { s.deathCause = 'battle'; return { hp: -30, log: '読みが外れた！敗軍の将として追討を受け、深い傷を負いながら落ち延びた。' }; }
+                        if (critRoll('strategy', 0.6 + (s.strategy * 0.003))) { s.strategy += 20; recordChronology("関ヶ原で勝ち馬を見極め、新時代の勝者となる"); return { money: 300, hp: 0, log: '勝敗の行方を完璧に見極め、新たな覇者に取り入り、大きな地歩を築いた！' }; }
+                        else { s.deathCause = 'battle'; return { hp: -30, log: '読みが外れた！敗れた側に付いた者として追討を受け、深い傷を負いながら落ち延びた。' }; }
                     } },
-                    { text: 'あえて劣勢の義に殉じる', condition: () => true, hint: '人徳上昇・負傷', effect: (s) => { s.flags.sekigahara = true; s.virtue += 30; recordChronology("関ヶ原で義に殉じ、その名を後世に残す"); return { hp: -20, log: '勝敗の見えた戦でも旗を降ろさなかった。その忠義と意地は、敵味方を超えて語り継がれる。' }; } },
+                    { text: 'あえて劣勢の義に殉じる', condition: () => true, hint: '人徳上昇・負傷', effect: (s) => { s.flags.sekigahara = true; s.virtue += 30; recordChronology("関ヶ原で義に殉じ、その名を後世に残す"); return { hp: -20, log: '勝敗の見えた戦でも、劣勢の側を見捨てなかった。その義理と意地は、敵味方を超えて語り継がれる。' }; } },
                     { text: '日和見を決め込み、一切動かない', condition: () => true, hint: '無事・人徳低下', effect: (s) => { s.flags.sekigahara = true; s.virtue -= 10; return { hp: 0, log: 'どちらの軍にも付かず嵐の過ぎるのを待った。命は助かったが、「日和見」の汚名は生涯ついて回る。' }; } }
                 ] }
         ];
@@ -3909,10 +3909,10 @@ choices: [
 { text: '他人の勝負を眺め、胴元の癖を見抜く', condition: () => true, hint: '知略上昇', effect: (s) => { routeAdvance(s, false); s.strategy += 15; s.luck += 5; return { hp: 0, log: '賽の転がし方、目の止め方。胴元の癖を半分ほど読み切った。運だけに頼らない勝ち方もあると知った。（知略 +15）'};}}
 ]},
 { id: 'route_luck_2', mode: ['normal'], weight: 150, condition: (s) => routeReady(s, 'luck', 2),
-title: '奇跡の生還', text: '合戦の帰り、夜通しの雨で川が増水し、渡し場で仲間と共に孤立した。流木に掴まったあなただけが、なぜか岸へ打ち上げられた。だが川下からは、仲間の名を呼ぶ声が、やがて聞こえなくなった。助かった理由は、腕でも知恵でもない。運――ただ、それだけだった。',
+title: '奇跡の生還', text: '旅の帰り、夜通しの雨で川が増水し、渡し場で道連れと共に孤立した。流木に掴まったあなただけが、なぜか岸へ打ち上げられた。だが川下からは、道連れの名を呼ぶ声が、やがて聞こえなくなった。助かった理由は、腕でも知恵でもない。運――ただ、それだけだった。',
 choices: [
 { text: '流木にしがみつき、運に身を任せる', condition: () => true, hint: '運で判定・成功で運上昇、失敗で重傷', effect: (s) => { routeAdvance(s, false); if (critRoll('luck', Math.min(0.85, 0.4 + (s.luck || 0) * 0.004))) { s.luck += 15; return { hp: 0, log: '激流に揉まれながらも、体は岩の窪みに収まっていた。岸に上がって空を見た。また助かった。それだけのことだ。（運 +15）'};} return { hp: -35, log: '流木から手が離れ、岩に体を打ちつけた。九死に一生を得たが、傷は深かった。'};}},
-{ text: '仲間を一人でも多く引き上げようとする', condition: () => true, hint: '人徳上昇・負傷', effect: (s) => { routeAdvance(s, false); s.virtue += 15; s.luck += 5; recordChronology("増水した川で仲間を引き上げ、共に生還する"); return { hp: -20, log: '流されかける仲間の腕を掴み、岸へ引き上げた。全員は救えなかった。それでも、救えた命の分だけ、胸の重さは軽くなった。（人徳 +15）'};}},
+{ text: '道連れを一人でも多く引き上げようとする', condition: () => true, hint: '人徳上昇・負傷', effect: (s) => { routeAdvance(s, false); s.virtue += 15; s.luck += 5; recordChronology("増水した川で道連れを引き上げ、共に生還する"); return { hp: -20, log: '流されかける道連れの腕を掴み、岸へ引き上げた。全員は救えなかった。それでも、救えた命の分だけ、胸の重さは軽くなった。（人徳 +15）'};}},
 { text: '流された荷の中から、値のある物だけ拾う', condition: () => true, hint: '悪逆上昇・銭獲得', effect: (s) => { routeAdvance(s, false); s.karma += 10; s.luck += 5; return { money: 100, hp: 0, log: '岸に流れ着いた荷から、濡れていない金物だけを拾った。死に損なった者の荷だ。だが、拾わなければ川が持っていく。（悪逆 +10）'};}}
 ]},
 { id: 'route_luck_3', mode: ['normal'], weight: 150, condition: (s) => routeReady(s, 'luck', 3),
@@ -7220,8 +7220,8 @@ try {
 if (!window.firebase || !firebase.firestore) { window.__raidRankError = 'no-firebase'; return null; }
 const db = firebase.firestore();
 const logsRef = db.collection('artifacts').doc('sengoku-life-app').collection('raid_event_logs');
-const snap = await raidWithTimeout(logsRef.orderBy('timestamp', 'desc').limit(1000).get(), 6000);
 const runId = window.__raidCurrentConfig().runId;
+const snap = await raidWithTimeout(logsRef.where('runId', '==', runId).get(), 8000);
 const docs = [];
 snap.forEach(function(doc) { const d = doc.data(); if (d && d.runId === runId) docs.push(d); });
 return window.__raidAggregateRank(docs);
@@ -7268,7 +7268,7 @@ if (!rows.length) { listEl.innerHTML = applyNote + '<p class="text-center text-g
 const myPid = (typeof window.__myPlayerId === 'function') ? window.__myPlayerId() : '';
 const esc = function(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
 let html = '';
-rows.slice(0, 30).forEach(function(r, i) {
+rows.forEach(function(r, i) {
 const mine = (myPid && r.pid && r.pid === myPid);
 html += '<div class="flex items-center gap-2 py-2 border-b border-[#3A322A]/70' + (mine ? ' bg-purple-950/40' : '') + '">'
 + '<span class="w-8 text-center font-black ' + (i === 0 ? 'text-gold text-lg' : 'text-gray-300') + '">' + (i + 1) + '</span>'
