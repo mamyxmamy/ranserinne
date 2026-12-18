@@ -31,7 +31,9 @@
   let roomCode = null;
   let hostFlag = false;
   let intentSeq = 0; // intent の送信者連番（cseq）
-  const unsubs = { room: null, players: null, state: null, intents: null };
+  // 購読チャンネルごとの状態（リスナーエラー時のバックオフ再購読を含む）
+  const channels = {}; // channel -> { off, retryTimer, attempt, live }
+  const RESUB_DELAYS = [2000, 5000, 10000]; // 再購読の間隔（段階式。以後は 10s で頭打ち）
 
   function netError(code, message) {
     const e = new Error(message);
@@ -136,13 +138,23 @@
     hostFlag = !!asHost;
     intentSeq = 0;
   }
-  function clearSubscriptions() {
-    for (const key of Object.keys(unsubs)) {
-      if (unsubs[key]) {
-        try { unsubs[key](); } catch (e) { /* noop */ }
-        unsubs[key] = null;
-      }
+  // チャンネルの購読を止める（再購読タイマーも畳む）
+  function stopChannel(channel) {
+    const st = channels[channel];
+    if (!st) return;
+    st.live = false;
+    if (st.retryTimer) {
+      clearTimeout(st.retryTimer);
+      st.retryTimer = 0;
     }
+    if (st.off) {
+      try { st.off(); } catch (e) { /* noop */ }
+      st.off = null;
+    }
+    delete channels[channel];
+  }
+  function clearSubscriptions() {
+    for (const key of Object.keys(channels)) stopChannel(key);
   }
 
   // ルーム作成：6桁コードを引き、衝突したら引き直す。ルーム本体と自分の players を作る。
@@ -284,64 +296,98 @@
   }
 
   // 購読の共通処理：チャンネルごとに1本だけ生かし、張り替え時は前を解除する。
-  function subscribe(channel, factory) {
-    if (unsubs[channel]) {
-      try { unsubs[channel](); } catch (e) { /* noop */ }
-      unsubs[channel] = null;
-    }
+  // リスナーエラー時はコールバックへ偽データを渡さず（「データが無い」との混同を
+  // 防ぐ。特に onRoom の null は「部屋消滅」と解釈されるため致命的）、購読自体を
+  // 張り直す。再購読の間隔は 2s→5s→10s の段階式で、正常なスナップショットが
+  // 届くたびに段階をリセットする。attach(onData, onError) は onSnapshot の購読解除
+  // 関数を返す。
+  function subscribe(channel, attach) {
+    stopChannel(channel);
     if (!db || !roomCode) return function () {};
-    const off = factory();
-    unsubs[channel] = off;
-    return function unsubscribe() {
-      if (unsubs[channel] === off) {
-        try { off(); } catch (e) { /* noop */ }
-        unsubs[channel] = null;
+    const st = { off: null, retryTimer: 0, attempt: 0, live: true };
+    channels[channel] = st;
+    const start = () => {
+      if (!st.live) return;
+      try {
+        st.off = attach(
+          () => { st.attempt = 0; }, // 正常受信でバックオフ段階を戻す
+          onError
+        ) || null;
+      } catch (e) {
+        onError(e);
       }
+    };
+    const onError = (err) => {
+      if (!st.live) return;
+      console.warn("[Net] " + channel + " listener error; will resubscribe:", err);
+      if (st.off) {
+        try { st.off(); } catch (e) { /* noop */ }
+        st.off = null;
+      }
+      if (st.retryTimer) return;
+      const delay = RESUB_DELAYS[Math.min(st.attempt, RESUB_DELAYS.length - 1)];
+      st.attempt += 1;
+      st.retryTimer = setTimeout(() => {
+        st.retryTimer = 0;
+        if (!st.live || !db || !roomCode) return;
+        start();
+      }, delay);
+    };
+    start();
+    return function unsubscribe() {
+      if (channels[channel] === st) stopChannel(channel);
     };
   }
 
   // ルーム本体の購読：cb(room | null)。解散（削除）されたら null が来る。
+  // null は「スナップショットが実際に届いて !exists のとき」だけに限る。
+  // リスナーエラー時は cb を呼ばず再購読する（回線エラーと部屋消滅を混同しない）。
   function onRoom(cb) {
-    return subscribe("room", () =>
+    return subscribe("room", (onData, onError) =>
       roomRef().onSnapshot(
-        (snap) => cb(snap.exists ? Object.assign({ code: roomCode }, snap.data()) : null),
-        (err) => { console.warn("[Net] onRoom error:", err); cb(null); }
+        (snap) => { onData(); cb(snap.exists ? Object.assign({ code: roomCode }, snap.data()) : null); },
+        onError
       ));
   }
 
   // 参加者一覧の購読：cb([{ playerId, name, characterId, isHost, ready, conn, ... }])
+  // リスナーエラー時は cb([]) のような偽データを渡さず再購読する。
   function onPlayers(cb) {
-    return subscribe("players", () =>
+    return subscribe("players", (onData, onError) =>
       playersRef().orderBy("joinedAt", "asc").onSnapshot(
         (qs) => {
+          onData();
           const list = [];
           qs.forEach((d) => list.push(Object.assign({ playerId: d.id }, d.data())));
           cb(list);
         },
-        (err) => { console.warn("[Net] onPlayers error:", err); cb([]); }
+        onError
       ));
   }
 
   // スナップショットの購読：cb(snapshot | null)
+  // null は実スナップショットの !exists のときだけ。エラー時は再購読する。
   function onState(cb) {
-    return subscribe("state", () =>
+    return subscribe("state", (onData, onError) =>
       roomRef().collection("state").doc("current").onSnapshot(
-        (snap) => cb(snap.exists ? snap.data() : null),
-        (err) => { console.warn("[Net] onState error:", err); cb(null); }
+        (snap) => { onData(); cb(snap.exists ? snap.data() : null); },
+        onError
       ));
   }
 
   // intent の購読（ホスト用。ルール上、読めるのはホストのみ）：
   // cb([{ id, playerId, cseq, type, payload, at }]) を到着順で渡す。
+  // リスナーエラー時は cb([]) のような偽データを渡さず再購読する。
   function onIntents(cb) {
-    return subscribe("intents", () =>
+    return subscribe("intents", (onData, onError) =>
       roomRef().collection("intents").orderBy("at", "asc").onSnapshot(
         (qs) => {
+          onData();
           const list = [];
           qs.forEach((d) => list.push(Object.assign({ id: d.id }, d.data())));
           cb(list);
         },
-        (err) => { console.warn("[Net] onIntents error:", err); cb([]); }
+        onError
       ));
   }
 

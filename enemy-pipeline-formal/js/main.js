@@ -7100,6 +7100,9 @@ if (ui.lobbyClose) ui.lobbyClose.addEventListener("click", async () => {
 //   conn:"offline"）と、切断の表示だけを行う（自動防衛・ホスト移行は作らない）。
 //   再入室は最新スナップショットの再描画のみで成立する。ホストのルーム解散を
 //   ゲストが検知したら「ホストが切断されました」と表示してロビーへ戻す。
+//   堅牢化（v36）: リスナーエラーは net.js 側で再購読され偽データは来ない。
+//   ゲストのホスト途絶判定はホストの lastSeen ベース（閾値75秒）に変更し、
+//   部屋消滅の判定はルーム確認済みの null だけに限定した。
 // ============================================================
 const mpSession = {
   active: false, // MPラン中（ホスト／ゲスト共通）
@@ -7126,8 +7129,9 @@ const mpSession = {
   guestDeck: [], // ゲスト: セーフハウスの切断モーダル用に控えた自分のデッキ
   // ---- 単位3-6: 接続維持 ----
   connDown: new Set(), // 途絶を通知済みの playerId（復帰で外す）
-  stateUpdatedAtMs: 0, // ゲスト: 直近スナップショットの updatedAt（ms）
+  stateUpdatedAtMs: 0, // ゲスト: 直近スナップショットの updatedAt（ms。ホスト途絶判定のフォールバック用）
   hostStaleWarned: false, // ゲスト: ホスト途絶の表示中フラグ
+  roomSeen: false, // ゲスト: ルーム本体を一度でも確認したか（未確認の null で部屋消滅と誤判定しない）
 };
 window.MPSyncLog = mpSession.logBuffer;
 
@@ -7223,6 +7227,7 @@ window.MPOnLobbyStart = mpHostStartRun;
 // ---- 単位3-3: ゲスト側の合流 ----
 function mpGuestJoinRun(room) {
   if (mpSession.active || !window.Net || Net.isHost()) return;
+  mpSession.roomSeen = true; // 合流時点でルーム本体の存在は確認済み（ロビー購読経由）
   const myDoc = mpLobby.players.find((p) => p.playerId === Net.uid());
   const characterId = myDoc && Battle.CHARACTERS[myDoc.characterId] ? myDoc.characterId : "vessel07";
   mpSession.active = true;
@@ -7256,12 +7261,25 @@ function mpGuestJoinRun(room) {
   route = null;
   resetTutorialState();
   closeLobby();
-  Net.onState((snap) => { mpGuestOnSnapshot(snap); });
+  // 適用中の例外がリスナー処理全体を巻き込んで同期が静かに止まらないよう、
+  // ここで捕捉して console と画面に痕跡を残す。スナップショットは全量形式なので、
+  // 失敗した回の適用が欠けても次のスナップショット（seq が進んだ全量）で復旧する。
+  Net.onState((snap) => {
+    try {
+      mpGuestOnSnapshot(snap);
+    } catch (e) {
+      console.error("[MP] guest snapshot apply failed:", e);
+      ui.note.textContent = "通信データの適用でエラーが発生しました（次の更新で復旧します）";
+    }
+  });
   // 単位3-6: 参加者ドキュメントの購読（表示名・接続状態）と、ホスト解散の検知。
   // ロビー側の onRoom はラン開始後は不活性になるため、ここでラン用に張り替える
   Net.onPlayers((list) => { mpOnPlayersUpdate(list); });
   Net.onRoom((room) => {
-    if (!room && mpSession.active && !mpSession.isHost) mpGuestOnRoomGone();
+    if (room) mpSession.roomSeen = true;
+    // 部屋消滅の判定は「一度でもルームを確認した後」の null だけに限る
+    // （購読の張り直し直後など、未確認の null で誤ってロビーへ戻さない）
+    if (!room && mpSession.roomSeen && mpSession.active && !mpSession.isHost) mpGuestOnRoomGone();
   });
   mpStartConnWatch();
   // MP-GUEST-FIX 課題1: ゲストは起動（BOOT）フローを通らないため、画面の CRT 展開
@@ -7309,6 +7327,24 @@ function mpBuildRunView() {
   };
 }
 
+// ---- publish の合体＋スロットル（v36 堅牢化 F／G） ----
+// 戦闘開始〜戦闘中は publish が短時間に集中し、単一ドキュメントへの書き込み競合・
+// 遅延でゲスト側の受信が止まる疑いがあったため、以下に集約する：
+// ・連続呼び出しは最新のスナップショット1回に合体し、書き込みは最大で
+//   MP_PUBLISH_MIN_INTERVAL_MS に1回まで（seq は呼び出しごとに単調増加し、
+//   ゲストは最新 seq のみ適用するため、途中の合体落ちは順序を壊さない）。
+// ・フェイズ遷移（戦闘開始・終了・報酬・クリア等）の publish は遅延させず即時 flush。
+// ・書き込みは直列化し、writeState が失敗したら最新スナップショットで1回だけ
+//   再試行する。それでも失敗したらホスト画面に通信エラーを表示する（無言で固めない）。
+const MP_PUBLISH_MIN_INTERVAL_MS = 750;
+const mpPublishState = {
+  pending: null, // 未送信の最新スナップショット
+  timer: 0, // 合体用タイマー
+  lastFlushAt: 0, // 直近の書き込み開始時刻
+  lastPhase: "", // 直近に flush したフェイズ
+  flushing: false, // 書き込み中（直列化）
+};
+
 function mpPublish() {
   if (!mpSession.active || !mpSession.isHost || !window.Net) return;
   mpSession.seq += 1;
@@ -7323,8 +7359,62 @@ function mpPublish() {
     safehouse: session.phase === "safehouse" ? mpBuildSafehouseView() : null,
     log: mpSession.logBuffer.slice(-30),
   };
-  Net.writeState(snapshot).catch((e) => { console.warn("[MP] writeState failed:", e); });
-  Net.updateRoom({ seq: mpSession.seq }).catch(() => { /* noop */ });
+  mpPublishState.pending = snapshot;
+  mpKickPublishFlush();
+}
+
+// pending があれば、フェイズ遷移なら即時、それ以外は最小間隔を空けて flush する
+function mpKickPublishFlush() {
+  const pending = mpPublishState.pending;
+  if (!pending || mpPublishState.flushing) return;
+  if (pending.phase !== mpPublishState.lastPhase) { mpFlushPublish(); return; }
+  const wait = MP_PUBLISH_MIN_INTERVAL_MS - (Date.now() - mpPublishState.lastFlushAt);
+  if (wait <= 0) { mpFlushPublish(); return; }
+  if (!mpPublishState.timer) {
+    mpPublishState.timer = window.setTimeout(() => {
+      mpPublishState.timer = 0;
+      mpFlushPublish();
+    }, wait);
+  }
+}
+
+function mpFlushPublish() {
+  if (mpPublishState.timer) {
+    window.clearTimeout(mpPublishState.timer);
+    mpPublishState.timer = 0;
+  }
+  const snapshot = mpPublishState.pending;
+  if (!snapshot || mpPublishState.flushing) return;
+  mpPublishState.pending = null;
+  mpPublishState.flushing = true;
+  mpPublishState.lastFlushAt = Date.now();
+  mpPublishState.lastPhase = snapshot.phase;
+  Net.updateRoom({ seq: snapshot.seq }).catch(() => { /* noop */ });
+  const finish = (err) => {
+    mpPublishState.flushing = false;
+    if (err) {
+      // 再試行でも送れなかった：無言で固まらせず、ホスト画面に痕跡を残す
+      console.warn("[MP] writeState failed after retry:", err);
+      pushLog("通信エラー  作戦状態の送信に失敗した");
+      ui.note.textContent = "通信エラー：作戦状態の送信に失敗しました（回線を確認してください）";
+    }
+    // 書き込み中に新しい publish が積まれていたら、規則どおり続けて送る
+    mpKickPublishFlush();
+  };
+  const attempt = (snap, isRetry) => {
+    Net.writeState(snap).then(
+      () => finish(null),
+      (e) => {
+        console.warn("[MP] writeState failed:", e);
+        if (isRetry) { finish(e); return; }
+        // 最新スナップショット（書き込み中に積まれた pending があればそれ）で1回だけ再試行
+        const latest = mpPublishState.pending || snap;
+        if (mpPublishState.pending === latest) mpPublishState.pending = null;
+        attempt(latest, true);
+      }
+    );
+  };
+  attempt(snapshot, false);
 }
 
 // 単位3-5: イベント等の戦闘外でホストの run（＝ホスト素体の鏡＋共有レリック）へ
@@ -8191,7 +8281,8 @@ function mpGuestOnSnapshot(snap) {
   mpSession.seq = snap.seq;
   mpSession.guestLock = false;
   session.busy = false;
-  // 単位3-6: ホスト途絶の判定用にスナップショットの更新時刻を控える
+  // 単位3-6: スナップショットの更新時刻を控える（ホスト途絶判定はホストの
+  // lastSeen が本命で、これは lastSeen が取れない場合のフォールバック用）
   const snapMs = mpTsMs(snap.updatedAt);
   if (snapMs > mpSession.stateUpdatedAtMs) {
     mpSession.stateUpdatedAtMs = snapMs;
@@ -8267,6 +8358,16 @@ window.addEventListener("pagehide", () => {
   }
 });
 
+// 可視に戻った瞬間に即時ハートビートを1回打つ。バックグラウンドでタイマーが
+// 抑制され lastSeen が古く見えている間、相手側には途絶と映るため、次の定期
+// ハートビートを待たずに誤検知を解消する。
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (window.Net && Net.roomCode()) {
+    Net.updateMyPlayer({ conn: "online" }).catch(() => { /* noop */ });
+  }
+});
+
 // ラン中の参加者ドキュメント更新（ロビー側の控えと同期層の控えを両方最新に保つ）
 function mpOnPlayersUpdate(list) {
   if (!Array.isArray(list)) return;
@@ -8293,13 +8394,16 @@ function mpStopConnWatch() {
 }
 
 // 切断の検知は「表示」だけに留める（自動防衛・進行の確定は作らない。計画 §3-6／§4）
+// 閾値はハートビート15秒×5回分＝75秒。スマホのタイマー抑制（画面ロック・アプリ
+// 切替）で 45秒は容易に超えてしまうため緩和した。
+const MP_CONN_STALE_MS = 75000;
 function mpConnWatchTick() {
   if (!mpSession.active || !window.Net) return;
   const now = Date.now();
   for (const doc of mpSession.players) {
     if (!doc || doc.playerId === Net.uid()) continue;
     const seenMs = mpTsMs(doc.lastSeen);
-    const offline = doc.conn === "offline" || (seenMs > 0 && now - seenMs > 45000);
+    const offline = doc.conn === "offline" || (seenMs > 0 && now - seenMs > MP_CONN_STALE_MS);
     const known = mpSession.connDown.has(doc.playerId);
     if (offline && !known) {
       mpSession.connDown.add(doc.playerId);
@@ -8317,12 +8421,22 @@ function mpConnWatchTick() {
       }
     }
   }
-  // ゲスト側: スナップショットの updatedAt が45秒以上止まったらホスト途絶を表示する
-  if (!mpSession.isHost && mpSession.stateUpdatedAtMs > 0) {
-    const stale = now - mpSession.stateUpdatedAtMs > 45000;
+  // ゲスト側: ホスト途絶の判定は、ホストの players ドキュメントの lastSeen で行う
+  // （ハートビートで15秒間隔に常に更新される）。state の updatedAt はホストが
+  // 状態変化時にしか publish しないため、プレイヤーが考えているだけの時間でも
+  // 停滞してしまい誤警告になる。lastSeen が取れない場合のみ updatedAt に格下げする。
+  if (!mpSession.isHost) {
+    const hostDoc = mpSession.players.find((p) => p && p.isHost)
+      || mpSession.players.find((p) => p && p.playerId !== Net.uid());
+    const hostSeenMs = hostDoc ? mpTsMs(hostDoc.lastSeen) : 0;
+    let stale = false;
+    if (hostSeenMs > 0) stale = now - hostSeenMs > MP_CONN_STALE_MS;
+    else if (mpSession.stateUpdatedAtMs > 0) stale = now - mpSession.stateUpdatedAtMs > MP_CONN_STALE_MS;
     if (stale && !mpSession.hostStaleWarned) {
       mpSession.hostStaleWarned = true;
       ui.note.textContent = "ホストとの通信が途絶えた可能性があります";
+    } else if (!stale) {
+      mpSession.hostStaleWarned = false;
     }
   }
 }
@@ -8364,6 +8478,14 @@ function mpReset() {
   const wasStarted = mpSession.started;
   mpStopHeartbeat();
   mpStopConnWatch();
+  // publish の合体状態も畳む（未送信スナップショットとタイマーを残さない）
+  if (mpPublishState.timer) {
+    window.clearTimeout(mpPublishState.timer);
+    mpPublishState.timer = 0;
+  }
+  mpPublishState.pending = null;
+  mpPublishState.lastPhase = "";
+  mpPublishState.lastFlushAt = 0;
   if (wasStarted && window.Net && Net.roomCode()) {
     Net.leaveRoom().catch(() => { /* noop */ });
   }
@@ -8391,6 +8513,7 @@ function mpReset() {
   mpSession.connDown.clear();
   mpSession.stateUpdatedAtMs = 0;
   mpSession.hostStaleWarned = false;
+  mpSession.roomSeen = false;
   myPlayerId = null;
   if (ui.mpAllyBar) ui.mpAllyBar.hidden = true;
 }
