@@ -5731,3 +5731,168 @@ body.is-dead .comms {
   .screen.is-safe .log,
   .screen.is-event .log { height: 2em; }
 }
+
+/* ---------- v38: 選択画面（VESSEL）とロビーの1画面収納 ----------
+   本人報告（2026-12-19）: 昨夜のテストで「キャラ選択画面がスクロールできて
+   しまうのがダメだった」。v37 の検証はタイトル／マップ／戦闘のみで選択画面が
+   対象外だった。probe-safari-fit.js を拡張して実測した結果:
+   (1) 幅760px以下では窓型レイアウト（.vessel-screen が overflow-y:auto）になり
+       画面全体がスクロールする（667x375 で実測）。
+   (2) フルブリードでも CRT パネル（.vessel-info）がレイアウト高を超えると
+       align-self:end のまま上へはみ出し、見出しや画面上端を覆う／はみ出す
+       （844x390 で GOLIATH が -8px、844x320 では全機体が -25〜-78px）。
+   (3) ロビーはルーム面が全サイズでスクロールし（+68〜+147px）、メニュー面も
+       340px以下でスクロールする（+10〜+30px）。
+   対策は寸法と配置の調整のみ（配色・意匠は不変、文は隠さない・削らない）:
+   A. 高さ440px以下では情報カラムを広げる（パネル幅を稼いで折り返しを減らす）。
+   B. 高さ400px以下（幅761px以上）ではパネル内部を2カラム化し、深度ブロックと
+      決定ボタンを右カラムへ回して縦の積み上げを断つ。長文の deck／flavor は
+      全幅行に置き、折り返しによる背の伸びを抑える。
+   C. 高さ340px以下ではヒント行をステージ上のオーバーレイへ移し（もともと
+      半透明の帯を敷いた画の上に乗る意匠）、縦の固定費を返す。
+   D. 幅760px以下×高さ480px以下では窓型をやめ、フルブリード2カラムへ戻す
+      （パネル内部は B と同じ2カラム配置＋圧縮）。 */
+
+/* A: パネル幅の確保 */
+@media (max-height: 440px) {
+  .vessel-layout { grid-template-columns: 1fr 1.18fr; }
+}
+
+/* B: パネル内部2カラム化（左=sys/stats、右=深度/決定、deck/flavor は全幅行） */
+@media (min-width: 761px) and (max-height: 400px) {
+  .vessel-screen__frame { gap: 2px; padding-top: 6px; padding-bottom: 3px; }
+  .vessel-screen__head { padding-bottom: 2px; }
+  .vessel-info {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 3px;
+    padding: 6px 10px 12px;
+  }
+  .vessel-info > * { min-width: 0; }
+  .vessel-info__name { grid-column: 1 / -1; grid-row: 1; }
+  .vessel-info__sys { grid-column: 1; grid-row: 2; }
+  .vessel-info__stats { grid-column: 1; grid-row: 3; }
+  .vessel-depth { grid-column: 2; grid-row: 2; }
+  .vessel-launch { grid-column: 2; grid-row: 3; align-self: start; margin-top: 0; min-height: 32px; padding: 5px 12px; }
+  /* deck と flavor は長文のため全幅行に置く（カラム内では折り返しで背が伸びる） */
+  .vessel-info__deck { grid-column: 1 / -1; grid-row: 4; }
+  .vessel-info__flavor { grid-column: 1 / -1; grid-row: 5; }
+}
+
+/* C: ヒント行のオーバーレイ化 */
+@media (max-height: 340px) {
+  .vessel-screen__frame { position: relative; }
+  .vessel-screen__hint {
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    transform: translateX(-50%);
+    z-index: 6;
+    white-space: nowrap;
+  }
+  .vessel-depth__btn { min-height: 22px; }
+}
+
+/* D: 幅760px以下×低丈はフルブリード2カラムへ戻す（窓型の画面スクロールを廃止） */
+@media (max-width: 760px) and (max-height: 480px) {
+  .vessel-screen {
+    overflow: hidden;
+    background:
+      url("../assets/vessel_hangar_bg.webp") center / cover no-repeat,
+      radial-gradient(ellipse 55% 38% at 82% -6%, rgba(255, 176, 92, 0.05), transparent 70%),
+      radial-gradient(ellipse 62% 40% at 50% -6%, rgba(150, 255, 190, 0.08), transparent 70%),
+      linear-gradient(180deg, #081009 0%, #030805 55%, #010302 100%);
+  }
+  .vessel-screen__frame { height: 100%; min-height: 0; gap: 2px; padding-top: 5px; padding-bottom: 3px; }
+  .vessel-screen__head { padding-bottom: 2px; }
+  .vessel-screen__title { font-size: 14px; }
+  .vessel-screen__hint { font-size: 9px; padding: 1px 10px; }
+  .vessel-layout { grid-template-columns: 0.95fr 1.05fr; flex: 1; }
+  .vessel-stage {
+    position: static;
+    min-height: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .vessel-stage::before { left: 44.5%; top: 55%; width: 34%; height: 9%; }
+  .vessel-stage::after {
+    background:
+      radial-gradient(ellipse 13% 4.5% at 12% 48%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 70%),
+      radial-gradient(ellipse 13% 4.5% at 79% 48%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 70%);
+  }
+  .vessel-ring { left: 44.5%; top: 53.4%; width: 39%; height: 11.5%; }
+  .vessel-figure { bottom: 47%; width: 17%; }
+  .vessel-figure.is-left { left: 2.5%; }
+  .vessel-figure.is-right { right: 11%; }
+  .vessel-figure.is-center { left: 44.5%; width: 32%; bottom: 33%; }
+  .vessel-figure[data-vessel="vessel04"] { bottom: 44%; }
+  .vessel-figure.is-center[data-vessel="vessel04"] { bottom: 30%; }
+  .vessel-figure__visual { height: min(29vh, 215px); }
+  .vessel-figure.is-center .vessel-figure__visual { height: min(34vh, 300px); }
+  /* パネルは2カラム配置。ただし deck／flavor は全幅行に置く（この幅では
+     カラム幅が ~150px まで痩せ、長文をカラムに入れると折り返しでかえって
+     背が伸びるため。全幅なら ~310px で読める） */
+  .vessel-info {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 6px 10px 10px;
+  }
+  .vessel-info > * { min-width: 0; }
+  .vessel-info__name { grid-column: 1 / -1; grid-row: 1; }
+  .vessel-info__sys { grid-column: 1; grid-row: 2; font-size: 9.5px; line-height: 1.3; }
+  .vessel-info__stats { grid-column: 1; grid-row: 3; font-size: 10px; }
+  .vessel-depth { grid-column: 2; grid-row: 2; }
+  .vessel-launch { grid-column: 2; grid-row: 3; align-self: start; margin-top: 0; min-height: 30px; padding: 5px 10px; }
+  .vessel-info__deck { grid-column: 1 / -1; grid-row: 4; font-size: 9.5px; line-height: 1.28; }
+  .vessel-info__flavor { grid-column: 1 / -1; grid-row: 5; font-size: 9.5px; line-height: 1.3; }
+  /* 回転台の操作列もステージ幅（~330px）に収める */
+  .vessel-controls { flex-wrap: nowrap; }
+  .vessel-rot { min-height: 34px; padding: 5px 9px; font-size: 11px; }
+  .vessel-pos { font-size: 10px; }
+}
+
+/* ロビー: 高さ480px以下で全体を詰め、ルーム面・メニュー面とも盤内に収める */
+@media (max-height: 480px) {
+  .lobby-screen__frame { padding: 14px 16px 16px; gap: 10px; }
+  .lobby-screen__kicker { font-size: 10px; }
+  .lobby-screen__title { font-size: clamp(18px, 5vmin, 24px); }
+  .lobby-pane { gap: 9px; }
+  .lobby-menu { gap: 12px; }
+  .lobby-join { gap: 6px; }
+  .lobby-note { line-height: 1.5; }
+  .lobby-code { font-size: clamp(12px, 3vmin, 14px); }
+  .lobby-code b { font-size: clamp(20px, 5.4vmin, 26px); }
+  .lobby-code__depth { margin-top: 2px; }
+  .lobby-players { gap: 6px; }
+  .lobby-player { padding: 7px 12px; }
+  .lobby-player__name { font-size: clamp(12px, 3.2vmin, 15px); }
+  .lobby-player__vessel, .lobby-player__flags { font-size: clamp(11px, 2.8vmin, 12px); }
+  .lobby-actions { gap: 8px; }
+  .lobby-screen .sheet__go { padding: 7px 14px; }
+}
+
+@media (max-height: 380px) {
+  .lobby-screen__frame { padding: 10px 14px 12px; gap: 8px; }
+  .lobby-pane { gap: 7px; }
+  .lobby-player { padding: 5px 10px; }
+  .lobby-player__name { font-size: 13px; }
+  .lobby-player__vessel, .lobby-player__flags { font-size: 11px; }
+  .lobby-note { font-size: 11.5px; line-height: 1.45; }
+  .lobby-screen .sheet__go { padding: 6px 12px; font-size: 12px; }
+}
+
+@media (max-height: 340px) {
+  .lobby-screen__frame { padding-top: 8px; padding-bottom: 8px; gap: 6px; }
+  .lobby-screen__title { font-size: 17px; }
+  .lobby-pane { gap: 6px; }
+  .lobby-code b { font-size: 19px; }
+  .lobby-code__depth { display: inline; margin-left: 10px; }
+  .lobby-players { gap: 4px; }
+  .lobby-player { padding: 4px 10px; }
+  .lobby-note { line-height: 1.4; }
+  .lobby-status { min-height: 1.2em; }
+  .lobby-screen .sheet__go { padding: 5px 10px; }
+}
