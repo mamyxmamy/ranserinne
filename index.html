@@ -112,6 +112,15 @@
         .death-text-hunted { color: #6B705C; text-shadow: 0 0 10px rgba(107,112,92,0.5); }
         .death-text-oldage { color: #B0B0B0; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
         .death-text-plague { color: #8FBC8F; text-shadow: 0 0 15px rgba(143,188,143,0.6); }
+        /* v65 C: 通常死画面の段階演出（値の投入は即時。見た目だけを段階化する） */
+        #gameover-screen .go-stage { transition: opacity .7s ease, transform .7s ease; }
+        #gameover-screen.go-ceremony .go-stage { opacity: 0; transform: translateY(6px); }
+        #gameover-screen.go-ceremony .go-stage.on { opacity: 1; transform: none; }
+        #gameover-screen.go-ceremony .action-button-main { pointer-events: none !important; }
+        #gameover-screen.go-ceremony #go-stats-box > * { transition: opacity .7s ease; }
+        #gameover-screen.go-ceremony #go-stats-box.go-title-focus > *:not(#go-title-row) { opacity: .22; }
+        #go-title.go-title-glow { animation: goTitleGlow 1.8s ease-in-out; }
+        @keyframes goTitleGlow { 0% { text-shadow: 0 0 0 rgba(212,175,55,0); } 35% { text-shadow: 0 0 18px rgba(212,175,55,.95), 0 0 34px rgba(212,175,55,.5); } 100% { text-shadow: 0 0 6px rgba(212,175,55,.35); } }
         
         /* ===== 総合ランク（表示専用）の判子風バッジ ===== */
         .life-rank-badge {
@@ -387,7 +396,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-1 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 64.3</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 65.0</span></div>
             </div>
 
             <div class="hidden">
@@ -438,9 +447,9 @@ body.pc-on #ranking-screen { font-size: 15px; }
                     <p class="text-[10px] text-[#F5D97E]/90 tracking-[0.25em] mt-1 font-bold">― 共討戦績（与ダメージ番付）を見る ―</p>
                 </div>
                 <div id="campaign-banner" class="hidden w-full border border-[#8A6D2F]/80 bg-[#1A1408]/85 rounded-sm px-3 py-2 text-center shadow-[0_0_14px_rgba(212,175,55,0.25)]">
-                    <p class="text-[10px] tracking-[0.3em] text-[#CEB27A]">総プレイ3000回突破記念</p>
-                    <p class="text-[14px] font-bold tracking-[0.12em] text-[#F5D97E] mt-0.5">新米輪廻者キャンペーン開催中</p>
-                    <p class="text-[10px] text-[#E8D9A8]/85 tracking-widest mt-1">輪廻30回未満の方は、期間中に始める人生の<br>寿命限界 +30 ／ 冥銭 +300 プレゼント</p>
+                    <p class="text-[10px] tracking-[0.3em] text-[#CEB27A]">新米輪廻者への加護</p>
+                    <p class="text-[14px] font-bold tracking-[0.12em] text-[#F5D97E] mt-0.5">輪廻30回まで ― 寿命限界 +30</p>
+                    <p class="text-[10px] text-[#E8D9A8]/85 tracking-widest mt-1">輪廻30回未満の方が始める人生は寿命限界 +30（素寒貧を除く）<br>冥銭 +300 は初回のみの贈り物</p>
                 </div>
                 <p id="notice-more" class="hidden text-center mt-1.5"><button type="button" onclick="window.__noticeSwap(event)" class="text-[10px] text-gray-400 tracking-widest underline decoration-dotted underline-offset-4 hover:text-gray-200">もう1件のお知らせ：<span id="notice-more-label"></span></button></p>
                 </div>
@@ -530,6 +539,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
                             <span id="ui-daily-badge" class="text-[10px] bg-[#2A2118] text-[#CEB27A] border border-[#6B5A2E] px-1.5 py-0.5 font-bold rounded-sm hidden">瓦版チャレンジ</span>
                             <span id="ui-trait" class="text-[10px] bg-[#2A2118] text-amber-200/90 border border-amber-900/60 px-1.5 py-0.5 rounded-sm hidden"></span>
                             <span id="ui-policy" class="text-[10px] bg-[#3A2A10] text-gold border border-yellow-800/60 px-1.5 py-0.5 font-bold rounded-sm hidden"></span>
+                            <span id="ui-rookie-blessing" class="text-[10px] bg-[#16281A] text-green-200/90 border border-green-900/60 px-1.5 py-0.5 font-bold rounded-sm hidden">新米の加護（餓死・病死から1回守る）</span>
                         </div>
                         <h2 id="ui-class" class="text-2xl font-black text-white tracking-wider">--</h2>
                     </div>
@@ -595,11 +605,13 @@ body.pc-on #ranking-screen { font-size: 15px; }
         <div id="gameover-screen" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center p-5 text-white text-center backdrop-blur-md overflow-y-auto pointer-events-auto transition-colors duration-700">
             <h2 id="go-main-title" class="text-5xl sm:text-6xl font-black mb-1 mt-2 tracking-[0.25em]">討死</h2>
             <p id="go-sub-title" class="text-[10px] text-gray-500 mb-2 tracking-widest">- 乱世の泡と消ゆ -</p>
-            <div class="mb-3 w-full max-w-sm text-left border border-gray-800 p-3 bg-[#0D0B0A] shadow-2xl relative rounded-sm">
+            <div class="w-full max-w-sm mb-2 go-stage" data-stage="2"><p id="go-reason" class="text-[15px] leading-relaxed text-gray-100 text-center px-2"></p></div>
+            <p id="go-jisei" class="go-stage w-full max-w-sm text-center text-[13px] tracking-[0.2em] text-amber-100/80 mb-3 px-2" data-stage="3"></p>
+            <div id="go-stats-box" class="mb-3 w-full max-w-sm text-left border border-gray-800 p-3 bg-[#0D0B0A] shadow-2xl relative rounded-sm go-stage" data-stage="4">
                 <div class="text-center mb-2 pb-2 border-b border-gray-800"><span id="go-player-name" class="text-sm font-bold text-gray-300 tracking-[0.2em]"></span></div>
                 <div class="flex justify-between items-end mb-1.5"><span class="text-xs text-gray-400">享年</span><span class="text-3xl font-black text-white"><span id="go-age">--</span><span class="text-sm font-normal text-gray-400 ml-1">歳</span></span></div>
                 <div class="flex justify-between items-end mb-1"><span class="text-xs text-gray-400">身分</span><span class="text-base font-bold text-white"><span id="go-faction" class="text-xs text-gray-400 mr-1.5"></span><span id="go-class">--</span></span></div>
-                <div class="flex justify-between items-center gap-3 mb-2">
+                <div id="go-title-row" class="flex justify-between items-center gap-3 mb-2">
                     <span class="text-xs text-gray-400 shrink-0">二つ名</span>
                     <div class="flex items-center justify-end gap-3 min-w-0">
                         <span id="go-title" class="text-sm font-black text-gold text-right">--</span>
@@ -616,29 +628,28 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <div id="go-board-rank" class="hidden justify-between items-end border-t border-gray-800 pt-1.5 mt-2"><span class="text-[10px] text-gray-400">今回の記録・総合</span><span class="text-sm font-bold text-yellow-300"><span id="go-board-rank-value">--</span> 位相当</span></div>
                 <div class="chronology-list" id="go-chronology-list"></div>
             </div>
-            <div class="w-full max-w-sm mb-3"><p id="go-reason" class="text-[11px] leading-relaxed text-gray-300 text-left border-l-2 border-red-900 pl-2.5 py-1"></p></div>
-            <div id="lost-heirloom-notice" class="hidden mb-3 w-full max-w-sm border border-red-800 bg-red-950/40 p-1.5 text-center rounded-sm shadow-md">
+            <div id="lost-heirloom-notice" class="hidden mb-3 w-full max-w-sm border border-red-800 bg-red-950/40 p-1.5 text-center rounded-sm shadow-md go-stage" data-stage="5">
                 <span class="text-[10px] text-red-500 font-bold mb-0.5">【家宝喪失】無念…</span><span id="lost-heirloom-text" class="text-gray-300 text-[11px]"></span>
             </div>
-            <div id="club-lost-notice" class="hidden mb-3 w-full max-w-sm border border-indigo-800 bg-indigo-950/40 p-2 text-center rounded-sm shadow-md">
+            <div id="club-lost-notice" class="hidden mb-3 w-full max-w-sm border border-indigo-800 bg-indigo-950/40 p-2 text-center rounded-sm shadow-md go-stage" data-stage="5">
                 <span class="text-[10px] text-indigo-400 font-bold mb-0.5">【強化棍棒喪失】</span><span id="club-lost-text" class="text-indigo-200 text-[11px]"></span>
             </div>
-            <div id="new-heirloom-notice" class="hidden mb-3 w-full max-w-sm border border-gold/60 bg-yellow-950/20 p-1.5 text-center rounded-sm">
+            <div id="new-heirloom-notice" class="hidden mb-3 w-full max-w-sm border border-gold/60 bg-yellow-950/20 p-1.5 text-center rounded-sm go-stage" data-stage="5">
                 <span class="text-[10px] text-gold font-bold mb-0.5">【次世への家宝】を感得！</span><span id="new-heirloom-text" class="text-white text-[11px] font-bold"></span>
             </div>
-            <div id="go-kiwami-notice" class="hidden mb-3 w-full max-w-sm border-2 border-gold bg-yellow-950/40 p-2.5 text-center rounded-sm shadow-[0_0_18px_rgba(197,160,89,0.45)]">
+            <div id="go-kiwami-notice" class="hidden mb-3 w-full max-w-sm border-2 border-gold bg-yellow-950/40 p-2.5 text-center rounded-sm shadow-[0_0_18px_rgba(197,160,89,0.45)] go-stage" data-stage="5">
                 <span class="text-[10px] text-gold font-bold tracking-[0.3em] block mb-1">【 極 ・ 二 つ 名 獲 得 】</span>
                 <span id="go-kiwami-text" class="text-yellow-100 text-sm font-black block"></span>
             </div>
             
-            <button type="button" id="go-raid-btn" onclick="window.openRaid(event)" class="hidden mb-3 action-button-main w-full max-w-sm bg-[#160D1A] border border-purple-800 text-purple-200 hover:bg-[#241231] py-2.5 text-sm font-bold tracking-widest rounded-sm shadow-md transition-all items-center justify-center gap-2 z-50">⚔ 共討戦 ― 輪廻の番人に挑む</button>
-            <button type="button" onclick="window.shareResult(false)" class="mb-3 action-button-main w-full max-w-sm bg-black border border-gray-600 text-white hover:bg-gray-900 py-2.5 text-sm font-bold tracking-widest rounded-sm shadow-md transition-all flex items-center justify-center gap-2 z-50">
+            <button type="button" id="go-raid-btn" onclick="window.openRaid(event)" class="hidden mb-3 action-button-main go-stage" data-stage="5" w-full max-w-sm bg-[#160D1A] border border-purple-800 text-purple-200 hover:bg-[#241231] py-2.5 text-sm font-bold tracking-widest rounded-sm shadow-md transition-all items-center justify-center gap-2 z-50">⚔ 共討戦 ― 輪廻の番人に挑む</button>
+            <button type="button" onclick="window.shareResult(false)" class="mb-3 action-button-main go-stage" data-stage="5" w-full max-w-sm bg-black border border-gray-600 text-white hover:bg-gray-900 py-2.5 text-sm font-bold tracking-widest rounded-sm shadow-md transition-all flex items-center justify-center gap-2 z-50">
                 𝕏 己の生き様を刻む
             </button>
-            <button type="button" onclick="window.openSupport(event)" class="mb-3 action-button-main w-full max-w-sm bg-[#2A0E12] border border-rose-900 text-rose-200 hover:bg-[#3A1218] py-2.5 text-sm font-bold tracking-widest rounded-sm shadow-md transition-all flex items-center justify-center gap-2 z-50">
+            <button type="button" onclick="window.openSupport(event)" class="mb-3 action-button-main go-stage" data-stage="5" w-full max-w-sm bg-[#2A0E12] border border-rose-900 text-rose-200 hover:bg-[#3A1218] py-2.5 text-sm font-bold tracking-widest rounded-sm shadow-md transition-all flex items-center justify-center gap-2 z-50">
                 💖 作者を応援する
             </button>
-            <button type="button" onclick="window.resetGame(event)" class="action-button-main w-full max-w-sm border-2 border-red-700 bg-red-950/80 hover:bg-red-900 text-white py-3.5 text-base font-bold tracking-widest rounded-sm transition-all active:scale-95 shadow-[0_0_15px_rgba(139,0,0,0.6)] z-50">次なる輪廻へ</button>
+            <button type="button" onclick="window.resetGame(event)" class="action-button-main go-stage w-full max-w-sm border-2 border-red-700" data-stage="5" bg-red-950/80 hover:bg-red-900 text-white py-3.5 text-base font-bold tracking-widest rounded-sm transition-all active:scale-95 shadow-[0_0_15px_rgba(139,0,0,0.6)] z-50">次なる輪廻へ</button>
         </div>
 
         <div id="premium-screen" class="hidden absolute inset-0 z-50 premium-bg flex flex-col items-center text-center overflow-y-auto pointer-events-auto py-6">
@@ -853,7 +864,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <section>
                     <h3 class="text-green-300 font-bold mb-1 border-b border-green-900/50 pb-1">◆ 冥銭・家宝・宝籤</h3>
                     <ul class="list-disc pl-4 space-y-1">
-                        <li><span class="text-purple-400 font-bold">冥銭</span>: 死後に得る通貨。冥府の商人で持込道具（1人生に1つ）と交換できるほか、次の人生への<span class="text-cyan-200 font-bold">輪廻の加護</span>（寿150／才120／富100）にも使えます。</li>
+                        <li><span class="text-purple-400 font-bold">冥銭</span>: 死後に得る通貨。冥府の商人で持込道具（1人生に1つ。商人で「第二の枠」を永続解放すれば2つまで）と交換できるほか、次の人生への<span class="text-cyan-200 font-bold">輪廻の加護</span>（寿150／才120／富100）にも使えます。</li>
                         <li><span class="text-cyan-200 font-bold">輪廻の加護</span>: 一代限りの加護。買うと次の人生に予約され、その人生の始まりに発動します（寿＝寿命限界+5歳／才＝全能力+10／富＝初期所持金+500文）。各種1人生に1つまでで、持込道具の枠は使いません。</li>
                         <li><span class="text-gold font-bold">家宝</span>: 条件を満たすと得る永続強化品。装備できる数は輪廻回数で増えます（10回で2つ、30回で3つ）。<span class="text-red-400 font-bold">非業の死（大往生以外）で、装備中のうち1つを失い</span>、被ると素材として家宝蔵に納められます（蔵で冥銭への還元か、合成に使えます）。</li>
                         <li><span class="text-purple-400 font-bold">冥府の宝籤（ガチャ）</span>: 輪廻30回で解放、1回300冥銭で家宝を1つ授かります。新しい家宝が出ない日が続いても、5回目で必ず未所持が出ます（天井）。</li>
@@ -863,8 +874,8 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <section>
                     <h3 class="text-green-300 font-bold mb-1 border-b border-green-900/50 pb-1">◆ 家宝の強化（v53.1新要素）</h3>
                     <ul class="list-disc pl-4 space-y-1">
-                        <li>家宝蔵で、所持している家宝を<span class="text-purple-400 font-bold">冥銭</span>で強化できます。強化は最大<span class="font-bold">5段階</span>まで、1段階ごとに効果が元の値の<span class="font-bold">+20%</span>ずつ伸びます（例：初期武功+35 → +42 → +49 …、最大で2倍）。</li>
-                        <li>価格は段階ごとに 150／300／450／600／900 冥銭。強化した家宝は、名前の後ろに「+1」のように段階が付きます。</li>
+                        <li>家宝蔵で、所持している家宝を<span class="text-purple-400 font-bold">冥銭</span>で強化できます。強化は最大<span class="font-bold">10段階</span>まで。5段階目までは1段階ごとに効果が元の値の<span class="font-bold">+20%</span>ずつ伸び（例：初期武功+35 → +42 → +49 …、5段階で2倍）、6段階目以降は<span class="font-bold">+10%</span>ずつ伸びて、最大で元の値の<span class="font-bold">2.5倍</span>になります。</li>
+                        <li>価格は段階ごとに 150／300／450／600／900／2,400／3,200／4,200／5,400／6,800 冥銭。強化した家宝は、名前の後ろに「+1」のように段階が付きます。</li>
                         <li><span class="text-red-400 font-bold">非業の死で失う家宝は、装備中のうち最も強化の浅い1つだけ</span>です（v62で緩和）。失った家宝は強化も一緒に消え、再び手に入れた時は段階0からです。古びた木の棍棒は己の伝説で育つ品のため、強化はできません。</li>
                     </ul>
                 </section>
@@ -1060,6 +1071,8 @@ body.pc-on #ranking-screen { font-size: 15px; }
         window.meisen = 0;
         window.inventory = {}; 
         window.activeConsumable = null;
+        window.activeConsumable2 = null; // v65 B-2: 持込道具・第二の枠の選択（永続解放後のみ）
+        window.carrySlot2Unlocked = false; // v65 B-2: 第二の枠の永続解放状態
 
         window.__currentUser = null;
 
@@ -1091,6 +1104,10 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 localStorage.setItem('sengoku_blessings', JSON.stringify(window.blessings || {})); // v62: 輪廻の加護の予約
                 if (window.activeConsumable) localStorage.setItem('sengoku_active_consumable', JSON.stringify(window.activeConsumable));
                 else localStorage.removeItem('sengoku_active_consumable');
+                if (window.activeConsumable2) localStorage.setItem('sengoku_active_consumable2', JSON.stringify(window.activeConsumable2));
+                else localStorage.removeItem('sengoku_active_consumable2');
+                if (window.carrySlot2Unlocked) localStorage.setItem('sengoku_carry_slot2_unlocked', '1');
+                else localStorage.removeItem('sengoku_carry_slot2_unlocked');
             } catch(e) {}
         }
 
@@ -1126,6 +1143,11 @@ body.pc-on #ranking-screen { font-size: 15px; }
             if (savedInv) window.inventory = JSON.parse(savedInv);
             const savedCons = localStorage.getItem('sengoku_active_consumable');
             if (savedCons) window.activeConsumable = JSON.parse(savedCons);
+            // v65 B-2: 第二の枠の解放状態と選択をロード（旧セーブではキー自体が無い＝未解放・空で開始。壊れた値でも空に倒す）
+            try { if (localStorage.getItem('sengoku_carry_slot2_unlocked') === '1') window.carrySlot2Unlocked = true; } catch (e) {}
+            try { const savedCons2 = localStorage.getItem('sengoku_active_consumable2'); if (savedCons2) { const c2 = JSON.parse(savedCons2); if (c2 && c2.id) window.activeConsumable2 = c2; } } catch (e) {}
+            if (!window.carrySlot2Unlocked) window.activeConsumable2 = null; // 未解放なら2枠目は持たない
+            if (window.activeConsumable2 && window.activeConsumable && window.activeConsumable2.id === window.activeConsumable.id) window.activeConsumable2 = null; // J-2: 同一道具の重ね持ちは持たない
             // v62: 輪廻の加護の予約をロード（旧セーブではキー自体が無い＝予約なしで開始。壊れた値でも空に倒す）
             try { const savedBlessings = localStorage.getItem('sengoku_blessings'); if (savedBlessings) { const bp = JSON.parse(savedBlessings); if (bp && typeof bp === 'object' && !Array.isArray(bp)) window.blessings = bp; } } catch(e) {}
             if (!window.blessings || typeof window.blessings !== 'object' || Array.isArray(window.blessings)) window.blessings = {};
@@ -1678,7 +1700,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
         ];
 
         // v54: 家宝合成システム。被った家宝は自動還元されず「素材」として家宝蔵にストックされる（sengoku_heirloom_materials）。
-        // 素材と冥銭で、通常ドロップでは決して得られない複合効果（type＋type2）の合成家宝を作れる。合成家宝の強化は v62 で解禁（通常家宝と同じ5段階・同価格）。
+        // 素材と冥銭で、通常ドロップでは決して得られない複合効果（type＋type2）の合成家宝を作れる。合成家宝の強化は v62 で解禁（通常家宝と同じ段階・同価格。v65 B-1で最大10段階）。
         const SYNTH_HEIRLOOMS_DB = [
             { id: 'syn_shigure', name: "妖刀・時雨", type: "valor", value: 30, type2: "karma", value2: 30, recipe: ['hl_murasame', 'hl_muramasa'], cost: 500, hint: "家宝蔵の合成でのみ生まれる", flavor: "斬った血を雨に洗うと伝わる村雨と、徳川家に祟りをなしたと恐れられた村正。二振りの妖刀の伝説を一振りに束ねたのが、この時雨である。時雨とは、晩秋にさっと降っては止む雨のこと。振るえば血の雨を呼び、収めれば何事もなかったように晴れるという。" },
             { id: 'syn_tsukioni', name: "霊剣・月鬼", type: "valor", value: 60, type2: "luck", value2: 20, recipe: ['hl_mikazuki', 'hl_dojigiri'], cost: 500, hint: "家宝蔵の合成でのみ生まれる", flavor: "刃に三日月の映る宗近と、大江山の鬼・酒呑童子を斬った童子切。天下五剣の双璧を束ねた霊剣は、月と鬼の名を併せ持つ。月明かりの下で抜けば刃紋の月が冴え、鬼すら退く霊威を放つと伝わる。" },
@@ -1728,8 +1750,8 @@ body.pc-on #ranking-screen { font-size: 15px; }
             if (!c) return inst;
             const enh = Math.max(0, Math.min(HEIRLOOM_ENH_MAX, Math.floor(inst.enh || 0)));
             inst.enh = enh; inst.name = c.name; inst.type = c.type; inst.baseValue = c.value;
-            inst.value = c.value + heirloomEnhStep(c.value) * enh;
-            if (c.type2) { inst.type2 = c.type2; inst.baseValue2 = c.value2; inst.value2 = c.value2 + heirloomEnhStep(c.value2) * enh; }
+            inst.value = heirloomEnhValueAt(c.value, enh);
+            if (c.type2) { inst.type2 = c.type2; inst.baseValue2 = c.value2; inst.value2 = heirloomEnhValueAt(c.value2, enh); }
             else { delete inst.type2; delete inst.value2; delete inst.baseValue2; }
             inst.desc = synthEffectText({ type: c.type, value: inst.value, type2: c.type2, value2: inst.value2 });
             return inst;
@@ -1855,7 +1877,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
                         ? '<span class="text-[9px] bg-gold text-black px-1.5 py-0.5 font-bold rounded shrink-0">所持中</span>'
                         : '<button type="button" data-synth-id="' + def.id + '" class="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-sm border ' + (canMake ? 'bg-yellow-800 hover:bg-yellow-700 text-white border-yellow-500' : 'bg-gray-800 text-gray-500 border-gray-700 cursor-not-allowed') + '"' + (canMake ? '' : ' disabled') + '>合成する（' + def.cost + ' 冥銭）</button>')
                     + '</div>'
-                    + '<div class="text-xs text-gray-400">' + (plan.inhEnh > 0 && !owned ? synthEffectText({ type: def.type, value: def.value + heirloomEnhStep(def.value) * plan.inhEnh, type2: def.type2, value2: def.type2 ? def.value2 + heirloomEnhStep(def.value2) * plan.inhEnh : undefined }) + '（強化引き継ぎ）' : synthEffectText(def)) + '</div>'
+                    + '<div class="text-xs text-gray-400">' + (plan.inhEnh > 0 && !owned ? synthEffectText({ type: def.type, value: heirloomEnhValueAt(def.value, plan.inhEnh), type2: def.type2, value2: def.type2 ? heirloomEnhValueAt(def.value2, plan.inhEnh) : undefined }) + '（強化引き継ぎ）' : synthEffectText(def)) + '</div>'
                     + '<div class="text-[10px] text-gray-500 mt-1">素材：' + matTexts.join(' ＋ ') + '</div>'
                     + (plan.bodyUse.length ? '<div class=\"text-[10px] text-orange-300/90 mt-1\">※不足分は所持中の家宝を消費します' + (plan.inhEnh > 0 ? '（強化+' + plan.inhEnh + 'を引き継ぎます）' : '') + '</div>' : '')
                     + '</div>';
@@ -1888,12 +1910,21 @@ body.pc-on #ranking-screen { font-size: 15px; }
         }
 
         // v53.1: 家宝の強化（冥銭の新しい支出先）。段階ごとに元の値の+20%ずつ伸びる（線形）、最大5段階。
+        // v65 B-1: 最大10段階に拡張。6段目以降は元の値の+10%/段で伸び、実効値は元の値の2.5倍を上限とする。前半5段の式・価格は不変（既存セーブの実効値を変えない）。
         // 実体は enh（強化段階）と baseValue（元の値）を保持し、実効値を value / desc に反映する。
         // 効果適用（startGame）は装備中インスタンスの value を読むため、この反映で確実に効く（棍棒の可変 value と同じ作法）。
-        const HEIRLOOM_ENH_MAX = 5;
-        const HEIRLOOM_ENH_COSTS = [150, 300, 450, 600, 900]; // 1段目〜5段目の価格（冥銭）
+        const HEIRLOOM_ENH_MAX = 10;
+        const HEIRLOOM_ENH_COSTS = [150, 300, 450, 600, 900, 2400, 3200, 4200, 5400, 6800]; // 1段目〜10段目の価格（冥銭）。前半計2,400＋後半計22,000＝全段24,400/個
         const HEIRLOOM_ENH_TYPE_LABELS = { valor: '武功', karma: '悪逆', strategy: '知略', virtue: '人徳', luck: '運', health: '体力' };
         function heirloomEnhStep(baseValue) { return Math.max(1, Math.round((baseValue || 0) * 0.2)); }
+        function heirloomEnhStep10(baseValue) { return Math.max(1, Math.round((baseValue || 0) * 0.1)); }
+        // v65 B-1: 実効値 = base + step20×min(enh,5) + step10×max(0,enh-5)。ただし round(base×2.5) を上限とする（base=25 等で素の加算が2.5倍を超えるため）
+        function heirloomEnhValueAt(baseValue, enh) {
+            const base = baseValue || 0;
+            const e = Math.max(0, Math.min(HEIRLOOM_ENH_MAX, Math.floor(enh || 0)));
+            const v = base + heirloomEnhStep(base) * Math.min(e, 5) + heirloomEnhStep10(base) * Math.max(0, e - 5);
+            return Math.min(Math.round(base * 2.5), v);
+        }
         function heirloomEnhOf(h) { const e = h && h.enh; return (typeof e === 'number' && isFinite(e)) ? Math.max(0, Math.min(HEIRLOOM_ENH_MAX, Math.floor(e))) : 0; }
         function heirloomBaseValue(h) {
             if (h && typeof h.baseValue === 'number') return h.baseValue;
@@ -1901,8 +1932,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             return c ? c.value : ((h && h.value) || 0);
         }
         function heirloomEffectiveValue(h) {
-            const base = heirloomBaseValue(h);
-            return base + heirloomEnhStep(base) * heirloomEnhOf(h);
+            return heirloomEnhValueAt(heirloomBaseValue(h), heirloomEnhOf(h));
         }
         // 効果文を DB の書式（「初期武功 +35」「初期所持金 +400文」）で再生成する。再生成できない型は null を返し、原文を保つ
         function heirloomEffectText(type, value) {
@@ -1926,7 +1956,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             return (h.name || '') + (e > 0 ? ' +' + e : '');
         };
         window.__hlEnhCost = function(h) {
-            // v62: 合成家宝の強化を解禁（通常家宝と同じ5段階・同価格）。宝珠は数値を持たないため対象外
+            // v62: 合成家宝の強化を解禁（通常家宝と同じ段階・同価格）。宝珠は数値を持たないため対象外。v65 B-1: 最大10段階
             if (!h || h.id === 'hl_club' || h.id === 'hl_kansou') return null;
             const e = heirloomEnhOf(h);
             return e >= HEIRLOOM_ENH_MAX ? null : HEIRLOOM_ENH_COSTS[e];
@@ -1978,11 +2008,14 @@ body.pc-on #ranking-screen { font-size: 15px; }
 
         // v34: 持込道具は localStorage にオブジェクトごと保存されるため、旧 value / desc を正本（CONSUMABLES_DB）へ同期する
         function syncConsumableStats() {
-            const cons = window.activeConsumable;
-            if (!cons || !cons.id) return;
-            const c = CONSUMABLES_DB.find(x => x.id === cons.id);
-            if (!c) return;
-            cons.name = c.name; cons.price = c.price; cons.desc = c.desc; cons.type = c.type; cons.value = c.value;
+            const syncOne = (cons) => {
+                if (!cons || !cons.id) return;
+                const c = CONSUMABLES_DB.find(x => x.id === cons.id);
+                if (!c) return;
+                cons.name = c.name; cons.price = c.price; cons.desc = c.desc; cons.type = c.type; cons.value = c.value;
+            };
+            syncOne(window.activeConsumable);
+            syncOne(window.activeConsumable2); // v65 B-2: 2枠目も正本へ同期する
         }
         syncConsumableStats();
 
@@ -3609,7 +3642,13 @@ logFail: (g, l) => '襲撃の刃に傷を負い、荷の一部を奪われた。
                         if (s.money < 0) s.money = 0;
                         s.flags.migawari = false;
                         s.flags.autoHeal = 0;
+                        // v65 A-1/A-2: 素寒貧は寿命の加護（キャンペーン常設分・輪廻の加護・瓦版）も新米の加護も捨てる。共討戦の寿命報酬（raidLifeBonus）は対象外
+                        s.flags.campaignAgeBonus = 0;
+                        s.flags.blessingAgeBonus = 0;
+                        s.flags.dailyAgeBonus = 0;
+                        s.flags.rookieBlessing = false;
                         window.activeConsumable = null;
+                        window.activeConsumable2 = null; // v65 B-2: 2枠目も捨てる
                         saveMetaProgress();
                         s.valor += 1; s.strategy += 1; s.virtue += 1; s.karma += 1; s.luck += 1;
                         let lostMoney = s.money; s.money = 0; 
@@ -4415,10 +4454,11 @@ choices: [
 
             const itemDiv = document.getElementById('item-equipped-list');
             if(itemDiv) {
-                if (!window.activeConsumable) {
+                const carryList = [window.activeConsumable, window.activeConsumable2].filter(c => c && c.name); // v65 B-2: 2枠分を表示
+                if (carryList.length === 0) {
                     itemDiv.innerHTML = '<span class="text-gray-400 text-xs block py-0.5">道具なし（クリックして手持ちから選ぶ）</span>';
                 } else {
-                    itemDiv.innerHTML = `<div class="bg-black/30 p-1.5 rounded border border-purple-900/50"><strong class="text-purple-300 text-xs block">${window.activeConsumable.name}</strong></div>`;
+                    itemDiv.innerHTML = carryList.map(c => `<div class="bg-black/30 p-1.5 rounded border border-purple-900/50"><strong class="text-purple-300 text-xs block">${c.name}</strong></div>`).join('');
                 }
             }
 
@@ -4570,13 +4610,14 @@ choices: [
                     } else {
                         const base = heirloomBaseValue(item);
                         // v62: 合成家宝は複合効果文（第1効果／第2効果）で次の段階を表示する
+                        // v65 B-1: 予告値は実効値の正本式（heirloomEnhValueAt）で計算し、6段目以降の+10%/段と2.5倍上限を反映する
                         let nextText;
                         if (isSynthHeirloomId(item.id)) {
-                            const proj = { type: item.type, value: base + heirloomEnhStep(base) * (enhNow + 1) };
-                            if (item.type2) { const b2 = item.baseValue2 || 0; proj.type2 = item.type2; proj.value2 = b2 + heirloomEnhStep(b2) * (enhNow + 1); }
+                            const proj = { type: item.type, value: heirloomEnhValueAt(base, enhNow + 1) };
+                            if (item.type2) { const b2 = item.baseValue2 || 0; proj.type2 = item.type2; proj.value2 = heirloomEnhValueAt(b2, enhNow + 1); }
                             nextText = synthEffectText(proj);
                         } else {
-                            nextText = heirloomEffectText(item.type, base + heirloomEnhStep(base) * (enhNow + 1));
+                            nextText = heirloomEffectText(item.type, heirloomEnhValueAt(base, enhNow + 1));
                         }
                         const afford = (window.meisen || 0) >= enhCost;
                         enhHtml = `<div class="mt-2 pt-2 border-t border-[#3A322A] flex items-center justify-between gap-2">
@@ -4616,6 +4657,17 @@ choices: [
         window.openSynthTutorial = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } const m = document.getElementById('synth-tutorial-screen'); if (m) m.classList.remove('hidden'); };
         window.closeSynthTutorial = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } const m = document.getElementById('synth-tutorial-screen'); if (m) m.classList.add('hidden'); try { localStorage.setItem('sengoku_synth_tutorial_seen', '1'); } catch (err) {} };
         window.openSynthFromTitle = function(e) { window.openHeirloomStorage(e, 'synth'); setTimeout(() => { let seen = null; try { seen = localStorage.getItem('sengoku_synth_tutorial_seen'); } catch (err) {} if (seen !== '1') window.openSynthTutorial(); }, 80); };
+
+        // v65 B-2: 持込道具・第二の枠の永続解放（30,000冥銭・一回きり。誤タップ防止に確認を挟む）
+        window.buyCarrySlot2 = function() {
+            if (window.carrySlot2Unlocked) return;
+            if ((window.meisen || 0) < 30000) return;
+            if (!confirm('30,000冥銭を支払い、持込道具の第二の枠を永続解放します。\nこの契りは一度きりで、取り消すことはできません。よろしいですか？')) return;
+            window.meisen -= 30000;
+            window.carrySlot2Unlocked = true;
+            try { localStorage.setItem('sengoku_carry_slot2_unlocked', '1'); } catch (e) {}
+            saveMetaProgress(); window.updateStartScreenUI(); window.openShop();
+        };
 
         window.openShop = function(e) {
             if(e){ e.preventDefault(); e.stopPropagation(); }
@@ -4689,6 +4741,36 @@ choices: [
                 sList.appendChild(card);
             });
 
+            // v65 B-2: 持込道具・第二の枠の永続解放カード（解放後は「解放済み」表示に変わり、二重購入できない）
+            const slot2Card = document.createElement('div');
+            if (!window.carrySlot2Unlocked) {
+                const canAffordSlot2 = (window.meisen || 0) >= 30000;
+                slot2Card.className = 'border p-3 rounded-sm bg-[#1A1622] border-[#3A2A44]';
+                slot2Card.innerHTML = `
+                    <div class="flex justify-between items-start mb-1">
+                        <div>
+                            <div class="font-bold text-purple-300 text-sm">持込道具・第二の枠 <span class="text-[10px] text-gray-400 ml-1">永続解放</span></div>
+                            <div class="text-xs text-gray-400 mt-1 pr-2">持込道具・第二の枠 ― 冥府の商人との永き契り。一度結べば、次より道具を二つまで持ち込める（永続・一回きりの支払い）。同じ道具は二つ持ち込めない。</div>
+                        </div>
+                        <button class="shrink-0 ${canAffordSlot2 ? 'bg-purple-900 hover:bg-purple-700 text-white border-purple-500' : 'bg-gray-800 text-gray-500 border-gray-700 cursor-not-allowed'} border px-3 py-1.5 rounded text-xs font-bold transition-colors" ${!canAffordSlot2 ? 'disabled' : ''}>30,000 冥銭</button>
+                    </div>
+                `;
+                const slot2Btn = slot2Card.querySelector('button');
+                if (slot2Btn) slot2Btn.onclick = () => { window.buyCarrySlot2(); };
+            } else {
+                slot2Card.className = 'border p-3 rounded-sm bg-purple-950/40 border-purple-400/60';
+                slot2Card.innerHTML = `
+                    <div class="flex justify-between items-start mb-1">
+                        <div>
+                            <div class="font-bold text-purple-200 text-sm">持込道具・第二の枠 <span class="text-[9px] bg-purple-600 text-white px-1.5 py-0.5 font-bold rounded ml-1">解放済み</span></div>
+                            <div class="text-xs text-gray-400 mt-1 pr-2">永き契りは結ばれた。道具を二つまで持ち込める。</div>
+                        </div>
+                        <span class="shrink-0 bg-gray-800 text-gray-500 border border-gray-700 px-3 py-1.5 rounded text-xs font-bold">解放済み</span>
+                    </div>
+                `;
+            }
+            sList.appendChild(slot2Card);
+
             CONSUMABLES_DB.forEach(item => {
                 const count = window.inventory[item.id] || 0;
                 const canAfford = window.meisen >= item.price;
@@ -4733,27 +4815,83 @@ choices: [
                 return;
             }
 
-            const noneCard = document.createElement('div');
-            noneCard.className = `border p-3 rounded-sm cursor-pointer transition-all ${!window.activeConsumable ? 'bg-purple-900/30 border-purple-500' : 'bg-[#181513] border-[#3A322A] hover:border-gray-500'}`;
-            noneCard.innerHTML = `<div class="font-bold text-white text-sm flex justify-between"><span>持込なし</span></div>`;
-            noneCard.onclick = () => { window.activeConsumable = null; window.updateStartScreenUI(); window.closeItemStorage(); };
-            iList.appendChild(noneCard);
+            const zenseNote = (item) => item.id === 'zense' ? `<div class="text-[10px] text-purple-300 mt-1">前回の生まれ: ${(function(){ try { const lid = localStorage.getItem('sengoku_last_birth_class'); const lc = lid && CLASSES.find(c => c.id === lid); const fid = localStorage.getItem('sengoku_last_birth_faction'); const lf = fid && FACTIONS.find(f => f.id === fid); return lc ? lc.name + (lf ? '・' + lf.name : '') : 'なし'; } catch (e) { return '―'; } })()}</div>` : '';
+
+            // v65 B-2: 第二の枠が未解放なら従来どおり1枠の単一選択（選ぶと即閉じる）
+            if (!window.carrySlot2Unlocked) {
+                const noneCard = document.createElement('div');
+                noneCard.className = `border p-3 rounded-sm cursor-pointer transition-all ${!window.activeConsumable ? 'bg-purple-900/30 border-purple-500' : 'bg-[#181513] border-[#3A322A] hover:border-gray-500'}`;
+                noneCard.innerHTML = `<div class="font-bold text-white text-sm flex justify-between"><span>持込なし</span></div>`;
+                noneCard.onclick = () => { window.activeConsumable = null; saveMetaProgress(); window.updateStartScreenUI(); window.closeItemStorage(); };
+                iList.appendChild(noneCard);
+
+                CONSUMABLES_DB.forEach(item => {
+                    const count = window.inventory[item.id] || 0;
+                    if (count > 0) {
+                        const isActive = window.activeConsumable && window.activeConsumable.id === item.id;
+                        const card = document.createElement('div');
+                        card.className = `border p-3 rounded-sm cursor-pointer transition-all ${isActive ? 'bg-purple-900/40 border-purple-400' : 'bg-[#1A1622] border-[#3A2A44] hover:border-purple-500/50'}`;
+                        card.innerHTML = `
+                            <div class="flex justify-between items-center mb-1">
+                                <div class="font-bold ${isActive ? 'text-purple-300' : 'text-gray-200'} text-sm">${item.name} <span class="text-[10px] text-gray-400 ml-1">所持: ${count}</span></div>
+                                ${isActive ? '<span class="text-[9px] bg-purple-600 text-white px-1.5 py-0.5 font-bold rounded">選択中</span>' : '<span class="text-[9px] text-gray-500 border border-gray-600 px-1.5 py-0.5 rounded">持ち込む</span>'}
+                            </div>
+                            <div class="text-xs text-gray-400">${item.desc}</div>
+                            ${zenseNote(item)}
+                        `;
+                        card.onclick = () => { window.activeConsumable = item; saveMetaProgress(); window.updateStartScreenUI(); window.closeItemStorage(); };
+                        iList.appendChild(card);
+                    }
+                });
+                return;
+            }
+
+            // v65 B-2: 解放後は2枠モード。上部に両枠の現在選択を示し、道具タップで空き枠へ、選択中タップで外す。
+            // 同じ道具は片方の枠にしか入らない（J-2）。確定は閉じるボタン（closeItemStorage）。
+            const slotRow = (label, cons, slotNo) => {
+                const row = document.createElement('div');
+                row.className = 'border p-3 rounded-sm cursor-pointer transition-all ' + (cons ? 'bg-purple-900/40 border-purple-400' : 'bg-[#181513] border-[#3A322A] hover:border-gray-500');
+                row.innerHTML = `<div class="font-bold text-white text-sm flex justify-between"><span>${label}: ${cons ? cons.name : '（なし）'}</span>${cons ? '<span class="text-[9px] text-gray-400 border border-gray-600 px-1.5 py-0.5 rounded">タップで外す</span>' : ''}</div>`;
+                row.onclick = () => {
+                    if (slotNo === 1) window.activeConsumable = null; else window.activeConsumable2 = null;
+                    saveMetaProgress(); window.updateStartScreenUI(); window.openItemStorage();
+                };
+                return row;
+            };
+            iList.appendChild(slotRow('一の枠', window.activeConsumable, 1));
+            iList.appendChild(slotRow('二の枠', window.activeConsumable2, 2));
+
+            const noneCard2 = document.createElement('div');
+            noneCard2.className = `border p-3 rounded-sm cursor-pointer transition-all ${(!window.activeConsumable && !window.activeConsumable2) ? 'bg-purple-900/30 border-purple-500' : 'bg-[#181513] border-[#3A322A] hover:border-gray-500'}`;
+            noneCard2.innerHTML = `<div class="font-bold text-white text-sm flex justify-between"><span>持込なし（両枠とも外す）</span></div>`;
+            noneCard2.onclick = () => { window.activeConsumable = null; window.activeConsumable2 = null; saveMetaProgress(); window.updateStartScreenUI(); window.openItemStorage(); };
+            iList.appendChild(noneCard2);
 
             CONSUMABLES_DB.forEach(item => {
                 const count = window.inventory[item.id] || 0;
                 if (count > 0) {
-                    const isActive = window.activeConsumable && window.activeConsumable.id === item.id;
+                    const inSlot1 = !!(window.activeConsumable && window.activeConsumable.id === item.id);
+                    const inSlot2 = !!(window.activeConsumable2 && window.activeConsumable2.id === item.id);
+                    const isActive = inSlot1 || inSlot2;
+                    const bothFull = !!(window.activeConsumable && window.activeConsumable2);
                     const card = document.createElement('div');
                     card.className = `border p-3 rounded-sm cursor-pointer transition-all ${isActive ? 'bg-purple-900/40 border-purple-400' : 'bg-[#1A1622] border-[#3A2A44] hover:border-purple-500/50'}`;
                     card.innerHTML = `
                         <div class="flex justify-between items-center mb-1">
                             <div class="font-bold ${isActive ? 'text-purple-300' : 'text-gray-200'} text-sm">${item.name} <span class="text-[10px] text-gray-400 ml-1">所持: ${count}</span></div>
-                            ${isActive ? '<span class="text-[9px] bg-purple-600 text-white px-1.5 py-0.5 font-bold rounded">選択中</span>' : '<span class="text-[9px] text-gray-500 border border-gray-600 px-1.5 py-0.5 rounded">持ち込む</span>'}
+                            ${isActive ? `<span class="text-[9px] bg-purple-600 text-white px-1.5 py-0.5 font-bold rounded">${inSlot1 ? '一の枠に選択中' : '二の枠に選択中'}</span>` : (bothFull ? '<span class="text-[9px] text-gray-500 border border-gray-600 px-1.5 py-0.5 rounded">枠が埋まっています</span>' : '<span class="text-[9px] text-gray-500 border border-gray-600 px-1.5 py-0.5 rounded">持ち込む</span>')}
                         </div>
                         <div class="text-xs text-gray-400">${item.desc}</div>
-                        ${item.id === 'zense' ? `<div class="text-[10px] text-purple-300 mt-1">前回の生まれ: ${(function(){ try { const lid = localStorage.getItem('sengoku_last_birth_class'); const lc = lid && CLASSES.find(c => c.id === lid); const fid = localStorage.getItem('sengoku_last_birth_faction'); const lf = fid && FACTIONS.find(f => f.id === fid); return lc ? lc.name + (lf ? '・' + lf.name : '') : 'なし'; } catch (e) { return '―'; } })()}</div>` : ''}
+                        ${zenseNote(item)}
                     `;
-                    card.onclick = () => { window.activeConsumable = item; window.updateStartScreenUI(); window.closeItemStorage(); };
+                    card.onclick = () => {
+                        if (inSlot1) window.activeConsumable = null;
+                        else if (inSlot2) window.activeConsumable2 = null;
+                        else if (!window.activeConsumable) window.activeConsumable = item;
+                        else if (!window.activeConsumable2) window.activeConsumable2 = item;
+                        else return; // 両枠とも埋まっている場合は何もしない（先に選択中の道具を外す）
+                        saveMetaProgress(); window.updateStartScreenUI(); window.openItemStorage();
+                    };
                     iList.appendChild(card);
                 }
             });
@@ -5801,7 +5939,7 @@ setTimeout(() => __startDraw(null), 5000);
             for (let c of baseClasses) { rW -= c.weight; if (rW <= 0) { selectedClass = c; break; } }
             
             // v51: 前世の栞を持ち込んだ場合、前回の出生身分で生まれる
-            if (window.activeConsumable && window.activeConsumable.type === 'rebirth_class') {
+            if ([window.activeConsumable, window.activeConsumable2].some(c => c && c.type === 'rebirth_class')) { // v65 B-2: 栞がどちらの枠にあっても効く
                 try { const lastId = localStorage.getItem('sengoku_last_birth_class'); const fc = lastId && baseClasses.find(c => c.id === lastId); if (fc) selectedClass = fc; } catch (e) {}
             }
             try { localStorage.setItem('sengoku_last_birth_class', selectedClass.id); } catch (e) {}
@@ -5809,7 +5947,7 @@ setTimeout(() => __startDraw(null), 5000);
             const spawnProbability = ((selectedClass.weight / totalWeight) * 100).toFixed(1);
             let selectedFaction = FACTIONS[Math.floor(Math.random() * FACTIONS.length)];
             // v51: 前世の栞は家も固定する
-            if (window.activeConsumable && window.activeConsumable.type === 'rebirth_class') {
+            if ([window.activeConsumable, window.activeConsumable2].some(c => c && c.type === 'rebirth_class')) { // v65 B-2: 栞がどちらの枠にあっても効く
                 try { const lastF = localStorage.getItem('sengoku_last_birth_faction'); const ff = lastF && FACTIONS.find(f => f.id === lastF); if (ff) selectedFaction = ff; } catch (e) {}
             }
             try { localStorage.setItem('sengoku_last_birth_faction', selectedFaction.id); } catch (e) {}
@@ -5819,6 +5957,8 @@ setTimeout(() => __startDraw(null), 5000);
             try { const rb = parseInt(localStorage.getItem('sengoku_raid_lifebonus') || '0', 10) || 0; if (rb > 0) { state.flags.raidLifeBonus = rb; localStorage.removeItem('sengoku_raid_lifebonus'); recordChronology('番人の加護を受け、寿命の糸が十歳延びた'); } } catch (e) {}
             try { if (window.__kawaraClaimedToday && window.__kawaraClaimedToday() && state.classInfo.id !== 'sukanpin') { state.flags.dailyAgeBonus = 5; recordChronology('今日の瓦版の加護を受け、寿命の糸が五歳延びた'); } } catch (e) {}
             try { const cb = window.__campaignAgeBonus ? window.__campaignAgeBonus(state.classInfo.id) : 0; if (cb > 0) { state.flags.campaignAgeBonus = cb; recordChronology('新米輪廻者への加護を受け、寿命の糸が三十歳延びた'); } } catch (e) {}
+            // v65 A-2: 新米の加護。最初の3つの人生（開始時点の総輪廻0・1・2）だけ、開始時に立てて固定する。出生時素寒貧は対象外。瓦版チャレンジは開始経路が別なので自然に対象外
+            try { const rc0 = parseInt(window.currentReincarnationCount || 0, 10) || 0; if (rc0 < 3 && state.classInfo.id !== 'sukanpin') state.flags.rookieBlessing = true; } catch (e) {}
 
             if (state.classInfo.id === 'bushou') state.valor += 20;
             if (state.classInfo.id === 'monk') state.virtue += 30;
@@ -5862,8 +6002,10 @@ setTimeout(() => __startDraw(null), 5000);
                 if (window.activeHeirlooms.some(hl => hl.id === 'hl_kansou')) state.flags.kansouOrb = true;
             }
 
-            if (window.activeConsumable) {
-                const cons = window.activeConsumable;
+            // v65 B-2: 持ち込んだ道具は枠の数だけ（最大2つ）すべて適用し、それぞれ在庫を1つ消費する
+            const carryApplied = [];
+            [window.activeConsumable, window.activeConsumable2].forEach(cons => {
+                if (!cons) return;
                 if (cons.type === 'rebirth_class') state.flags.rebirthUsed = true;
                 else if (cons.type === 'migawari') state.flags.migawari = true;
                 else if (cons.type === 'auto_heal') state.flags.autoHeal = cons.value;
@@ -5876,8 +6018,12 @@ setTimeout(() => __startDraw(null), 5000);
                 else if (cons.type === 'health') { state.health += cons.value; state.flags.birthBonuses.health += cons.value; }
 
                 if (window.inventory[cons.id] > 0) window.inventory[cons.id] -= 1;
-                state.flags.consumedItemName = cons.name;
+                carryApplied.push(cons.name);
+            });
+            if (carryApplied.length > 0) {
+                state.flags.consumedItemName = carryApplied.join('・');
                 window.activeConsumable = null;
+                window.activeConsumable2 = null;
                 saveMetaProgress();
             }
 
@@ -6068,9 +6214,9 @@ setTimeout(() => __startDraw(null), 5000);
             const name = window.getRegisteredPlayerName ? window.getRegisteredPlayerName() : '';
             const hls = (window.activeHeirlooms || []).map(h => window.__hlDisplayName(h)).join('、');
             const slots = (window.currentReincarnationCount >= 30) ? 3 : (window.currentReincarnationCount >= 10) ? 2 : 1;
-            const cons = window.activeConsumable;
-            let consText = cons ? cons.name : 'なし';
-            if (cons && cons.type === 'rebirth_class') {
+            const carryList = [window.activeConsumable, window.activeConsumable2].filter(c => c && c.name); // v65 B-2: 2枠分
+            let consText = carryList.length ? carryList.map(c => c.name).join('／') : 'なし';
+            if (carryList.some(c => c.type === 'rebirth_class')) {
                 try { const lid = localStorage.getItem('sengoku_last_birth_class'); const lc = lid && CLASSES.find(c => c.id === lid); const fid = localStorage.getItem('sengoku_last_birth_faction'); const lf = fid && FACTIONS.find(f => f.id === fid); if (lc) consText += '（前回の生まれ: ' + lc.name + (lf ? '・' + lf.name : '') + '）'; } catch (e) {}
             }
             const row = (label, value, fn) => '<div class="flex items-center justify-between gap-2 border border-[#3A322A] bg-[#14110F] px-3 py-2.5 rounded-sm"><div class="min-w-0"><div class="text-[10px] text-gray-500 tracking-widest">' + label + '</div><div class="text-sm text-gray-100 font-bold truncate">' + value + '</div></div><button type="button" onclick="' + fn + '" class="shrink-0 text-[11px] text-gold border border-yellow-800/60 px-2.5 py-1 rounded-sm">変更</button></div>';
@@ -6175,6 +6321,7 @@ setTimeout(() => __startDraw(null), 5000);
             if (moneyDiff < 0) moneyDiff = -Math.min(state.money, -moneyDiff);
             else if (moneyDiff > 0 && state.classInfo && state.classInfo.id === 'merchant') moneyDiff = Math.floor(moneyDiff * (state.flags && state.flags.zaPrivilege ? 1.2 : 1.1));
             state.health += hpDiff; state.money += moneyDiff;
+            if (state.health <= 0) state.flags.lastLethalCause = 'wound'; // v65 A-2: 日常の衰耗で力尽きた場合は、飢饉・疫病イベントによる致死とは扱わない
             if (state.money < 0) state.money = 0;
             if (item.valor) state.valor += item.valor;
             if (item.karma) state.karma += item.karma;
@@ -6245,6 +6392,9 @@ setTimeout(() => __startDraw(null), 5000);
                 const chronBefore = state.chronology.length;
                 const classBefore = state.classInfo ? state.classInfo.id : '';
                 if (choice.kansouNG) window.__kansouSuppress = (window.__kansouSuppress || 0) + 1;
+                // v65 A-2: 死因の残留対策。この選択で新たに付いた死因だけを致死原因として判定できるよう、effect実行前に残留死因を退避して空にする
+                const causeBeforeChoice = state.deathCause;
+                state.deathCause = '';
                 let res;
                 try { res = choice.effect(state); } finally { if (choice.kansouNG) window.__kansouSuppress = Math.max(0, (window.__kansouSuppress || 1) - 1); }
                 if (classBefore) { state.flags.classHistory = state.flags.classHistory || []; if (!state.flags.classHistory.includes(classBefore)) state.flags.classHistory.push(classBefore); }
@@ -6276,6 +6426,13 @@ setTimeout(() => __startDraw(null), 5000);
                 if (state.money < 0) state.money = 0; // final guard against direct mutations inside effects
                 else if (hpChg <= -999) { state.health = 0; state.lastDamageEvent = state.flags.currentEventTitle || '重傷'; if (!state.deathCause) state.deathCause = state.mode === 'battle' ? 'battle' : 'execution'; }
                 else if (hpChg < 0) { state.lastDamageEvent = state.flags.currentEventTitle || '重傷'; if (state.health <= 0 && !state.deathCause) state.deathCause = state.mode === 'battle' ? 'battle' : 'wound'; }
+                // v65 A-2: この選択のダメージで力尽きた場合、その発生源を lastLethalCause に控える（新米の加護の発動判定は、残留する deathCause ではなくこちらを見る）
+                if (state.health <= 0) {
+                    state.flags.lastLethalCause = state.deathCause || (state.mode === 'battle' ? 'battle' : 'wound');
+                } else {
+                    state.flags.lastLethalCause = null;
+                    if (!state.deathCause) state.deathCause = causeBeforeChoice; // 生還した場合は残留死因を復元し、従来の死因表示の挙動を保つ
+                }
 
                 let tags = [];
                 if (hpChg !== 0 && hpChg > -900) tags.push(`体力${hpChg > 0 ? '+' : ''}${hpChg}`);
@@ -6323,6 +6480,9 @@ setTimeout(() => __startDraw(null), 5000);
             if (traitEl) { const ft2 = (window.FACTION_TRAITS && state.flags && state.flags.factionTrait) ? window.FACTION_TRAITS[state.flags.factionTrait] : null; if (ft2 && !state.flags.traitVoided) { traitEl.innerText = '家風 ' + ft2.buffName + '／' + ft2.debuffName; traitEl.classList.remove('hidden'); } else traitEl.classList.add('hidden'); }
             const polEl = document.getElementById('ui-policy');
             if (polEl) { if (state.flags && state.flags.daimyoPolicy && STAT_LABELS[state.flags.daimyoPolicy]) { polEl.innerText = '方針 ' + STAT_LABELS[state.flags.daimyoPolicy]; polEl.classList.remove('hidden'); } else polEl.classList.add('hidden'); }
+            // v65 A-2: 新米の加護の常時表示（対象の人生で未使用の間だけ出す。発動後は消える）
+            const rbEl = document.getElementById('ui-rookie-blessing');
+            if (rbEl) { if (state.flags && state.flags.rookieBlessing && !state.flags.rookieBlessingUsed) rbEl.classList.remove('hidden'); else rbEl.classList.add('hidden'); }
 
             const hb = document.getElementById('health-box');
             if (hb) { if (state.health <= 30) { hb.classList.add('bg-red-950', 'border-red-600'); hb.classList.remove('bg-[#201C18]', 'border-[#3A322A]'); } else { hb.classList.remove('bg-red-950', 'border-red-600'); hb.classList.add('bg-[#201C18]', 'border-[#3A322A]'); } }
@@ -6383,13 +6543,44 @@ setTimeout(() => __startDraw(null), 5000);
             const absoluteMaxAge = __isDailyLife ? (state.flags.dailyShortLife ? 60 : 70) : (70 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge);
             const randomDeathStart = __isDailyLife ? (state.flags.dailyShortLife ? 50 : 60) : (60 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge);
 
+            let __agingLethal = false; // v65 J-7: この呼び出しで老衰ダメージが致死量に達したか（地蔵・奇跡の除外判定に使う）
             if (state.age >= absoluteMaxAge && state.deathCause !== 'oldage') { 
                 state.health = 0; state.lastDamageEvent = '天寿'; state.deathCause = 'oldage'; 
                 addLog(`<span class="text-gold font-bold">過酷な戦乱を生き抜き、真の天寿（${absoluteMaxAge}歳）を全うして静かに目を閉じた……。</span>`); 
             }
-            else if (state.age >= randomDeathStart && state.deathCause !== 'oldage' && Math.random() < ((state.age - (randomDeathStart - 1)) * 0.08) * Math.max(0.5, 1 - state.luck * 0.003)) { 
-                state.health = 0; state.lastDamageEvent = '老衰'; state.deathCause = 'oldage'; 
-                addLog(`<span class="text-gray-400 font-bold">長き風雪に耐えた老躯が限界を迎え、静かに眠りについた。</span>`); 
+            else if (state.age >= randomDeathStart && state.deathCause !== 'oldage') { 
+                if (__isDailyLife) {
+                    // 瓦版チャレンジは完全隔離のため、従来の老衰抽選をそのまま維持する（v65の変更を一切効かせない）
+                    if (Math.random() < ((state.age - (randomDeathStart - 1)) * 0.08) * Math.max(0.5, 1 - state.luck * 0.003)) {
+                        state.health = 0; state.lastDamageEvent = '老衰'; state.deathCause = 'oldage'; 
+                        addLog(`<span class="text-gray-400 font-bold">長き風雪に耐えた老躯が限界を迎え、静かに眠りについた。</span>`); 
+                    }
+                } else if (state.health > 0 && state.flags.__agingDmgAge !== state.age) {
+                    // v65 J-7: 老衰は即死抽選ではなく、年齢とともに重くなる毎年のダメージ（運で軽減）。1歳につき1回だけ適用する
+                    state.flags.__agingDmgAge = state.age;
+                    const agingDmg = Math.max(1, Math.round((state.age - randomDeathStart + 1) * 6 * Math.max(0.5, 1 - (state.luck || 0) * 0.003)));
+                    state.health -= agingDmg;
+                    state.lastDamageEvent = '老衰';
+                    addLog(`<span class="text-gray-400">老いの影が忍び寄る。衰えた躯が蝕まれていく。（体力 -${agingDmg}）</span>`);
+                    if (state.health <= 0) __agingLethal = true;
+                }
+            }
+
+            // v65 A-2/J-1: 新米の加護。最初の3人生のみ、餓死・病死の致死ダメージから1回だけ体力30で生還する。傷薬・身代わり地蔵より先に発動する
+            if (state.health <= 0 && !__isDailyLife && state.flags.rookieBlessing && !state.flags.rookieBlessingUsed && state.deathCause !== 'oldage' && (state.flags.lastLethalCause === 'starvation' || state.flags.lastLethalCause === 'plague')) {
+                const blessCause = state.flags.lastLethalCause;
+                state.flags.rookieBlessingUsed = true;
+                state.flags.lastLethalCause = null;
+                state.health = 30;
+                state.deathCause = '';
+                if (blessCause === 'starvation') {
+                    recordChronology('飢えに倒れかけ、新米の加護に救われる');
+                    addLog('<span class="text-green-300 font-bold">【新米の加護】飢えに倒れかけたその時、見知らぬ手が粥を差し出した――新米輪廻者への加護が、命を繋いだ。</span>');
+                } else {
+                    recordChronology('病に倒れかけ、新米の加護に救われる');
+                    addLog('<span class="text-green-300 font-bold">【新米の加護】病に倒れかけたその時、見知らぬ手が薬湯を運んできた――新米輪廻者への加護が、命を繋いだ。</span>');
+                }
+                updateUI(); return true;
             }
 
             if (state.deathCause !== 'oldage' && state.flags.autoHeal) {
@@ -6403,13 +6594,22 @@ setTimeout(() => __startDraw(null), 5000);
                     addLog(`<span class="text-green-400 font-bold">【秘伝の傷薬】死の淵で薄れゆく意識の中、薬を飲み干して体力を ${state.flags.autoHeal} 回復し、一命を取り留めた！</span>`);
                     state.flags.autoHeal = 0;
                     state.deathCause = '';
+                    state.flags.lastLethalCause = null; // v65 A-2: 生還したので致死原因の控えは破棄する
                     updateUI();
                     return true;
                 }
             }
 
+            // v65 J-7: 老衰ダメージで力尽きた場合は、傷薬の救済を経たこの時点で死因を老衰として確定させる（身代わり地蔵・強運の奇跡は老衰には発動しない）
+            if (state.health <= 0 && __agingLethal) {
+                state.deathCause = 'oldage';
+                state.lastDamageEvent = '老衰';
+                addLog(`<span class="text-gray-400 font-bold">長き風雪に耐えた老躯が限界を迎え、静かに眠りについた。</span>`);
+            }
+
             if (state.health <= 0 && state.flags.migawari && state.deathCause !== 'oldage') {
                 state.health = 50; state.flags.migawari = false; state.deathCause = '';
+                state.flags.lastLethalCause = null; // v65 A-2: 生還したので致死原因の控えは破棄する
                 addLog(`<span class="text-purple-300 font-bold">【身代わり地蔵】懐に忍ばせていた地蔵が砕け散った！冥府の力により体力を50回復し、死の淵から奇跡的に生還する……！</span>`);
                 updateUI(); return true;
             }
@@ -6419,6 +6619,7 @@ setTimeout(() => __startDraw(null), 5000);
                 const miracleP = Math.min(0.3, (state.luck || 0) * 0.0015);
                 if (miracleP > 0 && Math.random() < miracleP) {
                     state.flags.luckMiracleUsed = true; state.health = 1; state.deathCause = '';
+                    state.flags.lastLethalCause = null; // v65 A-2: 生還したので致死原因の控えは破棄する
                     recordChronology("死の淵で強運に救われる");
                     addLog('<span class="font-bold text-gold">【強運の奇跡】九死に一生！ 致命傷を負いながらも、運命の糸が寸前で繋ぎ止めた……！</span>');
                     updateUI(); return true;
@@ -6504,6 +6705,8 @@ setTimeout(() => __startDraw(null), 5000);
                 }
                 const endingHeirloomInfo = { draw: heirloomDrawResult, club: clubEvent };
                 window.__lastHeirloomDraw = heirloomDrawResult;
+                // v65 A-3: 初回ガイドG4の拡張表示用に、今回の継承内容（冥銭・家宝・二つ名）を控える。瓦版チャレンジでは控えない
+                window.__lastInheritance = isDaily ? null : { meisen: earnedMeisen, heirloomDraw: heirloomDrawResult, title: finalTitle };
                 
                 // 追加：称号の保存
                 if (!window.unlockedTitles) window.unlockedTitles = [];
@@ -6550,7 +6753,12 @@ setTimeout(() => __startDraw(null), 5000);
         }
 
         function showGameOver(reason, title, nextHeirloom, deathCause, earnedMeisen, lostHeirlooms = [], hlInfo = null) {
-            setSceneBGM('death');
+            // v65 C: 死の静けさ ― 再生中の曲をフェードアウトし、短い無音の間（約0.65秒）を置いてから死亡曲を入れる（bgmPlay側で小さくフェードインする）
+            try {
+                if (bgmAudio && !bgmAudio.paused) bgmFadeOutAndPause(bgmAudio);
+                if (window.__goDeathBgmTimer) clearTimeout(window.__goDeathBgmTimer);
+                window.__goDeathBgmTimer = setTimeout(function() { try { setSceneBGM('death'); } catch (e) {} }, 650);
+            } catch (e) { try { setSceneBGM('death'); } catch (e2) {} }
             const screen = document.getElementById('gameover-screen'); const mainTitle = document.getElementById('go-main-title'); const subTitle = document.getElementById('go-sub-title');
             screen.className = 'hidden absolute inset-0 z-50 flex flex-col items-center justify-center p-5 text-white text-center backdrop-blur-md overflow-y-auto pointer-events-auto transition-colors duration-700'; mainTitle.className = 'text-5xl sm:text-6xl font-black mb-1 mt-2 tracking-[0.25em]';
 
@@ -6559,6 +6767,10 @@ setTimeout(() => __startDraw(null), 5000);
             else if (deathCause === 'hunted') { screen.classList.add('death-bg-hunted'); mainTitle.classList.add('death-text-hunted'); mainTitle.innerText = '野垂死'; subTitle.innerText = '- 泥に塗れ、名もなき骸となる -'; }
             else if (deathCause === 'plague') { screen.classList.add('death-bg-plague'); mainTitle.classList.add('death-text-plague'); mainTitle.innerText = '病死'; subTitle.innerText = '- 疫病に蝕まれ、志半ばで倒る -'; }
             else { screen.classList.add('death-bg-battle'); mainTitle.classList.add('death-text-battle'); mainTitle.innerText = '討死'; subTitle.innerText = '- 乱世の泡と消ゆ -'; }
+
+            // v65 C: 辞世の句（共有カードと同じ __jiseiPick・同じ引数で引き、カードと句を一致させる）
+            const goJiseiEl = document.getElementById('go-jisei');
+            if (goJiseiEl) { try { goJiseiEl.innerText = window.__jiseiPick(false, mainTitle.innerText, title) || ''; } catch (e) { goJiseiEl.innerText = ''; } }
 
             const goNameEl = document.getElementById('go-player-name');
             if(goNameEl) goNameEl.innerText = state.playerName || '名無しの権兵衛';
@@ -6602,6 +6814,50 @@ setTimeout(() => __startDraw(null), 5000);
 
             if (gameScreen) gameScreen.classList.add('hidden');
             if (gameoverScreen) gameoverScreen.classList.remove('hidden');
+            // v65 C: 段階演出の開始（DOMへの値投入は全て済んでいる。ここからは見た目だけを段階化する）
+            try { goStartCeremony(); } catch (e) { window.__goCeremonyActive = false; }
+        }
+
+        // v65 C: 通常死画面の段階演出（合計約2.8秒。画面タップで即時全表示）
+        // 段階: 1=死因の大見出し（〜0.6s） 2=死因の文（0.6s） 3=辞世の句（1.4s） 4=統計ボックス＋二つ名の強調（2.0s） 5=残り全要素（2.8s）
+        let goCeremonyTimers = [];
+        window.__goCeremonyActive = false;
+        function goCeremonyFinish() {
+            goCeremonyTimers.forEach(function(t) { clearTimeout(t); }); goCeremonyTimers = [];
+            const scr = document.getElementById('gameover-screen');
+            if (scr) {
+                scr.querySelectorAll('.go-stage').forEach(function(el) { el.classList.add('on'); });
+                const box = document.getElementById('go-stats-box'); if (box) box.classList.remove('go-title-focus');
+                scr.classList.remove('go-ceremony');
+            }
+            const mt = document.getElementById('go-main-title'); if (mt) mt.style.opacity = '1';
+            const st = document.getElementById('go-sub-title'); if (st) st.style.opacity = '1';
+            window.__goCeremonyActive = false;
+        }
+        window.__goCeremonyFinish = goCeremonyFinish;
+        function goStartCeremony() {
+            const scr = document.getElementById('gameover-screen');
+            if (!scr) { window.__goCeremonyActive = false; return; }
+            goCeremonyTimers.forEach(function(t) { clearTimeout(t); }); goCeremonyTimers = [];
+            scr.querySelectorAll('.go-stage').forEach(function(el) { el.classList.remove('on'); });
+            const box0 = document.getElementById('go-stats-box'); if (box0) box0.classList.remove('go-title-focus');
+            const title0 = document.getElementById('go-title'); if (title0) title0.classList.remove('go-title-glow');
+            const mt = document.getElementById('go-main-title'); const st = document.getElementById('go-sub-title');
+            [mt, st].forEach(function(el) { if (el) { el.style.transition = 'opacity .7s ease'; el.style.opacity = '0'; } });
+            scr.classList.add('go-ceremony');
+            window.__goCeremonyActive = true;
+            const at = function(ms, fn) { goCeremonyTimers.push(setTimeout(function() { try { fn(); } catch (e) {} }, ms)); };
+            const on = function(stage) { scr.querySelectorAll('.go-stage[data-stage="' + stage + '"]').forEach(function(el) { el.classList.add('on'); }); };
+            at(30, function() { [mt, st].forEach(function(el) { if (el) el.style.opacity = '1'; }); });
+            at(600, function() { on(2); });
+            at(1400, function() { on(3); });
+            at(2000, function() { on(4); const b = document.getElementById('go-stats-box'); if (b) b.classList.add('go-title-focus'); const t = document.getElementById('go-title'); if (t) t.classList.add('go-title-glow'); });
+            at(2800, function() { goCeremonyFinish(); });
+            at(6000, function() { if (window.__goCeremonyActive) goCeremonyFinish(); }); // 安全弁
+            if (!scr.__goCeremonyBound) {
+                scr.__goCeremonyBound = true;
+                scr.addEventListener('click', function() { if (window.__goCeremonyActive) goCeremonyFinish(); });
+            }
         }
 
         function showPremiumEnding(reason, title, nextHeirloom, earnedMeisen, hlInfo = null) {
@@ -6689,10 +6945,10 @@ setTimeout(() => __startDraw(null), 5000);
         window.resetSaveData = function(e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
             if (confirm("これまでの輪廻の記録と獲得した家宝蔵をすべて完全に消去します。\nよろしいですか？")) {
-                localStorage.removeItem('sengoku_rinne_count'); localStorage.removeItem('sengoku_heirloom'); localStorage.removeItem('sengoku_equipped_heirlooms'); localStorage.removeItem('sengoku_unlocked_heirlooms'); localStorage.removeItem('sengoku_unlocked_deaths'); localStorage.removeItem('sengoku_unlocked_titles'); localStorage.removeItem('sengoku_unlocked_kiwami'); localStorage.removeItem('sengoku_past_lives'); localStorage.removeItem('sengoku_current_run'); localStorage.removeItem('sengoku_meisen'); localStorage.removeItem('sengoku_inventory'); localStorage.removeItem('sengoku_active_consumable');
+                localStorage.removeItem('sengoku_rinne_count'); localStorage.removeItem('sengoku_heirloom'); localStorage.removeItem('sengoku_equipped_heirlooms'); localStorage.removeItem('sengoku_unlocked_heirlooms'); localStorage.removeItem('sengoku_unlocked_deaths'); localStorage.removeItem('sengoku_unlocked_titles'); localStorage.removeItem('sengoku_unlocked_kiwami'); localStorage.removeItem('sengoku_past_lives'); localStorage.removeItem('sengoku_current_run'); localStorage.removeItem('sengoku_meisen'); localStorage.removeItem('sengoku_inventory'); localStorage.removeItem('sengoku_active_consumable'); localStorage.removeItem('sengoku_active_consumable2'); localStorage.removeItem('sengoku_carry_slot2_unlocked'); // v65 B-2
                 localStorage.removeItem('sengoku_great_death_count'); localStorage.removeItem('sengoku_heirloom_history'); localStorage.removeItem('sengoku_heirloom_materials'); localStorage.removeItem('sengoku_synth_tutorial_seen'); localStorage.removeItem('sengoku_guide_seen'); localStorage.removeItem('sengoku_blessings'); // v62 F-3: 加護の予約も消去（残すとリロードで復活する）
                 
-                window.currentReincarnationCount = 0; window.greatDeathCount = 0; window.unlockedHeirlooms = []; window.heirloomHistory = []; window.activeHeirlooms = []; window.unlockedDeaths = []; window.unlockedTitles = []; window.unlockedKiwami = []; window.heirloomMaterials = {}; window.meisen = 0; window.inventory = {}; window.activeConsumable = null; window.blessings = {}; try { localStorage.removeItem('sengoku_raid_ever_claimed'); } catch (e) {}
+                window.currentReincarnationCount = 0; window.greatDeathCount = 0; window.unlockedHeirlooms = []; window.heirloomHistory = []; window.activeHeirlooms = []; window.unlockedDeaths = []; window.unlockedTitles = []; window.unlockedKiwami = []; window.heirloomMaterials = {}; window.meisen = 0; window.inventory = {}; window.activeConsumable = null; window.activeConsumable2 = null; window.carrySlot2Unlocked = false; window.blessings = {}; // v65 B-2 try { localStorage.removeItem('sengoku_raid_ever_claimed'); } catch (e) {}
                 window.updateStartScreenUI(); alert("すべての記録を初期化しました。");
             }
         };
@@ -7994,10 +8250,10 @@ if (target) target.classList.remove('hidden');
 </div>
 <div id="campaign-bonus-screen" class="hidden fixed inset-0 z-[196] bg-black/85 flex items-center justify-center p-4">
     <div class="bg-[#14100A] border border-[#8A6D2F] rounded-sm max-w-sm w-full p-6 text-center shadow-[0_0_30px_rgba(212,175,55,0.3)]">
-        <p class="text-[11px] tracking-[0.3em] text-[#CEB27A] mb-2">総プレイ3000回突破記念</p>
+        <p class="text-[11px] tracking-[0.3em] text-[#CEB27A] mb-2">新米輪廻者への加護</p>
         <h3 class="text-xl font-black text-[#F5D97E] tracking-widest mb-3">初心者応援ボーナス</h3>
-        <p class="text-sm text-gray-200 leading-relaxed">新米輪廻者キャンペーンの応援ボーナスとして、<span class="text-[#F5D97E] font-bold">冥銭 +300</span> を受け取りました。</p>
-        <p class="text-xs text-gray-400 leading-relaxed mt-2">期間中、輪廻30回未満の方が始める人生は寿命限界 +30 になります。</p>
+        <p class="text-sm text-gray-200 leading-relaxed">新米輪廻者への加護として、<span class="text-[#F5D97E] font-bold">冥銭 +300</span> を受け取りました。</p>
+        <p class="text-xs text-gray-400 leading-relaxed mt-2">輪廻30回未満の方が始める人生は寿命限界 +30 になります。</p>
         <button type="button" onclick="window.closeCampaignBonus()" class="mt-5 w-full bg-[#6B5518] hover:bg-[#8A6D2F] text-white border border-[#D4AF37] py-2.5 text-sm font-bold active:scale-95 transition-all tracking-[0.25em] rounded-sm">受け取る</button>
     </div>
 </div>
@@ -8253,11 +8509,10 @@ if (target) target.classList.remove('hidden');
 </script>
 <script>
 // v55: 新米輪廻者キャンペーン（総プレイ3000回突破記念）
-// 対象：総輪廻30回未満。特典：期間中に始める人生は寿命限界+30（素寒貧を除く）／冥銭+300（初回のみ）
-// 終了日は未定のため仮置き（2026-12-31）。本人が決めたらこの定数を差し替える。
-window.__campaignPeriod = { start: new Date('2026-11-24T00:00:00+09:00').getTime(), end: new Date('2026-12-31T23:59:59+09:00').getTime() };
-window.__campaignActive = function() { const n = Date.now(); return n >= window.__campaignPeriod.start && n <= window.__campaignPeriod.end; };
-window.__campaignEligible = function() { if (!window.__campaignActive()) return false; const c = parseInt(window.currentReincarnationCount || 0, 10) || 0; return c < 30; };
+// 対象：総輪廻30回未満。特典：対象の人生は寿命限界+30（素寒貧を除く）／冥銭+300（初回のみ）
+// v65 A-1: 常設化。期間判定を撤廃し、対象条件は「総輪廻30回未満」のみとした。
+window.__campaignEligible = function() { const c = parseInt(window.currentReincarnationCount || 0, 10) || 0; return c < 30; };
+window.__campaignActive = function() { return window.__campaignEligible(); };
 window.__campaignAgeBonus = function(classId) { return (window.__campaignEligible() && classId !== 'sukanpin') ? 30 : 0; };
 window.__campaignTitleAge = function() { return window.__campaignEligible() ? 30 : 0; };
 window.__campaignRefresh = function() {
@@ -8316,7 +8571,7 @@ window.__noticeArrange = function() {
     campEl.classList.toggle('hidden', shown !== 'campaign');
     if (raidOn && campOn) {
         more.classList.remove('hidden');
-        if (label) label.innerText = (shown === 'raid') ? '新米輪廻者キャンペーン開催中' : '共討戦 ― 冬至夢幻 ― 開催中';
+        if (label) label.innerText = (shown === 'raid') ? '新米輪廻者への加護 ― 輪廻30回まで' : '共討戦 ― 冬至夢幻 ― 開催中';
     } else {
         more.classList.add('hidden');
     }
@@ -8361,7 +8616,7 @@ window.__guideMarkSeen = function(id) { try { var s = window.__guideSeenList(); 
 window.__guideRinneCount = function() { if (typeof window.currentReincarnationCount === 'number') return window.currentReincarnationCount; try { return parseInt(localStorage.getItem('sengoku_rinne_count') || '0', 10) || 0; } catch (e) { return 0; } };
 window.__guideFirstChain = function() { var c = window.__guideRinneCount(); if (c === 0) return true; if (c === 1 && window.__guideSeenList().length > 0) return true; return false; };
 window.__guideEligible = function(id) { return window.__guideFirstChain() && window.__guideSeenList().indexOf(id) < 0; };
-window.__guideShow = function(id) { var card = window.__GUIDE_CARDS[id]; if (!card) return; window.__guideCurrent = id; var k = document.getElementById('guide-kicker'); if (k) k.innerText = card.kicker; var t = document.getElementById('guide-title'); if (t) t.innerText = card.title; var b = document.getElementById('guide-body'); if (b) b.innerText = card.body; var m = document.getElementById('guide-screen'); if (m) m.classList.remove('hidden'); };
+window.__guideShow = function(id) { var card = window.__GUIDE_CARDS[id]; if (!card) return; window.__guideCurrent = id; var k = document.getElementById('guide-kicker'); if (k) k.innerText = card.kicker; var t = document.getElementById('guide-title'); if (t) t.innerText = card.title; var b = document.getElementById('guide-body'); if (b) b.innerText = card.body; if (b && id === 'g4' && !window.__guideReplayQueue) { try { var inh = window.__lastInheritance; if (inh) { var lines = ['【この人生の実り】', '冥銭 +' + inh.meisen + ' を得た。']; if (inh.heirloomDraw && inh.heirloomDraw.kind === 'new') lines.push('家宝『' + inh.heirloomDraw.name + '』を授かった。'); else if (inh.heirloomDraw && inh.heirloomDraw.kind === 'material') lines.push('家宝『' + inh.heirloomDraw.name + '』は、素材として家宝蔵に納めた。'); if (inh.title) lines.push('二つ名『' + inh.title + '』が記録に残る。'); b.innerText = card.body + '\n\n' + lines.join('\n'); } } catch (e) {} } var m = document.getElementById('guide-screen'); if (m) m.classList.remove('hidden'); };
 window.__guideHide = function() { var m = document.getElementById('guide-screen'); if (m) m.classList.add('hidden'); window.__guideCurrent = null; };
 window.__guideReleaseGate = function() { if (!window.__guideGate) return; window.__guideGate = false; if (window.__guideCampaignDeferred) { window.__guideCampaignDeferred = false; try { window.__campaignRefresh(); } catch (e) {} } if (window.__guideKawaraDeferred) { window.__guideKawaraDeferred = false; setTimeout(function() { try { if (window.__kawaraReadToday && !window.__kawaraReadToday()) window.openKawara(); } catch (e) {} }, 400); } };
 window.closeGuide = function(e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (window.__guideReplayQueue) { var next = window.__guideReplayQueue.shift(); if (next) { window.__guideShow(next); return; } window.__guideReplayQueue = null; window.__guideHide(); return; } var id = window.__guideCurrent; if (id) window.__guideMarkSeen(id); window.__guideHide(); if (id === 'g1') window.__guideReleaseGate(); };
@@ -8399,12 +8654,29 @@ window.__guideTitleCheck = function(delay) { setTimeout(function() { try { var s
     if (cc && window.MutationObserver) {
         new MutationObserver(function() { try { if (cc.classList.contains('hidden')) return; if (window.__guideCurrent) return; if (window.__guideEligible('g3')) window.__guideShow('g3'); } catch (e) {} }).observe(cc, { attributes: true, attributeFilter: ['class'] });
     }
-    // G4：初めての結果画面にフック（結果を先に見せるため遅延表示。通常の死=1.8秒／大往生=演出が明ける3.3秒）
+    // G4：初めての結果画面にフック（結果を先に見せるため遅延表示。通常の死=v65演出の完了＋一拍／大往生=演出が明ける3.3秒）
     if (window.MutationObserver) {
         var g4Pending = false;
         var watchEnding = function(el, delay) { if (!el) return; new MutationObserver(function() { try { if (el.classList.contains('hidden')) return; if (g4Pending) return; if (!window.__guideEligible('g4')) return; g4Pending = true; setTimeout(function() { g4Pending = false; try { if (el.classList.contains('hidden')) return; if (window.__guideCurrent) return; if (window.__guideEligible('g4')) window.__guideShow('g4'); } catch (e) {} }, delay); } catch (e) {} }).observe(el, { attributes: true, attributeFilter: ['class'] }); };
-        watchEnding(document.getElementById('gameover-screen'), 1800);
         watchEnding(document.getElementById('premium-screen'), 3300);
+        // v65 A-3/C: 通常死のG4は固定1.8秒ではなく、死の演出（約2.8秒）の完了＋一拍（0.35秒）で出す。
+        // 演出をタップで飛ばした場合は、その完了時点から数える。演出フラグが立たない異常時は最大約6秒で諦めて出す
+        (function() {
+            var el = document.getElementById('gameover-screen'); if (!el || !window.MutationObserver) return;
+            new MutationObserver(function() { try {
+                if (el.classList.contains('hidden')) return;
+                if (g4Pending) return;
+                if (!window.__guideEligible('g4')) return;
+                g4Pending = true;
+                var tries = 0;
+                var iv = setInterval(function() {
+                    tries++;
+                    if (window.__goCeremonyActive && tries < 40) return;
+                    clearInterval(iv);
+                    setTimeout(function() { g4Pending = false; try { if (el.classList.contains('hidden')) return; if (window.__guideCurrent) return; if (window.__guideEligible('g4')) window.__guideShow('g4'); } catch (e) {} }, 350);
+                }, 150);
+            } catch (e) {} }).observe(el, { attributes: true, attributeFilter: ['class'] });
+        })();
     }
 })();
 </script>
