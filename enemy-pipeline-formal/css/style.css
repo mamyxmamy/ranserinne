@@ -35,6 +35,9 @@ html, body {
 body {
   min-height: 100vh;
   min-height: 100dvh;
+  /* v37: 実可視高（JS が visualViewport から維持する --app-height）を最終値にする。
+     未設定時は 100vh へフォールバック（dvh 行は JS 前の初期描画用） */
+  min-height: var(--app-height, 100vh);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -668,6 +671,9 @@ button { color: inherit; }
   width: 100vw;
   height: 100vh;
   height: 100dvh;
+  /* v37: iOS Safari の動的ツールバーで 100vh が実可視高より大きくなる問題への追従。
+     --app-height は index.html のインラインスクリプトが visualViewport.height を px で維持する */
+  height: var(--app-height, 100vh);
   max-width: 100%;
   max-height: 100%;
   margin: 0;
@@ -5673,4 +5679,55 @@ body.is-dead .comms {
   .dc-next { animation: none; }
   .depth-clear, .archive-screen, .lobby-screen { transition: none; }
   .dc-beat, .dc-beat * { transition: none !important; } /* 回収の間は静止画表示（RECOVERY-BEAT-FINAL §1） */
+}
+
+/* ---------- v37: 低丈バンドの追加圧縮（iPhone Safari 1画面収納） ----------
+   Safari のツールバー全開時は実可視高が 320〜375px 級まで落ちる。従来の
+   480/400/340px 帯の圧縮でも、(1)経路盤が内部スクロール (2)敵パネル
+   （.meters）が内部はみ出し (3)手札カードが約65pxまで痩せて面の文字が
+   途中で切れる、が残っていた（844x320／667x375／844x340 で実測）。
+   ここでは寸法の圧縮のみを行い、配色・意匠は変えない。文字は 9px を下限とする。 */
+
+/* 帯1: 〜380px。経路盤を盤内に収め、画面内の固定費を薄くする */
+@media (max-height: 380px) {
+  .desk { padding: 8px 10px 6px; }
+  .screen__content { padding: 6px 9px; gap: 7px; }
+  .route { gap: 3px; }
+  .route__floors { gap: 7px; }
+  .route__floor { gap: 8px; }
+  .log { height: 2.2em; }
+  .screen.is-map .log,
+  .screen.is-safe .log,
+  .screen.is-event .log { height: 2.2em; }
+}
+
+/* 帯2: 〜340px。トレイ内部（リーダ／注記）を詰めて手札へ高さを回し、
+   敵パネルと経路盤の内部はみ出しを消す */
+@media (max-height: 340px) {
+  .desk { padding: 6px 8px 5px; }
+  .rig { grid-template-rows: auto minmax(0, 1fr) minmax(126px, 34%); }
+  .screen__content { padding: 5px 8px; gap: 6px; }
+  /* リーダ: ランプ列を畳み、口の高さも詰める（状態は口の色・注記で判別できる） */
+  .reader { padding: 1px 8px; }
+  .reader__lamps { display: none; }
+  .reader__mouth { height: 17px; font-size: 10px; }
+  .hopper { padding-top: 2px; }
+  .hopper-note { font-size: 10px; line-height: 1.15; }
+  /* 手札カード: 内側の固定費（余白・行間）を詰め、本文の表示行数を確保する */
+  .hopper .punchcard { padding: 3px 5px 3px 6px; gap: 1px 5px; }
+  /* 敵パネル: 行間と余白を詰めてパネル内に収める */
+  .meters { padding: 2px 5px; }
+  .meters .stat { margin: 0; line-height: 1.08; }
+  .status-bay .stat { line-height: 1.1; }
+  /* 経路盤: フロア間隔とノードを詰めて盤内に収める */
+  .route { gap: 2px; }
+  .route__floors { gap: 3px; padding: 0; }
+  .route__floor { gap: 6px; }
+  .route__bar { font-size: 11px; }
+  .node { font-size: 10px; padding: 0; }
+  .node b { font-size: 9px; }
+  .log { height: 2em; }
+  .screen.is-map .log,
+  .screen.is-safe .log,
+  .screen.is-event .log { height: 2em; }
 }

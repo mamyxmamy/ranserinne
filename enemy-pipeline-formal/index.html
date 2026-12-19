@@ -14,6 +14,27 @@
   <meta name="apple-mobile-web-app-title" content="Enemy Pipeline">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    /* iPhone Safari の動的ツールバー対策（v37）: 100vh はツールバー裏まで含む
+       「大きいビューポート」で解かれるため、ツールバー全開時はデスク下段が
+       可視領域の外へ落ちて1画面に収まらない。実可視高（visualViewport）を
+       --app-height に維持し、.desk／body の高さをこちらへ追従させる。
+       dvh 非対応の旧 Safari でも効くよう px 値で入れる。 */
+    (function () {
+      var root = document.documentElement;
+      var raf = 0;
+      function update() {
+        raf = 0;
+        var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        if (h > 0) root.style.setProperty('--app-height', Math.round(h) + 'px');
+      }
+      function schedule() { if (!raf) raf = requestAnimationFrame(update); }
+      update();
+      window.addEventListener('resize', schedule, { passive: true });
+      window.addEventListener('orientationchange', schedule, { passive: true });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule, { passive: true });
+    })();
+  </script>
   <style>
     /* v15.2: 読み込みスプラッシュ。外部リソース（CSS/JS/画像/フォント）に一切依存せず
        最初の描画から表示する。SW更新直後に一式が裏で再DLされる間の真っ黒対策。
