@@ -248,6 +248,34 @@
             #splash-bg { animation: none; }
         }
 
+        /* ===== v66 項目B: 冥府の商人グラフィック（肖像ヒーロー／商品アイコン／能力タグ。モックv2準拠） ===== */
+        .shop-hero { position: relative; height: 240px; overflow: hidden; flex: none; }
+        .shop-hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+        .shop-hero:after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,5,10,.05) 40%, rgba(12,10,16,.55) 96%); pointer-events: none; }
+        .shop-icon { width: 72px; height: 72px; object-fit: cover; border-radius: 2px; border: 1px solid #4a3a2a; flex: none; }
+        .shop-tag { display: inline-block; font-size: 9px; font-weight: bold; color: #0c0a10; background: #c9a86a; border-radius: 2px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; letter-spacing: .08em; }
+
+        /* ===== v66 項目C: タイトルとビジュアル強化（絵・背景・装飾のみ。配置・操作は不変） ===== */
+        /* タイトル: 1枚絵は JS が --title-art に差し替える（未設定／失敗時は従来の emaki） */
+        #start-screen.title-bg{background:linear-gradient(180deg,rgba(8,6,5,0.50) 0%,rgba(8,6,5,0.34) 30%,rgba(8,6,5,0.55) 55%,rgba(8,6,5,0.90) 82%,rgba(8,6,5,0.96) 100%),var(--title-art, var(--emaki)) center 22%/cover no-repeat #0B0908;}
+        /* タイトル: 配置換えなし。余白・区切り線・文字階層だけで整理する */
+        #start-screen > div:first-child{padding-bottom:16px;border-bottom:1px solid rgba(197,160,89,0.38);box-shadow:0 1px 0 rgba(0,0,0,0.45);}
+        #start-screen > div:first-child h1{letter-spacing:0.22em;text-indent:0.22em;}
+        #start-screen > div:first-child .text-gold{letter-spacing:0.55em;text-indent:0.55em;margin-top:10px;}
+        #start-screen > div:first-child span{letter-spacing:0.35em;color:#b9aec6;}
+        /* メイン画面: 職業別背景レイヤー（最背面・操作対象外） */
+        #class-bg-layer{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;pointer-events:none;}
+        /* イベント帯絵: カード内の背景として薄く敷く（本文・選択肢の位置は不変） */
+        .event-active-card{position:relative;overflow:hidden;}
+        .event-band-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0.38;pointer-events:none;z-index:0;}
+        .event-active-card > *:not(.event-band-bg){position:relative;z-index:1;}
+        /* 大往生画面: 背景絵レイヤー（最背面・操作対象外） */
+        #premium-bg-art{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;pointer-events:none;}
+        /* 年表: 巻物風の装飾（地の色・金の年齢。内容・並び・操作は不変） */
+        .chronology-list{background:linear-gradient(90deg,#171208,#241b0e 8%,#2b2110 50%,#241b0e 92%,#171208);border:1px solid #6b5322;border-radius:3px;padding:0.55rem 0.65rem;box-shadow:inset 0 0 18px rgba(0,0,0,0.55);}
+        .chronology-age{color:#fbbf24;}
+        .chronology-text{color:#e8dcc0;}
+
         /* ===== 冥府の宝籤の演出（v40追加：籤筒の溜め／金の閃光／桜吹雪／結果カード） ===== */
         #gacha-fx { background: rgba(5, 4, 3, 0.88); }
         .gacha-tube { position: relative; width: 96px; height: 138px; margin: 0 auto; transform-origin: 50% 82%; }
@@ -342,6 +370,44 @@ body.pc-on #ranking-screen { font-size: 15px; }
     <script>
     if ('serviceWorker' in navigator && location.hostname === 'mamyxmamy.github.io') { navigator.serviceWorker.register('sw.js').catch(function(){}); }
     </script>
+
+<style>
+/* ===== v66 heirloom vault UI (mock-derived) ===== */
+#heirloom-list.hlv-vault { background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 64px), linear-gradient(180deg, #241a10 0%, #171008 55%, #100b06 100%); }
+.hlv-shelf-label { font-size:11px; color:#8d7c5c; letter-spacing:.3em; margin:16px 2px 0; }
+.hlv-shelf { margin-top:14px; }
+.hlv-shelf-items { display:flex; justify-content:space-around; align-items:flex-end; padding:0 6px; min-height:118px; }
+.hlv-item { width:31%; text-align:center; cursor:pointer; position:relative; background:none; border:none; padding:0; font:inherit; color:inherit; }
+.hlv-item .hlv-fig { height:104px; display:flex; align-items:flex-end; justify-content:center; position:relative; }
+.hlv-item .hlv-fig img { max-height:104px; max-width:100%; object-fit:contain; filter: drop-shadow(0 6px 8px rgba(0,0,0,.65)); position:relative; z-index:2; }
+.hlv-item .hlv-shadow { position:absolute; bottom:-3px; left:50%; transform:translateX(-50%); width:74%; height:13px; background:radial-gradient(ellipse at center, rgba(0,0,0,.75) 0%, rgba(0,0,0,0) 70%); z-index:1; }
+.hlv-item .hlv-tag { display:inline-block; margin-top:7px; padding:2px 8px; font-size:11.5px; letter-spacing:.05em; color:#ecd9a8; background:linear-gradient(180deg,#3a2a16,#241708); border:1px solid #6d5326; border-radius:3px; box-shadow:0 1px 3px rgba(0,0,0,.6); white-space:normal; line-height:1.4; text-align:center; max-width:100%; box-sizing:border-box; }
+.hlv-item .hlv-tag small { color:#a8d08d; font-size:10px; margin-left:3px; white-space:nowrap; }
+.hlv-item.hlv-unowned .hlv-fig img { filter:brightness(0) opacity(.62); }
+.hlv-item.hlv-unowned .hlv-tag { color:#a99f8a; background:#211b14; border-color:#453b2c; white-space:normal; line-height:1.4; }
+.hlv-item.hlv-unowned .hlv-tag small { color:#7e7462; font-size:10px; margin-left:3px; white-space:nowrap; }
+.hlv-item.hlv-unknown .hlv-fig img { filter:brightness(0) opacity(.20); }
+.hlv-item.hlv-unknown .hlv-tag { color:#6f6455; background:#171310; border-color:#322b22; }
+.hlv-plank { height:20px; margin-top:2px; border-radius:2px; position:relative; background:linear-gradient(180deg,#8a6238 0%,#6e4c28 22%,#4e3319 60%,#38240f 100%); box-shadow:0 6px 10px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,220,160,.35); }
+.hlv-plank::after { content:""; position:absolute; left:0; right:0; bottom:-9px; height:9px; background:linear-gradient(180deg, rgba(0,0,0,.5), transparent); }
+#heirloom-detail { position:absolute; inset:0; z-index:20; flex-direction:column; background:#000; overflow:hidden; }
+#heirloom-detail .hlv-d-bg { position:absolute; inset:0; background-size:cover; background-position:center; filter:blur(28px) brightness(.45); transform:scale(1.15); }
+#heirloom-detail .hlv-d-art { position:absolute; left:0; right:0; top:0; height:56%; background-size:contain; background-repeat:no-repeat; background-position:center 12%; }
+#heirloom-detail.hlv-with-comp .hlv-d-art { height:33%; background-position:center 8%; }
+#heirloom-detail .hlv-d-shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,3,2,.42) 0%, rgba(5,3,2,0) 30%, rgba(5,3,2,.18) 52%, rgba(5,3,2,.88) 78%, rgba(5,3,2,.97) 100%); }
+#heirloom-detail .hlv-d-content { position:relative; flex:1; overflow-y:auto; display:flex; flex-direction:column; padding:16px 20px 22px; }
+#heirloom-detail .hlv-d-back { align-self:flex-start; margin-top:36px; background:rgba(10,8,5,.55); color:#e8e0d0; border:1px solid rgba(217,164,65,.5); padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer; }
+#heirloom-detail .hlv-d-name { color:#f3d489; font-size:30px; letter-spacing:.08em; font-weight:700; text-shadow:0 2px 10px rgba(0,0,0,.9); line-height:1.3; }
+#heirloom-detail .hlv-d-hint { color:#d8c9a3; font-size:13px; margin-top:4px; text-shadow:0 1px 6px rgba(0,0,0,.9); }
+#heirloom-detail .hlv-d-badges { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+#heirloom-detail .hlv-d-badge { font-size:12.5px; padding:4px 10px; border-radius:4px; background:rgba(20,14,8,.78); border:1px solid #6d5326; color:#ffd968; }
+#heirloom-detail .hlv-d-flavor { margin-top:12px; font-size:13.5px; line-height:1.85; color:#efe6d2; background:rgba(12,9,5,.72); border-left:3px solid #d9a441; padding:10px 12px; border-radius:0 6px 6px 0; }
+#heirloom-detail .hlv-d-comp { margin-top:12px; font-size:12.5px; line-height:1.75; color:#efe6d2; background:rgba(12,9,5,.78); border-left:3px solid #d9a441; padding:10px 12px; border-radius:0 6px 6px 0; }
+#heirloom-detail .hlv-d-comp .hlv-c-head { font-size:12.5px; color:#d9c491; letter-spacing:.04em; padding-bottom:7px; border-bottom:1px solid rgba(217,164,65,.35); }
+#heirloom-detail .hlv-d-comp .hlv-c-sec { color:#d9a441; font-size:12.5px; font-weight:700; letter-spacing:.14em; margin-top:9px; }
+#heirloom-detail .hlv-d-comp .hlv-c-body { margin-top:2px; }
+#heirloom-detail .hlv-d-unowned { margin-top:16px; text-align:center; font-size:13px; font-weight:700; letter-spacing:.2em; color:#a99f8a; background:rgba(20,14,8,.78); border:1px solid #453b2c; border-radius:8px; padding:13px 0; }
+</style>
 </head>
 <body>
     <!-- オープニング・スプラッシュ（v10追加：タイトル画面の前に筆文字タイトルを表示。独立スクリプトで自己完結） -->
@@ -396,7 +462,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-1 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 65.0</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 66.0</span></div>
             </div>
 
             <div class="hidden">
@@ -529,6 +595,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
 
         <!-- ゲーム画面 -->
         <div id="game-screen" class="hidden h-full w-full flex flex-col relative z-10 overflow-hidden">
+            <div id="class-bg-layer" aria-hidden="true"></div>
             <header class="shrink-0 bg-[#14110F] border-b border-[#3A322A] p-3 z-20 shadow-md transition-colors duration-300">
                 <div class="flex justify-between items-end mb-2.5">
                     <div>
@@ -653,6 +720,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
         </div>
 
         <div id="premium-screen" class="hidden absolute inset-0 z-50 premium-bg flex flex-col items-center text-center overflow-y-auto pointer-events-auto py-6">
+            <div id="premium-bg-art" aria-hidden="true"></div>
             <div id="freeze-overlay" class="freeze-overlay"></div>
             <div id="premium-content" class="z-20 w-full px-6 opacity-0 flex flex-col items-center pointer-events-auto my-auto shrink-0">
                 <p class="text-sm sm:text-base text-yellow-200 mb-2 font-bold tracking-[0.3em] anim-slide-up" style="animation-delay: 2.0s;">人生六十年、化天のうちを比ぶれば</p>
@@ -732,6 +800,16 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div id="heirloom-list" class="flex-grow overflow-y-auto p-4 space-y-3 pb-8"></div>
             <div id="heirloom-synth-list" class="hidden flex-grow overflow-y-auto p-4 space-y-3 pb-8"></div>
             <div id="heirloom-dex-list" class="hidden flex-grow overflow-y-auto p-4 pb-8 space-y-3"></div>
+            <!-- v66 detail overlay (mock #detail) -->
+            <div id="heirloom-detail" class="hidden">
+                <div class="hlv-d-bg" id="hlv-d-bg"></div>
+                <div class="hlv-d-art" id="hlv-d-art"></div>
+                <div class="hlv-d-shade"></div>
+                <div class="hlv-d-content">
+                    <button type="button" class="hlv-d-back" onclick="window.__closeHeirloomDetail(event)">← 蔵に戻る</button>
+                    <div id="hlv-d-body"></div>
+                </div>
+            </div>
         </div>
 
         <div id="encyclopedia-screen" class="hidden absolute inset-0 z-50 bg-[#0C0A09] flex flex-col pointer-events-auto">
@@ -752,6 +830,8 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <div><h2 class="text-base font-bold text-purple-400 tracking-widest">冥府の商人</h2><p class="text-[10px] text-gray-400 mt-1">死して残るは業ばかり。冥銭と引き換えに道具を授けよう。</p></div>
                 <button type="button" onclick="window.closeShop(event)" class="action-button-main text-gray-400 hover:text-white text-3xl px-2 leading-none">&times;</button>
             </div>
+            <!-- v66 項目B: 商人の肖像（モックv2のヒーロー配置。見出し・台詞・閉じるボタンは従来のヘッダーのまま） -->
+            <div class="shop-hero"><img src="./assets/merchant/portrait.webp" alt="冥府の商人"></div>
             <div class="bg-[#181522] p-3 border-b border-[#2A1833] flex justify-between items-center shadow-md">
                 <span class="text-xs text-gray-300">所持冥銭:</span><span class="text-lg font-bold text-purple-300" id="shop-meisen">0</span>
             </div>
@@ -969,6 +1049,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <button type="button" onclick="window.switchRankTab('age')" id="tab-rank-age" class="flex-1 py-3 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors">長寿番付</button>
                 <button type="button" onclick="window.switchRankTab('money')" id="tab-rank-money" class="flex-1 py-3 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors">富国長者</button>
                 <button type="button" onclick="window.switchRankTab('ability')" id="tab-rank-ability" class="flex-1 py-3 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors">五道番付</button>
+                <button type="button" onclick="window.switchRankTab('newcomer')" id="tab-rank-newcomer" class="flex-1 py-3 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors">新米番付</button>
             </div>
             <div id="rank-stat-row" class="hidden flex border-b border-[#3A322A] bg-[#14110F] shrink-0">
                 <button type="button" onclick="window.switchRankStat('valor')" id="tab-stat-valor" class="flex-1 py-2 text-[11px] font-bold transition-colors">修羅の道</button>
@@ -1663,6 +1744,55 @@ body.pc-on #ranking-screen { font-size: 15px; }
             if (window.updateStartScreenUI) window.updateStartScreenUI();
             window.openShop();
         };
+
+// 家宝図鑑テキスト（heirloom-compendium-v1.md から生成 / v66 家宝蔵UI刷新用）
+const HEIRLOOM_COMPENDIUM = {
+  "hl_tonbogiri": { header: "分類：槍　時代：戦国時代　刀工：藤原正真と伝わる", cat: "槍", era: "戦国時代", maker: "藤原正真と伝わる", history: "徳川四天王のひとり、本多忠勝の愛槍として知られる。ある時、穂先に止まった蜻蛉が、刃の鋭さのあまり真っ二つに裂けて落ちたことから「蜻蛉切」の名が付いたという。忠勝は生涯五十七度の合戦に出て一度も傷を負わなかったと伝わり、その無傷の戦歴を支えた槍として、日本三名槍のひとつに数えられる。", features: "大笹穂と呼ばれる、幅広で大ぶりな槍身が目印。樋の中には梵字と剣の彫物が刻まれ、穂先は笹の葉のようにしなやかな曲線を描く。柄は長く、馬上でも扱える実戦本位の造りである。" },
+  "hl_dojigiri": { header: "分類：太刀　時代：平安時代　刀工：伯耆国・安綱", cat: "太刀", era: "平安時代", maker: "伯耆国・安綱", history: "源頼光が大江山の鬼・酒呑童子を斬ったと伝わる太刀で、「童子切」の名はその鬼退治に由来する。伯耆の名工・安綱の作とされ、室町期に定まった天下五剣の筆頭に数えられる。足利将軍家に伝わり、のちに豊臣秀吉、徳川家康の手を経たと伝えられ、鬼をも斬る剣として武士の宝の象徴となった。", features: "刃長およそ八十センチの、平安太刀らしい深い腰反りの姿。細身ながら凛とした太刀姿で、地鉄はよく鍛えられ、刃文は穏やかな直刃調に小丁子が交じると伝わる。柄も鞘も後世の拵えに改められ、宝として扱われてきた風格がある。" },
+  "hl_mikazuki": { header: "分類：太刀　時代：平安時代　刀工：三条宗近", cat: "太刀", era: "平安時代", maker: "三条宗近", history: "平安の名工・三条宗近の代表作。刃の働きに三日月のような影が重なって見えることから、この名で呼ばれる。足利将軍家に伝わり、豊臣秀吉を経て徳川家に渡ったとされ、天下五剣の中でも最も美しいと評される。名刀とは何かを体現する一振りとして、古くから鑑賞の対象となってきた。", features: "刃長およそ八十センチ。優美な腰反りと細身の刀身に、刃中へ三日月形の「打ちのけ」がいくつも現れるのが最大の特徴。華やかさと気品を兼ね備え、刀身そのものが工芸品として完成された姿を見せる。" },
+  "hl_murasame": { header: "分類：刀剣（伝説）　時代：物語の中の刀　出所：里見八犬伝に名を残す", cat: "刀剣（伝説）", era: "物語の中の刀", maker: "里見八犬伝に名を残す", history: "伝説では、斬った相手の血を雨のように洗い流す妖刀とされる。名の「村雨」は、通り雨のようにさっと降っては止む驟雨のこと。実在の刀としての記録はなく、江戸期の読本『南総里見八犬伝』に犬塚信乃の佩刀として描かれたことで、その名が広く知られるようになった。物語の中でこそ真価を発揮する、伝説の刀である。", features: "伝説では、抜けば刃に水滴が浮かび、血を洗うという。姿は実戦的な打刀の造りで、水を思わせる澄んだ刃文を持つと語られる。濡れた刃が光を受ける様が、驟雨の名にふさわしいとされる。" },
+  "hl_muramasa": { header: "分類：刀剣　時代：室町〜戦国時代　刀工：伊勢国桑名・村正一派", cat: "刀剣", era: "室町〜戦国時代", maker: "伊勢国桑名・村正一派", history: "伊勢の刀工・村正一派の作で、「千子」は村正の号とも伝わる。切れ味は一級だったが、徳川家にまつわる不幸――家康の父・広忠や嫡男・信康の死に村正の刀が関わったという言い伝えから、「妖刀村正」と恐れられるようになった。幕末には、その祟りの伝説ゆえにかえって倒幕の志士たちに好んで佩かれたという。", features: "刃文は左右で乱れ方が異なる「村正刃」と呼ばれる荒々しい乱れ刃。切先は鋭く両区（まち）が落ちる実戦的な姿で、見る者をぞくりとさせる迫力がある。刀身の反りは浅く、斬るための刀という性格が姿に表れている。" },
+  "hl_hasebe": { header: "分類：刀剣　時代：鎌倉時代末期　刀工：長谷部国重", cat: "刀剣", era: "鎌倉時代末期", maker: "長谷部国重", history: "織田信長の愛刀と伝わる。茶の支度を失敗した茶坊主を斬ろうとした信長が、膳棚の下へ逃げ込んだ坊主を、棚ごと刀で押し切って討ち取った。この「へし切った」一件が、そのまま刀の名になったという。後に黒田官兵衛へ下賜され、黒田家の家宝として代々伝来した。", features: "刃長60.8センチ。長谷部派らしい豪壮な板目肌に、皆焼まじりの刃文が焼かれる。実用一辺倒でない信長の美意識と、戦国武将の荒々しさが同居する一振り。" },
+  "hl_hannya": { header: "分類：太刀　時代：鎌倉時代　刀工：備前国・長光", cat: "太刀", era: "鎌倉時代", maker: "備前国・長光", history: "備前長光の太刀。その名は、当時の価格が『大般若経』六百巻の値にちなむ六百貫もの破格の値だったことに由来すると伝わる。値段そのものが名になった稀有な刀で、足利将軍家が愛蔵したとされる。金で買える格の極みとして、富と武功を併せ持つ者の手にこそふさわしいとされた。", features: "刃長およそ七十三センチ。備前物らしい華やかな丁子刃文が咲き乱れ、長光一門の丁寧な鍛えが地鉄に現れる。太刀としての姿も堂々としており、実用と鑑賞の両面で一級の名刀とされる。" },
+  "hl_nanbandou": { header: "分類：具足　時代：戦国末期〜江戸初期　出所：ヨーロッパの甲冑を取り入れた当世具足", cat: "具足", era: "戦国末期〜江戸初期", maker: "ヨーロッパの甲冑を取り入れた当世具足", history: "南蛮渡来のヨーロッパ式胸甲を取り入れた当世具足の総称。分厚い鉄板を用いるため鉄砲の弾にも耐え、実際に弾丸を傷ひとつで弾き返した跡が残るものもあるという。鉄砲の普及で戦の形が変わる時代に生まれた防具で、西洋の技術と日本の戦場の要求が出会った品である。", features: "一枚の厚い鉄板を打ち出して作る、滑らかで丸みのある胴が特徴。西洋甲冑の曲面は弾を逸らす理にかなっており、日本の鎧にはない無骨な存在感がある。これに日本の草摺や袖を組み合わせるのが南蛮胴具足の姿である。" },
+  "hl_kindami": { header: "分類：具足　時代：戦国〜江戸初期　出所：当世具足の一様式", cat: "具足", era: "戦国〜江戸初期", maker: "当世具足の一様式", history: "「金陀美」は、金属の打ち出しの美しさを讃えた名と伝わる。当世具足の中でも仕上がりの見事さで知られ、実戦の堅牢さと大将としての威容を兼ね備えた一級の具足とされた。戦場で目立つことは諸刃の剣だが、総大将の姿が兵の士気を左右した時代にあって、この輝きは武器でもあった。", features: "鉄地に金色を帯びた仕上げが全身を覆い、打ち出しの凹凸が光を受けて陰影を作る。胴も兜も派手な装飾に走らず、金属そのものの美しさで魅せる造り。威圧と気品を両立させた姿が持ち味である。" },
+  "hl_ageha": { header: "分類：陣羽織　時代：江戸初期　意匠：池田家の家紋・揚羽蝶", cat: "陣羽織", era: "江戸初期", maker: "池田家の家紋・揚羽蝶", history: "揚羽蝶は池田家の家紋として知られ、姫路城主・池田輝政の威風を象徴する意匠である。陣羽織は鎧の上に羽織り、戦陣で大将の所在と威厳を示す装いだった。背の大紋は遠くからでも判別でき、敵味方双方に「あの将あり」と知らしめる旗印の役割を果たしたという。", features: "背一面に大きな揚羽蝶の紋を染め抜いた豪壮な羽織。地は厚手の羅紗や錦を用い、裾まで紋の意匠が映える。鎧の上からでもシルエットが崩れないよう、ゆったりとした仕立てになっている。" },
+  "hl_matsukaze": { header: "分類：名馬　時代：戦国時代　主：前田慶次", cat: "名馬", era: "戦国時代", maker: "前田慶次", history: "「傾奇者」として知られる前田慶次が愛した巨馬。並の馬では御せない荒馬だったが、慶次だけにはよく懐いたという。主の死後は餌を口にせず、後を追うように死んだという伝説まで残り、馬と主の絆の物語として語り継がれている。戦場を駆ける速さと、主への忠実さで名を残した一頭である。", features: "通常の軍馬より一回り大きい巨躯で、荒々しい気性をうかがわせる逞しい首と脚を持つ。松林を吹き抜ける風のように速かったことが、その名の由来とも伝わる。鞍も手綱も慶次好みの派手な傾奇の装いだったという。" },
+  "hl_rikutou": { header: "分類：兵法書　時代：中国古代の兵法書　著者：太公望・呂尚の教えと伝わる", cat: "兵法書", era: "中国古代の兵法書", maker: "太公望・呂尚の教えと伝わる", history: "中国古代の兵法書『六韜』と『三略』を合わせた呼び名。『六韜』は太公望・呂尚の教えを記したものと伝わり、『三略』は黄石公が張良に授けた書という伝説で知られる。武田信玄をはじめ多くの戦国大名が座右の書とし、兵学の双璧として重んじられた。戦わずして勝つ道を説く、将の必読書である。", features: "巻物または冊子に記された漢文の兵書で、『六韜』は文・武・龍・虎・豹・犬の六巻、『三略』は上・中・下の三巻からなる。戦国期の日本では写本が大名家の宝として秘蔵され、容易に人の目に触れなかった。" },
+  "hl_gorin": { header: "分類：兵法書　時代：江戸初期（寛永年間）　著者：宮本武蔵", cat: "兵法書", era: "江戸初期（寛永年間）", maker: "宮本武蔵", history: "宮本武蔵が晩年、熊本の霊巌洞にこもって著した兵法書。地・水・火・風・空の五巻から、剣の道と勝負の極意を説く。二刀流（二天一流）の開祖が、生涯の実戦から得た理を余すところなく書き残した到達点であり、時代を超えて読み継がれている。武蔵自身の筆になる原本は伝わらず、写本で伝わる。", features: "和紙に墨書された五巻の書物。飾りのない実直な文体で、構えや足運びといった技術から、心の持ち様までを説く。巻物の姿そのものは質素だが、記された言葉の重みが宝としての格を作っている。" },
+  "hl_koyogunkan": { header: "分類：兵法書　時代：江戸初期成立　編者：高坂弾正ら武田家臣と伝わる", cat: "兵法書", era: "江戸初期成立", maker: "高坂弾正ら武田家臣と伝わる", history: "武田信玄の戦略・戦術・治政を記録したと伝わる軍学書で、「甲陽」は甲斐の国を指す。高坂弾正ら武田の家臣の語りを元に編まれたとされ、江戸時代には武田流軍学の基本書として広く読まれた。信玄の人材登用や領国経営の実像を伝える史料としても知られる。", features: "全二十巻ほどの大部の書物で、合戦の記録から家臣への訓戒までを収める。写本として大名家や軍学者の間に広まり、注釈書も数多く作られた。戦国大名の統治の知恵が詰まった書である。" },
+  "hl_sonshi": { header: "分類：兵法書　時代：中国・春秋時代　著者：孫武と伝わる", cat: "兵法書", era: "中国・春秋時代", maker: "孫武と伝わる", history: "中国・春秋時代に成立した兵法書『孫子』十三篇。「戦わずして人の兵を屈するは善の善なる者なり」の教えで知られ、あらゆる兵法の原点とされる。奈良時代には日本へ伝わり、のちに織田信長や徳川家康も学んだと伝わる。千年を超えて戦の理を説き続ける、不滅の古典である。", features: "元は竹簡に記されたとされる漢文の兵書で、日本では写本や版本の形で伝わった。計・作戦・謀攻など十三篇の構成は簡潔で、一篇ごとに戦の要諦が凝縮されている。古びた書物ほど重みを増す、知の宝である。" },
+  "hl_bansenshukai": { header: "分類：忍術書　時代：江戸初期（延宝年間）　編者：藤林長門守（藤林保武）", cat: "忍術書", era: "江戸初期（延宝年間）", maker: "藤林長門守（藤林保武）", history: "江戸初期、藤林長門守が伊賀・甲賀の忍術を集大成した書で、「忍びの聖典」とも呼ばれる。諜報・夜襲・火術から忍具の製法まで、忍びの技術を体系化して記した。秘伝として門外不出に近い扱いを受けながら伝わり、忍術研究の基本文献となった。影の者の知恵の結晶である。", features: "全二十二巻に及ぶ大部の巻物群。正心・忍器・陰忍・陽忍など篇を分け、図入りで忍具や術を解説する部分もある。実物の巻物は地味な外見だが、その中身は戦国の闇を生きた者たちの技術の全てである。" },
+  "hl_ranjyatai": { header: "分類：香木　時代：奈良時代より伝わる　伝来：東大寺正倉院", cat: "香木", era: "奈良時代より伝わる", maker: "東大寺正倉院", history: "東大寺正倉院に伝わる幻の香木。「蘭奢待」の三文字の中に「東大寺」の字が秘されていることでも知られる。足利義満や織田信長ら、時代の頂点に立った権力者だけが切り取りを許されたと伝わり、天下人の権威を測る象徴とされた。香木でありながら、権力そのものを体現する稀有な宝である。", features: "長さ一メートル半を超える大きな香木の原木で、黄熟香と呼ばれる上質の沈香。表面には権力者たちが切り取った跡と、その由緒を示す札が残る。焚けば比類のない芳香を放つとされ、見た目の古びた木の塊からは想像できない価値を持つ。" },
+  "hl_hiragumo": { header: "分類：茶釜　時代：戦国時代　持ち主：松永久秀", cat: "茶釜", era: "戦国時代", maker: "松永久秀", history: "戦国大名・松永久秀が愛蔵した茶釜で、平蜘蛛が這いつくばう姿に似た形から名付けられた。信長に反旗を翻した久秀は、天正五年、居城・信貴山城と運命を共にする際、この釜もろとも自爆したという伝説で知られる。名器を敵に渡すくらいなら砕け散る――「茶器と共に散った梟雄」の象徴として語り継がれている。", features: "低く平たい胴を持つ鉄製の茶釜で、這う蜘蛛を思わせる独特のシルエットが特徴。肩の張りが少なく、地に伏すような安定感のある姿をしている。古天明の作と伝わる素朴な鉄肌が、茶の湯の侘びにも合うとされた。" },
+  "hl_tsukumo": { header: "分類：茶入　時代：鎌倉〜南北朝時代と伝わる　窯：瀬戸", cat: "茶入", era: "鎌倉〜南北朝時代と伝わる", maker: "瀬戸", history: "茄子の形をした瀬戸の名物茶入で、白髪のような窯変の景色から「九十九髪」と名付けられた。千利休や豊臣秀吉が愛蔵した「天下の茄子茶入」であり、本能寺の変で失われたとも、焼け残ったとも伝わる。茶入ひとつに天下の動乱が重なる、数奇な運命を背負った名物である。", features: "小ぶりな茄子形の茶入で、肩から胴にかけて白髪のような釉の景色が流れる。蓋は象牙で仕立てられるのが通例。手のひらに収まる大きさながら、釉景色の偶然性が唯一無二の姿を作っている。" },
+  "hl_chaki": { header: "分類：茶道具　時代：安土桃山時代　持ち主：豊臣秀吉", cat: "茶道具", era: "安土桃山時代", maker: "豊臣秀吉", history: "豊臣秀吉の「黄金の茶室」に象徴される、黄金を惜しみなく使った茶道具の数々。茶の湯を権力と富の誇示に変えた秀吉好みの極致で、侘びとは対極の美意識を示す。黄金の茶室は組み立て式で持ち運べたとも伝わり、秀吉の権勢を各地に見せつける装置でもあったという。", features: "釜も茶碗も茶入も、総て黄金で誂えた一式。壁も柱も金箔で覆われた茶室の中で、道具までもが金に輝く。侘び茶の素朴さとは正反対の、眩いばかりの豪奢がこの茶器の姿である。" },
+  "hl_yohen": { header: "分類：茶碗　時代：南宋時代　窯：中国・建窯", cat: "茶碗", era: "南宋時代", maker: "中国・建窯", history: "南宋の建窯で焼かれた天目茶碗。窯変が生んだ星空のような斑文は偶然の産物で、完品は世界に三椀のみ、すべて日本に伝わった。再現不可能とされる奇跡の茶碗であり、茶の湯の世界では最高峰の名物として扱われてきた。数多の茶器の中でも、自然の偶然が作った美しさは比類がない。", features: "黒釉の内側に、青紫に輝く斑文が星空のように散る。斑の周囲には虹色の光暈がにじみ、光の角度で表情が変わる。姿はすり鉢形に近い天目形で、小さな高台を持つ。碗の中に宇宙を覗くようだと評される。" },
+  "hl_hatsuhana": { header: "分類：茶入　時代：鎌倉〜室町時代と伝わる　窯：瀬戸", cat: "茶入", era: "鎌倉〜室町時代と伝わる", maker: "瀬戸", history: "井伊家に伝わる大名物の肩衝茶入で、「初花」の銘で知られる。徳川四天王・井伊直政ゆかりの家に伝来し、茶の湯の大名物として高い格を保ち続けている。戦場で名を上げた井伊家が、茶の湯の世界でも一級の名物を守り伝えたことが、この茶入の来歴に重みを与えている。", features: "肩が張った「肩衝」形の茶入で、凛とした立ち姿が特徴。釉の景色が、春先に咲く初花を思わせることから銘が付いたとも伝わる。象牙の蓋と仕覆を伴い、大名家の家宝として丁重に扱われてきた姿である。" },
+  "hl_ido": { header: "分類：茶碗　時代：朝鮮・李朝時代　産地：朝鮮半島の民窯", cat: "茶碗", era: "朝鮮・李朝時代", maker: "朝鮮半島の民窯", history: "もとは朝鮮の日常の器だった井戸茶碗が、日本の茶人の目に留まり、やがて最高級の扱いを受けた「見立ての美」の象徴。その中でも特に大ぶりで風格のあるものが「大井戸」と呼ばれ、茶碗の最高峰の一つに数えられる。無名の陶工の手になる雑器が、異国の美意識によって宝へと変わった品である。", features: "枇杷色と呼ばれる柔らかな橙色の釉に、梅花皮（かいらぎ）と呼ばれる縮れ肌が現れる。高台は竹の節のように見える「竹節高台」。素朴で力強い姿に、使い込まれた温かみがある。" },
+  "hl_furo": { header: "分類：薬　時代：戦国〜江戸初期　出所：南蛮渡来と伝わる", cat: "薬", era: "戦国〜江戸初期", maker: "南蛮渡来と伝わる", history: "南蛮渡来と伝わる秘薬。戦国の世では将軍や大名たちが不老長寿を強く願い、南蛮よりもたらされた薬や器物は一入珍重された。西洋の医術への憧れと、死への恐れが、この小さな薬に大きな値段を付けさせた。叶わぬ夢を映す、当時の人々の願いの品である。", features: "南蛮渡来のガラス小瓶に納められた丸薬、あるいは液薬と伝わる。異国風の瓶の意匠と、得体の知れない色合いが、かえって効き目への期待を煽った。量はわずかだが、長寿への願いが詰まった品である。" },
+  "hl_tenkyugi": { header: "分類：天文具　時代：戦国末期〜江戸初期　出所：宣教師たちがもたらした南蛮の学問の品", cat: "天文具", era: "戦国末期〜江戸初期", maker: "宣教師たちがもたらした南蛮の学問の品", history: "宣教師たちがもたらした天球儀は、星の運行を立体で示す南蛮の学問の象徴だった。地球や天体の仕組みを目の当たりにした当時の日本人にとって、世界の広さを知る衝撃の品だったという。戦国の武将や知識人たちは、この小さな球の中に、まだ見ぬ世界の広がりを見た。", features: "黄銅などの金属で作られた球体に、天の星々と黄道の環が刻まれる。軸で傾けて据えられ、回転させることで星の運行を示す。台座を持つ精密な造りで、日本の工芸とは異なる異国の理知的な美しさがある。" },
+  "hl_cross": { header: "分類：信仰具　時代：安土桃山〜江戸初期　持ち主：キリシタン大名たち", cat: "信仰具", era: "安土桃山〜江戸初期", maker: "キリシタン大名たち", history: "キリシタン大名たちの信仰を象徴する黄金の十字架。南蛮貿易と布教が花開いた時代の品であり、異国の神への祈りと、貿易でもたらされる富が交わる場所にあった。やがて弾圧の時代には、命をかけて守られる信仰の証となり、その輝きに重い意味が宿るようになった。", features: "黄金で作られた十字架で、首から下げるペンダント状のものや、祭壇に据えるものがあったと伝わる。装飾は控えめながら、素材そのものの輝きが信仰の尊さを表す。ロザリオと共に伝わった品もあるという。" },
+  "hl_okina": { header: "分類：能面　時代：室町時代の作と伝わる　用途：能の翁面", cat: "能面", era: "室町時代の作と伝わる", maker: "", history: "能の翁面は本来、長寿と安寧を司る神聖な面で、舞台の最初に現れる祝いの象徴である。しかし伝説では、長く人の念を吸った面には魂が宿ると畏れられ、能楽の世界では面は「生きているもの」として扱われたという。祝いの面が、歳月の中でいつの間にか畏れの対象へと変わっていく――その境目に立つ面である。", features: "白く穏やかな翁の顔に、深い皺と柔和な笑みが刻まれる。翁面特有の、別に結わえ付ける顎（わい顎）を持つ造り。祝いの面でありながら、暗がりで見ると笑みの奥に何かを隠しているように見えるという。" },
+  "hl_kitsune": { header: "分類：毛皮　時代：不詳　出所：稲荷の使い・白狐の毛皮と伝わる", cat: "毛皮", era: "不詳", maker: "稲荷の使い・白狐の毛皮と伝わる", history: "稲荷の使いとされる白狐は、神の眷属であると同時に人を化かす不思議な存在。伝説では、その毛皮は強い守護と幸運の証とされ、同時に近づく者を試すような霊力を帯びると恐れられた。神の恵みと化かしの危うさ、その両方を一枚に宿す品として語られる。", features: "雪のように白い、長く柔らかな毛並みの毛皮。光を受けると微かに銀色に光り、触れると体温とは別の温かさを感じるという。広げれば一頭分の姿を留め、耳や尾の形まで残ると伝わる。" },
+  "hl_aoi": { header: "分類：紋章　時代：戦国時代の言い伝え　出所：戦火の中で拾われた吉兆の品", cat: "紋章", era: "戦国時代の言い伝え", maker: "戦火の中で拾われた吉兆の品", history: "葵紋といえば徳川家の三つ葉葵が知られるが、四葉の葵紋は本来存在しない「あり得ない紋」。だからこそ見つけた者には特別な幸運が舞い込むという、戦国の野に伝わる小さな吉兆の品である。大名の旗印のような表の宝ではなく、名もなき兵の懐に忍ばせて戦場を生き延びるための、個人的な幸運のお守りだったという。", features: "四枚の葵の葉を組み合わせた紋を象った、小さな金属製の紋章。四つ葉の葉の中心に金色の芯が入る。掌に収まる大きさで、裏には紐を通す環が付く。あり得ない紋だからこそ、持ち主だけの印となる。" },
+  "hl_club": { header: "分類：武器　時代：戦国時代　持ち主：名もなき素寒貧", cat: "武器", era: "戦国時代", maker: "名もなき素寒貧", history: "名も持たぬ素寒貧が生涯握り続けた、ただの木の棍棒。金も身分も家宝の加護も捨てた者が唯一頼った武器であり、その生き様そのものが伝説となった。名刀でも名槍でもない、どこにでもある木の棒。だが大往生を遂げた猛者の手にあったという一点で、この棍棒はあらゆる宝を超える物語を持つ。", features: "樫と思われる堅い木を削り出した、装飾一切なしの棍棒。握りの部分だけが長年の使用で摩耗し、手の脂で黒く光る。節や傷が無数に残り、その一つひとつが戦いの記憶だという。" },
+  "hl_tenka_daiaku": { header: "分類：印章　時代：戦国時代　持ち主：死の賭けに勝った大悪党", cat: "印章", era: "戦国時代", maker: "死の賭けに勝った大悪党", history: "討伐隊を退けた夜、奪った軍用金から鋳させた金印。印面には「天下大悪」の四文字。持つ者の悪名そのものを格上げする品であり、天下の大悪党の証として裏社会に知れ渡る。公の権威が金印に「漢委奴国王」と刻ませた故事とは正反対に、これは影の世界の権威を刻んだ印である。", features: "黄金で鋳造された重い印章で、印面に「天下大悪」の四文字が陽刻される。鈕（つまみ）は荒々しい獣の形をかたどると伝わる。押された書状は、それだけで受け取った者を震え上がらせたという。" },
+  "hl_kansou": { header: "分類：宝珠　時代：共討戦の礼として授けられる　由来：如意宝珠の伝説", cat: "宝珠", era: "共討戦の礼として授けられる", maker: "", history: "如意宝珠は、仏典に説かれる「意のままに願いを叶える珠」。冬至夢幻の番人を討ち果たした者に授けられるこの宝珠は、砕けゆく運命の糸を一度だけ結び直す力を持つという。霜の結び目に触れた者は、失われるはずだった一瞬を取り戻す。共討の戦績への、これ以上のない礼である。", features: "淡く青白い、霜の結晶を閉じ込めたような宝珠。如意宝珠の形に似て、上部が炎のように尖る。冷たい光を放ち、掌に置くと薄く霜が張るという。砕けそうな儚さと、運命を書き換える力のアンバランスが、この珠の異質さである。" },
+  "syn_shigure": { header: "分類：刀剣（合成家宝）　素材：村雨と千子村正　由来：二振りの妖刀の伝説を束ねた一振り", cat: "刀剣（合成家宝）", era: "", maker: "", history: "斬った血を雨に洗うと伝わる村雨と、徳川家に祟りをなしたと恐れられた村正。二振りの妖刀の伝説を一振りに束ねたのが、この時雨である。時雨とは、晩秋にさっと降っては止む雨のこと。伝説では、振るえば血の雨を呼び、収めれば何事もなかったように晴れるという。", features: "驟雨の名にふさわしく、刃には雨の筋のような刃文が走る。村正譲りの荒々しい乱れ刃に、村雨の伝説の澄んだ水気が重なった姿。鞘に収まれば静かな雨上がりの気配だけが残るという。" },
+  "syn_tsukioni": { header: "分類：刀剣（合成家宝）　素材：三日月宗近と童子切安綱　由来：天下五剣の双璧を束ねた霊剣", cat: "刀剣（合成家宝）", era: "", maker: "", history: "刃に三日月の映る宗近と、大江山の鬼・酒呑童子を斬った童子切。天下五剣の双璧を束ねた霊剣は、月と鬼の名を併せ持つ。伝説では、月明かりの下で抜けば刃紋の月が冴え、鬼すら退く霊威を放つという。美の極みと鬼斬りの力が同居する、五剣の頂点に立つ一振りである。", features: "深い腰反りの太刀姿に、三日月形の打ちのけが幾重にも浮かぶ。宗近の気品ある刀身に、童子切の実戦的な鋭さが加わった姿。月光を受けると刃の月がひときわ明るく見えるという。" },
+  "syn_tenkacha": { header: "分類：茶道具一式（合成家宝）　素材：蘭奢待・黄金の茶器・初花肩衝　由来：天下の名物を揃えた茶の湯の極み", cat: "茶道具一式（合成家宝）", era: "", maker: "", history: "正倉院の幻の香・蘭奢待、秀吉の黄金の茶器、井伊家に伝わる初花肩衝。天下の権力者たちが求めた名物を一式に揃えた、茶の湯の極みである。香を焚き、黄金の器で茶を点てる一席は、もはや国ひとつを動かす儀式に等しいとされた。権力・富・格式、その全てが一席に集う。", features: "黄金の茶道具一式に、大名物の肩衝茶入、そして香木・蘭奢待を添えた構成。金色の器の豪奢と、茶入の格、香の格が互いを引き立てる。一式を並べた姿そのものが、天下の縮図のようだという。" },
+  "syn_kaguramen": { header: "分類：面（合成家宝）　素材：霊狐の毛皮と呪われた翁面　由来：相反する霊を束ねた神楽の面", cat: "面（合成家宝）", era: "", maker: "", history: "稲荷の使いとされる白狐の毛皮と、長く人の念を吸って魂を宿した翁面。神楽の夜、二つが重なるとき、面は狐の笑みを浮かべるという。祝いの翁と人を化かす狐――相反する霊を束ねたこの面は、吉凶いずれの顔を見せるか、誰にも分からない。神事の場にこそふさわしい、畏れと祝いの面である。", features: "翁面の穏やかな笑みに、狐を思わせる細く吊り上がった目の線が重なる。裏側には白狐の毛が貼られ、被れば狐の気配が首筋を撫でるという。白と銀の色調で統一された、不思議な気配の面である。" },
+  "syn_tonbo_matsukaze": { header: "分類：槍（合成家宝）　素材：蜻蛉切と名馬・松風　由来：最強の槍と最速の馬の伝説", cat: "槍（合成家宝）", era: "", maker: "", history: "本多忠勝が五十七度の合戦を無傷で駆け抜けた名槍・蜻蛉切と、前田慶次にのみ懐いた巨馬・松風。最強の槍と最速の馬が揃ったとき、戦場に敵はなかったという。槍の穂先に止まる蜻蛉と、松を吹き抜ける風のような疾走が、一騎の伝説を今に伝える。", features: "蜻蛉切の大笹穂を継ぎながら、馬上での扱いに適した長柄と軽快なバランスを持つ。穂先には蜻蛉が止まるという伝説の刃。疾走する馬上から繰り出せば、風そのものが刃になるという姿である。" },
+  "syn_sansho": { header: "分類：兵法書（合成家宝）　素材：六韜三略・孫子・甲陽軍鑑　由来：古今の兵法の結晶", cat: "兵法書（合成家宝）", era: "", maker: "", history: "太公望の教えと伝わる六韜三略、兵法の原点『孫子』、武田信玄の軍学を伝える甲陽軍鑑。古今の兵法書の極意を一巻に束ねた軍学の結晶である。戦わずして勝つ道も、戦って勝つ道も、この三書の中にあるとされ、名将は枕辺に置いて眠ったという。知の継承そのものが宝となった書である。", features: "三つの兵書の精髄を写し取った一巻の書物。漢文の古典と和国の実戦記録が同居し、注釈が幾重にも書き込まれる。表紙は質素だが、開けば戦国を生きた将たちの声が重なる。" },
+  "syn_hoshi": { header: "分類：紋章（合成家宝）　素材：四葉の葵紋・天球儀・黄金の十字架　由来：天啓と吉兆が交わる印", cat: "紋章（合成家宝）", era: "", maker: "", history: "本来存在しない四葉の葵紋、南蛮の学問を示す天球儀、キリシタン大名の信仰の証たる黄金の十字架。異国の天啓と和国の吉兆が交わる場所に生まれた紋である。星の運行を読み、あり得ない幸運を掴む――天の啓示をその身に受けた者の印とされた。", features: "四葉の葵の中心に星の意匠を配し、周囲を天球儀の環が取り巻く紋章。金と銀の細工で作られ、小さいながら精緻を極める。十字の光と星の配置が、異国の天文学と和の紋章を一つに結ぶ。" },
+  "syn_souheki": { header: "分類：具足（合成家宝）　素材：南蛮胴具足と金陀美具足　由来：堅牢と威容の二極を重ねた具足", cat: "具足（合成家宝）", era: "", maker: "", history: "鉄砲の弾丸を弾き返した南蛮胴と、打ち出しの美で知られる金陀美。実戦の堅牢と大将の威容、二つの極致を重ねた鉄壁の具足である。その厚みは矢も槍も通さず、戦場に立つ姿だけで敵の戦意を挫いたと伝わる。守りの極致が、そのまま攻めの威圧になる一領である。", features: "南蛮胴の厚い一枚板に、金陀美の金の仕上げと打ち出しの美を重ねた姿。弾を逸らす曲面と、光を受ける凹凸が両立する。総大将の姿として遠目にも分かる輝きと、近づけば分かる圧倒的な厚みを持つ。" },
+  "syn_niten": { header: "分類：刀剣（合成家宝）　素材：へし切長谷部と五輪書　由来：圧し切る力と勝負の極意", cat: "刀剣（合成家宝）", era: "", maker: "", history: "信長が膳棚ごと押し切ったへし切長谷部と、二刀流の開祖・宮本武蔵が著した五輪書。圧し切る力と勝負の極意を説く書が束なった霊刀である。伝説では、五輪の理を体現した太刀筋は、構えただけで相手の心を圧し折るという。力の刀に理の書が宿った一振りである。", features: "長谷部派の豪壮な板目肌と皆焼の刃文はそのままに、柄には五輪の五巻を象る細工が施される。構えた時の重心の据わりが尋常でなく、押し切る一太刀に全てを賭ける造りだという。" },
+  "syn_hiragumo_nasu": { header: "分類：茶器（合成家宝）　素材：古天明平蜘蛛と九十九髪茄子　由来：数奇な運命を背負った茶器", cat: "茶器（合成家宝）", era: "", maker: "", history: "松永久秀が居城と運命を共にした平蜘蛛の釜と、秀吉が愛蔵し本能寺の変で失われたとも伝わる九十九髪茄子。爆散と消失、二つの数奇な運命を背負った茶器が束なった名物である。その姿は、栄華と滅びを同時に映す鏡のようだという。茶器に刻まれた戦国の栄枯盛衰そのものが、この名物の格である。", features: "平蜘蛛の釜と茄子茶入が一対をなす姿。平たく這う釜の鉄肌と、茄子茶入の白髪のような釉景色が対照をなす。滅びゆく美しさを愛でる、戦国茶人の美意識を体現する組み合わせである。" },
+  "syn_hoshiido": { header: "分類：茶碗（合成家宝）　素材：曜変天目茶碗と大井戸茶碗　由来：対極の美が宿った一椀", cat: "茶碗（合成家宝）", era: "", maker: "", history: "星空のような斑文を持つ曜変天目と、朝鮮の日常の器から国宝級へ見立てられた大井戸茶碗。偶然の窯変と素朴の極み――対極の美が一椀に宿った茶碗である。茶を点てれば、星降る夜の井戸を覗くような景色が広がるという。豪華と素朴、どちらが上かという問いを超えた先にある美しさである。", features: "枇杷色の素朴な器胎に、内側だけ曜変の星空が広がる。外は井戸茶碗の梅花皮と竹節高台、内は宇宙。手に取って覗き込んだ者だけが星空を見る、秘密の景色を持つ茶碗である。" },
+  "syn_bansen": { header: "分類：薬（合成家宝）　素材：万川集海の秘伝と南蛮不老薬　由来：忍びの里の調合", cat: "薬（合成家宝）", era: "", maker: "", history: "伊賀・甲賀の忍術を集大成した万川集海の秘伝と、南蛮渡来の不老薬。忍びの里に伝わる調合で生まれた雫は、傷と疲れを癒し、闇を駆ける力を与えるという。その製法は聖典の奥に秘され、知る者は代々、口外を禁じられた。影の世界でだけ受け継がれてきた、命をつなぐ薬である。", features: "小さな陶製の薬壺、あるいは南蛮ガラスの瓶に納められた、わずか数滴の液薬。無色に近く、香りもほとんどないという。一滴で傷の痛みが引くとされ、その得体の知れなさが忍びの道具らしい。" },
+  "syn_hannya_ageha": { header: "分類：戦装束（合成家宝）　素材：大般若長光と陣羽織・揚羽蝶　由来：名刀と威風を束ねた戦装束", cat: "戦装束（合成家宝）", era: "", maker: "", history: "大般若経六百巻にちなむ破格の値で知られた長光の太刀と、池田家の揚羽蝶を染め抜いた陣羽織。名刀と威風、二つの格を束ねた戦装束である。蝶の紋を背にこの太刀を佩く姿は、戦陣において黄金にも等しい威光を放ったという。富と名誉を同時に身にまとう、大将の晴れ姿である。", features: "丁子刃文の咲き乱れる長光の太刀と、背に大きな揚羽蝶を染めた陣羽織の一揃い。刀の華やかさと羽織の大紋が互いに競い合う。遠目には蝶、近づけば名刀――二重の格を見せる装いである。 ---" },
+};
 
         const HEIRLOOMS_DB = [
             { id: 'hl_tonbogiri', name: "天下三名槍・蜻蛉切", hint: "人知を超えた武功を挙げし者の元へ", type: "valor", value: 35, effect: "初期武功 +35", flavor: "徳川四天王・本多忠勝が愛用した大笹穂槍。穂先に止まった蜻蛉が、刃の鋭さのあまり真っ二つに裂けたという逸話からその名が付いた。忠勝は生涯57度の合戦で一度も傷を負わなかったと伝わり、その無傷を支えた槍として、天下三名槍の一つに数えられる。" },
@@ -4496,7 +4626,7 @@ choices: [
             if (listEl) listEl.classList.toggle('hidden', tab !== 'equip');
             if (synthEl) synthEl.classList.toggle('hidden', tab !== 'synth');
             if (dexEl) dexEl.classList.toggle('hidden', tab !== 'dex');
-            if (sortEl) sortEl.classList.toggle('hidden', tab !== 'equip');
+            if (sortEl) sortEl.classList.add('hidden'); // v66 sortbar hidden on all tabs
             if (tab === 'dex' && dexEl) dexEl.innerHTML = window.__heirloomDexHtml();
             // v57.1: 初回チュートリアルは合成タブを開いた時に出す（旧タイトル「家宝合成」ボタン経由の導線を移設。既読なら出ない）
             if (tab === 'synth') { setTimeout(() => { let seen = null; try { seen = localStorage.getItem('sengoku_synth_tutorial_seen'); } catch (err) {} if (seen !== '1' && window.openSynthTutorial) window.openSynthTutorial(); }, 80); }
@@ -4546,6 +4676,140 @@ choices: [
                 return html;
         };
 
+        // ===== v66 家宝蔵UI刷新：棚グリッド＋詳細オーバーレイ =====
+        // 分類は HEIRLOOM_COMPENDIUM[id].cat を正とし、括弧書きの注記（例「刀剣（伝説）」）を落として大分類へ寄せる。
+        // 刀剣＝槍・太刀・刀剣・打刀・武器／茶器＝茶釜・茶入・茶道具・茶碗・茶器／書物＝兵法書・忍術書／
+        // 具足・装束＝具足・陣羽織・戦装束・面・能面／珍品＝上記以外（名馬・香木・薬・天文具・信仰具・毛皮・紋章・印章・宝珠）。
+        // 合成家宝（syn_*）は図鑑タブの作法に合わせ、最後に「合成家宝」の棚を別枠で置く。
+        window.__hlShelfOf = function(def) {
+            if (!def) return '珍品';
+            if (isSynthHeirloomId(def.id)) return '合成家宝';
+            const comp = (typeof HEIRLOOM_COMPENDIUM !== 'undefined' && HEIRLOOM_COMPENDIUM[def.id]) || null;
+            const cat = String((comp && comp.cat) || '').replace(/（.*$/, '');
+            if (['槍', '太刀', '刀剣', '打刀', '武器'].includes(cat)) return '刀剣';
+            if (['茶釜', '茶入', '茶道具', '茶碗', '茶器'].includes(cat)) return '茶器';
+            if (['兵法書', '忍術書'].includes(cat)) return '書物';
+            if (['具足', '陣羽織', '戦装束', '面', '能面'].includes(cat)) return '具足・装束';
+            return '珍品';
+        };
+        // 状態判定は既存の作法をそのまま使う：所持＝unlockedHeirlooms／名前判明＝未所持だが heirloomHistory にある
+        // （図鑑レンダラ __heirloomDexHtml の isObtainedBefore と同じ判定）／未判明＝どちらでもない。
+        window.__hlStateOf = function(id) {
+            if ((window.unlockedHeirlooms || []).some(h => h.id === id)) return 'owned';
+            if ((window.heirloomHistory || []).includes(id)) return 'known';
+            return 'unknown';
+        };
+        window.__closeHeirloomDetail = function(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const d = document.getElementById('heirloom-detail');
+            if (d) { d.classList.add('hidden'); d.style.display = 'none'; }
+        };
+        // 詳細オーバーレイ。表示内容・出し分けは図鑑レンダラの作法に合わせる：
+        // 所持＝フル表示（絵カラー＋図鑑＋装備・強化）／名前判明＝名前・hint・効果・flavor・図鑑は出すが絵はシルエット、装備・強化は出さず「未所持」表示／
+        // 未判明＝「？？？」＋hint のみ、絵は薄いシルエット、図鑑ブロックは出さない。
+        window.__openHeirloomDetail = function(id, e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const def = HEIRLOOMS_DB.find(h => h.id === id) || synthHeirloomDef(id);
+            if (!def) return;
+            const detail = document.getElementById('heirloom-detail');
+            const body = document.getElementById('hlv-d-body');
+            if (!detail || !body) return;
+            const state = window.__hlStateOf(id);
+            const owned = state === 'owned';
+            const known = state === 'known';
+            const inst = owned ? (window.unlockedHeirlooms || []).find(h => h.id === id) : null;
+            const comp = (typeof HEIRLOOM_COMPENDIUM !== 'undefined' && HEIRLOOM_COMPENDIUM[id]) || null;
+            const imgUrl = './assets/heirlooms/h-' + id + '-detail.webp';
+            const bg = document.getElementById('hlv-d-bg');
+            const art = document.getElementById('hlv-d-art');
+            if (bg) bg.style.backgroundImage = 'url(' + imgUrl + ')';
+            if (art) {
+                art.style.backgroundImage = 'url(' + imgUrl + ')';
+                art.style.filter = owned ? '' : (known ? 'brightness(0) opacity(.62)' : 'brightness(0) opacity(.20)');
+            }
+            detail.classList.toggle('hlv-with-comp', (owned || known) && !!comp);
+            const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            // 効果文：所持品は実体の desc を優先（図鑑レンダラと同じ作法）。名前判明は DB の effect（棍棒は図鑑作法の固定文／合成は複合効果文）
+            let effectText = '';
+            if (owned) effectText = (inst && inst.desc) || def.effect || synthEffectText(def);
+            else if (known) effectText = isSynthHeirloomId(id) ? synthEffectText(def) : (id === 'hl_club' ? '初期運 +50' : def.effect);
+            let html = '<div style="height:' + (((owned || known) && comp) ? '30vh' : '46vh') + '"></div>';
+            if (state === 'unknown') {
+                html += '<div class="hlv-d-name">？？？</div>'
+                    + '<div class="hlv-d-hint">【取得条件】 ' + esc(def.hint) + '</div>';
+            } else {
+                html += '<div class="hlv-d-name">' + esc(owned ? window.__hlDisplayName(inst) : def.name) + '</div>'
+                    + '<div class="hlv-d-hint">' + esc(def.hint) + '</div>'
+                    + '<div class="hlv-d-badges"><span class="hlv-d-badge">' + esc(effectText) + '</span></div>'
+                    + '<p class="hlv-d-flavor">' + esc(def.flavor) + '</p>';
+                if (comp) {
+                    html += '<div class="hlv-d-comp"><div class="hlv-c-head">' + esc(comp.header) + '</div>'
+                        + '<div class="hlv-c-sec">【来歴】</div><p class="hlv-c-body">' + esc(comp.history) + '</p>'
+                        + '<div class="hlv-c-sec">【特徴】</div><p class="hlv-c-body">' + esc(comp.features) + '</p></div>';
+                }
+                if (owned) {
+                    // 装備ボタンは現行カードのトグル処理を流用する（下の配線参照）。文言は詳細用の「装備する／装備を外す」
+                    const isActive = (window.activeHeirlooms || []).some(h => h.id === id);
+                    html += '<div class="flex gap-2 mt-4">'
+                        + '<button type="button" id="hlv-d-equip" class="flex-1 py-3 text-sm font-bold rounded" style="background:#7b2fbe;color:#fff;border:none;cursor:pointer;">' + (isActive ? '装備を外す' : '装備する') + '</button>'
+                        + '</div><div id="hlv-d-enh"></div>';
+                } else {
+                    html += '<div class="hlv-d-unowned">未所持</div>';
+                }
+            }
+            body.innerHTML = html;
+            if (owned && inst) {
+                const maxSlots = window.getMaxHeirloomSlots();
+                const equipBtn = document.getElementById('hlv-d-equip');
+                if (equipBtn) equipBtn.onclick = (ev) => {
+                    // 現行カードの card.onclick と同じ処理（装備中なら解除／枠不足なら同一文言の alert／成功時は updateStartScreenUI）
+                    const isActiveNow = (window.activeHeirlooms || []).some(h => h.id === inst.id);
+                    if (isActiveNow) window.activeHeirlooms = window.activeHeirlooms.filter(h => h.id !== inst.id);
+                    else {
+                        if (window.activeHeirlooms.length < maxSlots) window.activeHeirlooms.push(inst);
+                        else { alert(`現在の輪廻回数(${window.currentReincarnationCount}回)では、家宝は ${maxSlots} つまでしか装備できません。`); return; }
+                    }
+                    window.updateStartScreenUI();
+                    window.openHeirloomStorage();
+                    window.__openHeirloomDetail(id); // 棚の再描画に合わせ、詳細も最新状態で開き直す
+                };
+                // 強化UIは現行カードの enhHtml 生成ロジックをそのまま使う
+                const enhWrap = document.getElementById('hlv-d-enh');
+                if (enhWrap) {
+                    let enhHtml = '';
+                    if (inst.id !== 'hl_club' && inst.id !== 'hl_kansou') {
+                        const enhNow = heirloomEnhOf(inst);
+                        const enhCost = window.__hlEnhCost(inst);
+                        if (enhCost === null) {
+                            enhHtml = `<div class="mt-2 pt-2 border-t border-[#3A322A] flex items-center justify-between"><span class="text-[10px] text-gold font-bold">強化段階 ${enhNow}/${HEIRLOOM_ENH_MAX}（最大）</span><span class="text-[10px] text-gray-500">これ以上の強化はできません</span></div>`;
+                        } else {
+                            const base = heirloomBaseValue(inst);
+                            let nextText;
+                            if (isSynthHeirloomId(inst.id)) {
+                                const proj = { type: inst.type, value: heirloomEnhValueAt(base, enhNow + 1) };
+                                if (inst.type2) { const b2 = inst.baseValue2 || 0; proj.type2 = inst.type2; proj.value2 = heirloomEnhValueAt(b2, enhNow + 1); }
+                                nextText = synthEffectText(proj);
+                            } else {
+                                nextText = heirloomEffectText(inst.type, heirloomEnhValueAt(base, enhNow + 1));
+                            }
+                            const afford = (window.meisen || 0) >= enhCost;
+                            enhHtml = `<div class="mt-2 pt-2 border-t border-[#3A322A] flex items-center justify-between gap-2">
+                                <span class="text-[10px] text-gray-400">強化段階 ${enhNow}/${HEIRLOOM_ENH_MAX}${nextText ? `<br>次の強化で ${nextText}` : ''}</span>
+                                <button type="button" data-enh-id="${inst.id}" class="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-sm border ${afford ? 'bg-purple-900 hover:bg-purple-700 text-white border-purple-500' : 'bg-gray-800 text-gray-500 border-gray-700 cursor-not-allowed'}" ${afford ? '' : 'disabled'}>強化する（${enhCost} 冥銭）</button>
+                            </div>`;
+                        }
+                    }
+                    enhWrap.innerHTML = enhHtml;
+                    const enhBtn = enhWrap.querySelector('button[data-enh-id]');
+                    if (enhBtn) enhBtn.onclick = (ev) => { window.enhanceHeirloom(inst.id, ev); window.__openHeirloomDetail(id); };
+                }
+            }
+            detail.classList.remove('hidden');
+            detail.style.display = 'flex';
+            const content = detail.querySelector('.hlv-d-content');
+            if (content) content.scrollTop = 0;
+        };
+
         window.openHeirloomStorage = function(e, tab) {
             if(e){ e.preventDefault(); e.stopPropagation(); }
             if (typeof tab === 'string') window.__heirloomTab = tab;
@@ -4558,22 +4822,18 @@ choices: [
             if (meisenEl) meisenEl.innerText = String(window.meisen || 0);
 
             hScreen.classList.remove('hidden');
+            window.__closeHeirloomDetail();
             hList.innerHTML = '';
+            hList.classList.add('hlv-vault');
 
-            if (!window.unlockedHeirlooms || window.unlockedHeirlooms.length === 0) {
-                hList.innerHTML = '<div class="text-center text-gray-500 mt-10 text-xs">蔵にはまだ何もありません。<br>偉業を成し遂げ、家宝を獲得してください。</div>';
-                if (sList) { sList.innerHTML = ''; window.__renderSynthSection(sList); }
-                window.switchHeirloomTab(window.__heirloomTab || 'equip');
-                return;
-            }
-
+            // 「全装備解除」カードは現行の見た目・文言・onclick動作のまま、棚スクロール領域の先頭に残す
             const noneCard = document.createElement('div');
             noneCard.className = `border p-3 rounded-sm cursor-pointer transition-all ${window.activeHeirlooms.length === 0 ? 'bg-yellow-900/30 border-gold' : 'bg-[#181513] border-[#3A322A] hover:border-gray-500'}`;
             noneCard.innerHTML = `<div class="font-bold text-white text-sm flex justify-between"><span>全装備解除</span></div><div class="text-xs text-gray-400 mt-1">己の身一つで乱世に挑む</div>`;
             noneCard.onclick = () => { window.activeHeirlooms = []; window.updateStartScreenUI(); window.closeHeirloomStorage(); };
             hList.appendChild(noneCard);
 
-            // 家宝の並び替え（能力別・同じチップ再タップで昇順/降順を切替）
+            // 並び替え用の互換ヘルパーは従来どおり定義だけ残す（v66では棚グリッドが並びを担い、並び替えバーは全タブ非表示）
             if (!window.__sortHeirlooms) {
                 window.__heirloomSort = window.__heirloomSort || null;
                 window.__sortHeirlooms = function(items, spec) {
@@ -4589,65 +4849,45 @@ choices: [
                     window.openHeirloomStorage();
                 };
             }
-            document.querySelectorAll('.hl-sort-chip').forEach(chip => {
-                const t = chip.getAttribute('data-hlsort');
-                const active = (!t && !window.__heirloomSort) || (window.__heirloomSort && window.__heirloomSort.type === t);
-                chip.className = 'hl-sort-chip text-[10px] px-2 py-1 rounded border ' + (active ? 'border-gold text-gold bg-yellow-900/30 font-bold' : 'border-[#3A322A] text-gray-300');
-                const base = chip.textContent.replace(/ [↓↑]$/, '');
-                chip.textContent = base + (active && t ? (window.__heirloomSort.dir < 0 ? ' ↓' : ' ↑') : '');
-            });
-            window.__sortHeirlooms(window.unlockedHeirlooms, window.__heirloomSort).forEach(item => {
-                const isActive = window.activeHeirlooms.find(h => h.id === item.id);
-                const card = document.createElement('div');
-                card.className = `border p-3 rounded-sm cursor-pointer transition-all ${isActive ? 'bg-yellow-900/40 border-gold' : 'bg-[#181513] border-[#3A322A] hover:border-gold/50'}`;
-                // v53.1: 強化UI（棍棒は独自成長のため対象外＝ボタン自体を出さない）。次の1段でどう伸びるかも併記する
-                let enhHtml = '';
-                if (item.id !== 'hl_club' && item.id !== 'hl_kansou') {
-                    const enhNow = heirloomEnhOf(item);
-                    const enhCost = window.__hlEnhCost(item);
-                    if (enhCost === null) {
-                        enhHtml = `<div class="mt-2 pt-2 border-t border-[#3A322A] flex items-center justify-between"><span class="text-[10px] text-gold font-bold">強化段階 ${enhNow}/${HEIRLOOM_ENH_MAX}（最大）</span><span class="text-[10px] text-gray-500">これ以上の強化はできません</span></div>`;
-                    } else {
-                        const base = heirloomBaseValue(item);
-                        // v62: 合成家宝は複合効果文（第1効果／第2効果）で次の段階を表示する
-                        // v65 B-1: 予告値は実効値の正本式（heirloomEnhValueAt）で計算し、6段目以降の+10%/段と2.5倍上限を反映する
-                        let nextText;
-                        if (isSynthHeirloomId(item.id)) {
-                            const proj = { type: item.type, value: heirloomEnhValueAt(base, enhNow + 1) };
-                            if (item.type2) { const b2 = item.baseValue2 || 0; proj.type2 = item.type2; proj.value2 = heirloomEnhValueAt(b2, enhNow + 1); }
-                            nextText = synthEffectText(proj);
-                        } else {
-                            nextText = heirloomEffectText(item.type, heirloomEnhValueAt(base, enhNow + 1));
-                        }
-                        const afford = (window.meisen || 0) >= enhCost;
-                        enhHtml = `<div class="mt-2 pt-2 border-t border-[#3A322A] flex items-center justify-between gap-2">
-                            <span class="text-[10px] text-gray-400">強化段階 ${enhNow}/${HEIRLOOM_ENH_MAX}${nextText ? `<br>次の強化で ${nextText}` : ''}</span>
-                            <button type="button" data-enh-id="${item.id}" class="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-sm border ${afford ? 'bg-purple-900 hover:bg-purple-700 text-white border-purple-500' : 'bg-gray-800 text-gray-500 border-gray-700 cursor-not-allowed'}" ${afford ? '' : 'disabled'}>強化する（${enhCost} 冥銭）</button>
-                        </div>`;
-                    }
+
+            // v66: 全45種（HEIRLOOMS_DB 32＋SYNTH_HEIRLOOMS_DB 13）をカテゴリ別の棚グリッドで常時表示する。
+            // 所持品のみ表示／蔵が空なら空メッセージで早期return、という現行の挙動は棚表示に置き換える。
+            const SHELVES = ['刀剣', '茶器', '書物', '具足・装束', '珍品', '合成家宝'];
+            const allDefs = HEIRLOOMS_DB.concat(SYNTH_HEIRLOOMS_DB); // 各棚内の並びはDB定義順
+            SHELVES.forEach(shelfName => {
+                const defs = allDefs.filter(d => window.__hlShelfOf(d) === shelfName);
+                if (!defs.length) return;
+                const label = document.createElement('div');
+                label.className = 'hlv-shelf-label';
+                label.textContent = '― ' + shelfName + 'の棚 ―';
+                hList.appendChild(label);
+                for (let i = 0; i < defs.length; i += 3) {
+                    const shelf = document.createElement('div');
+                    shelf.className = 'hlv-shelf';
+                    const items = document.createElement('div');
+                    items.className = 'hlv-shelf-items';
+                    defs.slice(i, i + 3).forEach(def => {
+                        const state = window.__hlStateOf(def.id);
+                        const inst = state === 'owned' ? (window.unlockedHeirlooms || []).find(h => h.id === def.id) : null;
+                        const enh = inst ? heirloomEnhOf(inst) : 0;
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'hlv-item' + (state === 'known' ? ' hlv-unowned' : '') + (state === 'unknown' ? ' hlv-unknown' : '');
+                        const tagHtml = state === 'unknown'
+                            ? '<span class="hlv-tag">？？？</span>'
+                            : '<span class="hlv-tag">' + def.name + (state === 'owned' && enh > 0 ? '<small>+' + enh + '</small>' : '') + (state === 'known' ? '<small>（未所持）</small>' : '') + '</span>';
+                        item.innerHTML = '<span class="hlv-fig"><span class="hlv-shadow"></span><img src="./assets/heirlooms/h-' + def.id + '-cut.webp" alt="' + (state === 'unknown' ? '？？？' : def.name) + '"></span>' + tagHtml;
+                        item.onclick = (ev) => { window.__openHeirloomDetail(def.id, ev); };
+                        items.appendChild(item);
+                    });
+                    shelf.appendChild(items);
+                    const plank = document.createElement('div');
+                    plank.className = 'hlv-plank';
+                    shelf.appendChild(plank);
+                    hList.appendChild(shelf);
                 }
-                card.innerHTML = `
-                    <div class="flex justify-between items-center mb-1">
-                        <div class="font-bold ${isActive ? 'text-gold' : 'text-gray-200'} text-sm">${window.__hlDisplayName(item)}</div>
-                        ${isActive ? '<span class="text-[9px] bg-gold text-black px-1.5 py-0.5 font-bold rounded">装備中</span>' : '<span class="text-[9px] text-gray-500 border border-gray-600 px-1.5 py-0.5 rounded">装備する</span>'}
-                    </div>
-                    <div class="text-xs text-gray-400">${item.desc}</div>
-                    ${enhHtml}
-                `;
-                card.onclick = () => {
-                    if (isActive) window.activeHeirlooms = window.activeHeirlooms.filter(h => h.id !== item.id);
-                    else {
-                        if (window.activeHeirlooms.length < maxSlots) window.activeHeirlooms.push(item);
-                        else { alert(`現在の輪廻回数(${window.currentReincarnationCount}回)では、家宝は ${maxSlots} つまでしか装備できません。`); return; }
-                    }
-                    window.updateStartScreenUI();
-                    window.openHeirloomStorage(); 
-                };
-                const enhBtn = card.querySelector('button[data-enh-id]');
-                if (enhBtn) enhBtn.onclick = (ev) => { window.enhanceHeirloom(item.id, ev); };
-                hList.appendChild(card);
             });
-            // v54: 家宝の合成区画（レシピ一覧＋素材一覧）。v57: 合成・素材タブのペインへ描画する
+            // v54: 家宝の合成区画（レシピ一覧＋素材一覧）。v57: 合成・素材タブのペインへ描画する（従来どおり維持）
             if (sList) { sList.innerHTML = ''; window.__renderSynthSection(sList); }
             window.switchHeirloomTab(window.__heirloomTab || 'equip');
         };
@@ -4684,11 +4924,20 @@ choices: [
 
             // v40: 宝籤の結果表示は専用演出（startGachaDraw→__showGachaResult）に移行したため、v38の結果バナーは廃止
 
+            // v66 項目B: 宝籤は独立区分として見出しを付ける（モックv2）
+            const gachaHead = document.createElement('div');
+            gachaHead.className = 'mb-2';
+            gachaHead.innerHTML = '<span class="font-black tracking-[0.3em] text-xs" style="color:#e8c268">― 宝籤 ―</span>';
+            sList.appendChild(gachaHead);
+
             // v38: 冥府の宝籤（家宝ガチャ）カード。未解放時はロック表示で存在を示す
             const gachaCard = document.createElement('div');
             if ((window.currentReincarnationCount || 0) < 30) {
                 gachaCard.className = 'border p-3 rounded-sm bg-[#12100E] border-[#221E19] opacity-70';
                 gachaCard.innerHTML = `
+                    <div class="flex gap-3">
+                        <img class="shop-icon" src="./assets/merchant/icon-takarakuji.webp" alt="宝籤">
+                        <div class="flex-1 min-w-0">
                     <div class="flex justify-between items-start mb-1">
                         <div>
                             <div class="font-bold text-gray-400 text-sm">🔒 冥府の宝籤 <span class="text-[10px] text-gray-500 ml-1">未解放</span></div>
@@ -4696,11 +4945,16 @@ choices: [
                         </div>
                         <span class="shrink-0 bg-gray-800 text-gray-500 border border-gray-700 px-3 py-1.5 rounded text-xs font-bold">300 冥銭</span>
                     </div>
+                        </div>
+                    </div>
                 `;
             } else {
                 const canDraw = window.meisen >= 300;
                 gachaCard.className = 'border p-3 rounded-sm bg-[#1C1503] border-gold/50 shadow-[0_0_12px_rgba(197,160,89,0.15)]';
                 gachaCard.innerHTML = `
+                    <div class="flex gap-3">
+                        <img class="shop-icon" src="./assets/merchant/icon-takarakuji.webp" alt="宝籤">
+                        <div class="flex-1 min-w-0">
                     <div class="flex justify-between items-start mb-1">
                         <div>
                             <div class="font-bold text-gold text-sm">冥府の宝籤 <span class="text-[10px] text-gray-400 ml-1">家宝ガチャ</span></div>
@@ -4708,6 +4962,8 @@ choices: [
                             ${(() => { const p = window.__gachaPity(); return p.remain !== null ? `<div class="text-xs text-yellow-200/80 mt-1">宝籤の天井まで あと${p.remain}回（続けて新しい家宝が出なければ、天井で必ず未所持の家宝が出る）</div>` : ''; })()}
                         </div>
                         <button id="gacha-draw-btn" class="shrink-0 bg-${canDraw ? 'yellow-700 hover:bg-yellow-600' : 'gray-800 text-gray-500'} text-white border border-${canDraw ? 'yellow-500' : 'gray-700'} px-3 py-1.5 rounded text-xs font-bold transition-colors" ${!canDraw ? 'disabled' : ''}>引く・300 冥銭</button>
+                    </div>
+                        </div>
                     </div>
                 `;
                 const gachaBtn = gachaCard.querySelector('button');
@@ -4720,12 +4976,17 @@ choices: [
             blessingHead.className = 'mt-5 mb-2';
             blessingHead.innerHTML = '<span class="text-cyan-200 font-black tracking-[0.3em] text-xs">― 輪廻の加護 ―</span><div class="text-[10px] text-gray-400 mt-1">冥銭で買う、一代限りの加護。購入すると次の人生に予約され、その人生の始まりに発動します。各種1人生に1つまで。持ち込み道具の枠は使いません。</div>';
             sList.appendChild(blessingHead);
+            // v66 項目B: 加護アイコン対応（id → アイコン）
+            const BLESSING_ICONS = { ju: './assets/merchant/icon-ju-kago.webp', sai: './assets/merchant/icon-sai-kago.webp', fu: './assets/merchant/icon-fu-kago.webp' };
             BLESSINGS_DB.forEach(b => {
                 const reserved = !!window.__blessings()[b.id];
                 const canAffordB = (window.meisen || 0) >= b.price;
                 const card = document.createElement('div');
                 card.className = 'border p-3 rounded-sm mb-3 ' + (reserved ? 'bg-cyan-950/40 border-cyan-400/60' : 'bg-[#101820] border-[#2A3A44]');
                 card.innerHTML = `
+                    <div class="flex gap-3">
+                        <img class="shop-icon" src="${BLESSING_ICONS[b.id] || ''}" alt="${b.name}">
+                        <div class="flex-1 min-w-0">
                     <div class="flex justify-between items-start mb-1">
                         <div>
                             <div class="font-bold text-cyan-100 text-sm">${b.name} ${reserved ? '<span class="text-[9px] bg-cyan-400 text-black px-1.5 py-0.5 font-bold rounded ml-1">次の人生に予約済み</span>' : ''}</div>
@@ -4734,6 +4995,8 @@ choices: [
                         <button class="shrink-0 ${(!reserved && canAffordB) ? 'bg-cyan-900 hover:bg-cyan-700 text-white border-cyan-500' : 'bg-gray-800 text-gray-500 border-gray-700 cursor-not-allowed'} border px-3 py-1.5 rounded text-xs font-bold transition-colors" ${(!reserved && canAffordB) ? '' : 'disabled'}>
                             ${reserved ? '予約済み' : b.price + ' 冥銭'}
                         </button>
+                    </div>
+                        </div>
                     </div>
                 `;
                 const bBtn = card.querySelector('button');
@@ -4771,21 +5034,39 @@ choices: [
             }
             sList.appendChild(slot2Card);
 
-            CONSUMABLES_DB.forEach(item => {
+            // v66 項目B: 持込道具をモックv2の3区分にグループ化して描画（商品・価格・購入処理は従来どおり）
+            const CONSUMABLE_ICONS = { migawari: './assets/merchant/icon-migawari-jizo.webp', kizugusuri: './assets/merchant/icon-kizugusuri.webp', gouken: './assets/merchant/icon-gouken.webp', ganyaku: './assets/merchant/icon-ganyaku.webp', heihou: './assets/merchant/icon-heihou.webp', inori: './assets/merchant/icon-inori.webp', kuroin: './assets/merchant/icon-kuroin.webp', shippo: './assets/merchant/icon-shippo.webp', tegata: './assets/merchant/icon-tegata.webp', zense: './assets/merchant/icon-zense-shiori.webp' };
+            const CONSUMABLE_TAGS = { migawari: '命', kizugusuri: '回復', gouken: '体力', ganyaku: '武功', heihou: '知略', inori: '人徳', kuroin: '悪逆', shippo: '運', tegata: '所持金', zense: '特別' };
+            const CONSUMABLE_GROUPS = [
+                { title: '― 持込道具：命を守る ―', ids: ['migawari', 'kizugusuri', 'gouken'] },
+                { title: '― 持込道具：能力を授ける ―', note: '次の人生の初期能力が上がる。', ids: ['ganyaku', 'heihou', 'inori', 'kuroin', 'shippo'] },
+                { title: '― 持込道具：富と特別 ―', ids: ['tegata', 'zense'] }
+            ];
+            CONSUMABLE_GROUPS.forEach(group => {
+                const gHead = document.createElement('div');
+                gHead.className = 'mt-5 mb-2';
+                gHead.innerHTML = '<span class="text-purple-300 font-black tracking-[0.3em] text-xs">' + group.title + '</span>' + (group.note ? '<div class="text-[10px] text-gray-400 mt-1">' + group.note + '</div>' : '');
+                sList.appendChild(gHead);
+                group.ids.map(id => CONSUMABLES_DB.find(x => x.id === id)).filter(Boolean).forEach(item => {
                 const count = window.inventory[item.id] || 0;
                 const canAfford = window.meisen >= item.price;
                 const card = document.createElement('div');
                 card.className = `border p-3 rounded-sm transition-all bg-[#1A1622] border-[#3A2A44]`;
                 card.innerHTML = `
+                    <div class="flex gap-3">
+                        <img class="shop-icon" src="${CONSUMABLE_ICONS[item.id] || ''}" alt="${item.name}">
+                        <div class="flex-1 min-w-0">
                     <div class="flex justify-between items-start mb-1">
                         <div>
-                            <div class="font-bold text-purple-300 text-sm">${item.name} <span class="text-[10px] text-gray-400 ml-1">所持: ${count}</span></div>
+                            <div class="font-bold text-purple-300 text-sm">${item.name}<span class="shop-tag">${CONSUMABLE_TAGS[item.id] || ''}</span> <span class="text-[10px] text-gray-400 ml-1">所持: ${count}</span></div>
                             <div class="text-xs text-gray-400 mt-1 pr-2">${item.desc}</div>
                             ${item.id === 'zense' ? `<div class="text-[10px] text-purple-300 mt-1">前回の生まれ: ${(function(){ try { const lid = localStorage.getItem('sengoku_last_birth_class'); const lc = lid && CLASSES.find(c => c.id === lid); const fid = localStorage.getItem('sengoku_last_birth_faction'); const lf = fid && FACTIONS.find(f => f.id === fid); return lc ? lc.name + (lf ? '・' + lf.name : '') : 'なし（初回プレイでは使えません）'; } catch (e) { return '―'; } })()}</div>` : ''}
                         </div>
                         <button class="shrink-0 bg-${canAfford ? 'purple-900 hover:bg-purple-700' : 'gray-800 text-gray-500'} text-white border border-${canAfford ? 'purple-500' : 'gray-700'} px-3 py-1.5 rounded text-xs font-bold transition-colors" ${!canAfford ? 'disabled' : ''}>
                             ${item.price} 冥銭
                         </button>
+                    </div>
+                        </div>
                     </div>
                 `;
                 const btn = card.querySelector('button');
@@ -4797,6 +5078,7 @@ choices: [
                     }
                 };
                 sList.appendChild(card);
+                });
             });
         };
 
@@ -5070,7 +5352,7 @@ choices: [
             const dendoBadge = (Number(data.money) || 0) >= 1000000 ? '<span class="text-[9px] font-black bg-yellow-400 text-yellow-900 px-1.5 py-0.5 rounded-sm border border-yellow-200">富国殿堂入り</span>' : '';
             const dendoReason = (Number(data.money) || 0) >= 1000000 ? '<div class="text-[11px] leading-relaxed text-yellow-200/80 bg-yellow-900/20 border border-yellow-700/40 rounded-sm px-2 py-1.5 mb-2">朱印船の荒波を越え築いた富は、作者の見込みすら大きく超えた。順位で量るものにあらず、殿堂に祀り称える。</div>' : '';
             let totalHtml = '';
-            if (ctx.type === 'total' && typeof data.karma === 'number' && typeof data.luck === 'number' && typeof data.strategy === 'number' && typeof data.virtue === 'number') {
+            if ((ctx.type === 'total' || ctx.type === 'newcomer') && typeof data.karma === 'number' && typeof data.luck === 'number' && typeof data.strategy === 'number' && typeof data.virtue === 'number') {
                 const lr = calculateLifeRank(data);
                 totalHtml = `<div class="text-xs text-gray-300 mb-2">総合 <strong class="text-gold text-lg">${lr.score}</strong> 点 <span class="text-[10px] font-bold text-yellow-200 bg-yellow-900/50 border border-yellow-700/50 px-1 py-0.5 rounded">${lr.rank}ランク</span></div>`;
             }
@@ -5133,7 +5415,7 @@ choices: [
 
         window.switchRankTab = async function(type) {
             window.__rankTab = type;
-            ['total', 'age', 'money', 'ability'].forEach(t => {
+            ['total', 'age', 'money', 'ability', 'newcomer'].forEach(t => {
                 const el = document.getElementById(`tab-rank-${t}`);
                 if(t === type) { el.className = "flex-1 py-3 text-xs font-bold text-gold border-b-2 border-gold transition-colors"; } 
                 else { el.className = "flex-1 py-3 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors"; }
@@ -5157,7 +5439,10 @@ choices: [
                 // データ自体は変更しない、表示側だけの処理。同名の記録は同一プレイヤーとして扱う。
                 // v26: 総合タブの指標は calculateLifeRank のスコア（サーバー側で並べ替えできないため新着順に取得し表示側で算出）。
                 // karma/luck/strategy/virtue をすべて持つ記録だけを総合の対象とし、旧記録は総合に出さない（他タブには影響しない）。
-                const isTotal = (type === 'total');
+                const isTotal = (type === 'total' || type === 'newcomer');
+                // v66: 新米番付は総合と同じ集計（calculateLifeRank＋名前ごと最良）で、rinneCount が数値で30以下の記録だけを対象とする（rinneCount を持たない旧記録は対象外）
+                const isNewcomer = (type === 'newcomer');
+                const isRinneEligible = (data) => typeof data.rinneCount === 'number' && data.rinneCount <= 30;
                 // v48.6: 能力番付タブでは選択中の能力（__rankStat、既定は武功）で集計する
                 const statField = (type === 'ability') ? (window.__rankStat || 'valor') : type;
                 const statRow = document.getElementById('rank-stat-row');
@@ -5186,7 +5471,7 @@ choices: [
                     // v38: 最近の記録。投稿日時の新しい順に取得し、名前ごとの集約はせずそのまま並べる（同一人物の複数表示OK、上限50件）。
                     // 総合タブでは、拡張4項目を持たない旧記録はスコアを算出できないため対象外とする（最高記録と同じ基準）。
                     collectDocs(await boardRef.orderBy('timestamp', 'desc').limit(50).get());
-                    records = allRecords.filter(d => metricOf(d) !== null).slice(0, 50);
+                    records = allRecords.filter(d => metricOf(d) !== null && (!isNewcomer || isRinneEligible(d))).slice(0, 50);
                 } else {
                     if (isTotal) {
                         // v36: 投稿が増えると、古いが優秀な記録が「新しい順150件」の枠から押し出されて総合から消えてしまう問題への対処。
@@ -5207,6 +5492,7 @@ choices: [
                     allRecords.forEach(data => {
                         const metric = metricOf(data);
                         if (metric === null) return;
+                        if (isNewcomer && !isRinneEligible(data)) return;
                         const nameKey = data.playerName || '名無し';
                         const cur = bestByName.get(nameKey);
                         if (!cur || metric > metricOf(cur) || (metric === metricOf(cur) && tsOf(data) < tsOf(cur))) {
@@ -5277,7 +5563,7 @@ choices: [
                     if (isMine && (isRecentMode || rank > 3)) { bgStyle = 'bg-gradient-to-r from-purple-900/40 to-[#181513] border-purple-400/70'; }
 
                     let scoreText = '';
-                    if(type === 'total') { const lr = calculateLifeRank(data); scoreText = `総合 <strong class="text-gold text-xl">${lr.score}</strong> <span class="text-xs">点</span> <span class="text-[10px] font-bold text-yellow-200 bg-yellow-900/50 border border-yellow-700/50 px-1 py-0.5 rounded align-middle">${lr.rank}ランク</span>`; }
+                    if(type === 'total' || type === 'newcomer') { const lr = calculateLifeRank(data); scoreText = `総合 <strong class="text-gold text-xl">${lr.score}</strong> <span class="text-xs">点</span> <span class="text-[10px] font-bold text-yellow-200 bg-yellow-900/50 border border-yellow-700/50 px-1 py-0.5 rounded align-middle">${lr.rank}ランク</span>`; }
                     if(type === 'age') scoreText = `享年 <strong class="text-blood text-xl">${data.age}</strong> <span class="text-xs">歳</span>`;
                     if(type === 'money') scoreText = `所持金 <strong class="text-gold text-xl">${data.money}</strong> <span class="text-xs">文</span>`;
                     if(statField === 'valor') scoreText = `武功 <strong class="text-red-400 text-xl">${data.valor}</strong>`;
@@ -5549,7 +5835,14 @@ const ctx = cv.getContext('2d');
 const drawAll = (bgImg) => {
 if (bgImg) {
 ctx.drawImage(bgImg, 0, 0, 1080, 1350);
+if (isPremium) {
+// v66 C: 大往生カードは daiojo の絵を上部ヘッダーとして見せ、下部ほど濃く落とす
+const grad = ctx.createLinearGradient(0, 0, 0, 1350);
+grad.addColorStop(0, 'rgba(12,10,8,0.42)'); grad.addColorStop(0.38, 'rgba(12,10,8,0.62)'); grad.addColorStop(1, 'rgba(12,10,8,0.94)');
+ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1350);
+} else {
 ctx.fillStyle = 'rgba(12,10,8,0.82)'; ctx.fillRect(0, 0, 1080, 1350);
+}
 } else {
 ctx.fillStyle = '#161311'; ctx.fillRect(0, 0, 1080, 1350);
 }
@@ -5701,7 +5994,7 @@ try {
 const __bgImg = new Image();
 __bgImg.onload = () => __startDraw(__bgImg);
 __bgImg.onerror = () => __startDraw(null);
-__bgImg.src = window.__CARD_BG_URI;
+__bgImg.src = isPremium ? './assets/death/daiojo.webp' : window.__CARD_BG_URI; // v66 C: 大往生時は daiojo を背景に流用（読込失敗時は従来の暗地）
 setTimeout(() => __startDraw(null), 5000);
 } catch (e) { __startDraw(null);}
 } catch (e) { resolve(null);}
@@ -5770,6 +6063,7 @@ setTimeout(() => __startDraw(null), 5000);
             setSceneBGM('title');
             resetAllStateAndUI(); window.updateStartScreenUI();
             if (startScreen) startScreen.classList.remove('hidden');
+            if (window.__v66TitleArt) window.__v66TitleArt(); // v66 C: タイトル表示ごとに1枚絵をランダム選択
         };
 
         window.resumeGame = function(e) {
@@ -6356,6 +6650,7 @@ setTimeout(() => __startDraw(null), 5000);
                 <div class="text-[13px] leading-relaxed text-gray-100 font-bold">${textContent}</div>
             `;
             logContainer.appendChild(card);
+            if (window.__v66EventBand) window.__v66EventBand(card, ev); // v66 C: 帯絵をカード背景として薄く敷く（本文・選択肢の位置は不変）
             choicesContainer.innerHTML = '';
 
             const saEntries = [];
@@ -6462,8 +6757,62 @@ setTimeout(() => __startDraw(null), 5000);
             }
         }
 
+        // ===== v66 項目C: タイトルとビジュアル強化（絵・背景・装飾のみ。操作・遷移・数値・セーブ形式は不変） =====
+        const V66_TITLE_POOL = ['./assets/emaki.webp', './assets/raid-art.webp', './assets/title/rinneko.webp', './assets/title/merchant.webp', './assets/merchant/portrait.webp', './assets/heirlooms/h-hl_hasebe-detail.webp'];
+        window.__v66TitleArt = function() {
+            const scr = document.getElementById('start-screen'); if (!scr) return;
+            const pick = V66_TITLE_POOL[Math.floor(Math.random() * V66_TITLE_POOL.length)];
+            if (pick === './assets/emaki.webp') { scr.style.removeProperty('--title-art'); return; }
+            const img = new Image();
+            img.onload = function() { scr.style.setProperty('--title-art', 'url("' + pick + '")'); };
+            img.onerror = function() { scr.style.removeProperty('--title-art'); }; // 読込失敗時は従来のタイトル絵（emaki）へフォールバック
+            img.src = pick;
+        };
+        const V66_CLASS_IDS = ['peasant', 'ashigaru', 'merchant', 'bushou', 'ninja', 'monk', 'kuge', 'daimyo', 'bandit', 'rounin', 'sukanpin'];
+        let __v66ClassBgId = '__init__';
+        window.__v66ClassBg = function() {
+            const layer = document.getElementById('class-bg-layer'); if (!layer) return;
+            const cid = (typeof state !== 'undefined' && state && state.classInfo && V66_CLASS_IDS.includes(state.classInfo.id)) ? state.classInfo.id : null;
+            if (cid === __v66ClassBgId) return;
+            __v66ClassBgId = cid;
+            if (!cid) { layer.style.backgroundImage = 'none'; return; }
+            const url = './assets/class-bg/bg-class-' + cid + '.webp';
+            const img = new Image();
+            img.onload = function() { if (__v66ClassBgId === cid) layer.style.backgroundImage = 'linear-gradient(180deg, rgba(9,8,7,0.52) 0%, rgba(9,8,7,0.74) 100%), url("' + url + '")'; };
+            img.onerror = function() { if (__v66ClassBgId === cid) layer.style.backgroundImage = 'none'; }; // 読込失敗時は背景なし（従来表示）
+            img.src = url;
+        };
+        // 戦場系の判定: 現在モードが battle で、イベントの mode 配列に 'battle' を含むもの。それ以外（fugitive 含む）は normal
+        window.__v66EventBand = function(card, ev) {
+            try {
+                const isBattle = !!(typeof state !== 'undefined' && state && state.mode === 'battle' && ev && ev.mode && ev.mode.includes('battle'));
+                const url = isBattle ? './assets/bands/battle.webp' : './assets/bands/normal.webp';
+                const img = new Image();
+                img.onload = function() {
+                    if (!card || !card.isConnected) return;
+                    const bg = document.createElement('div'); bg.className = 'event-band-bg'; bg.style.backgroundImage = 'url("' + url + '")';
+                    card.insertBefore(bg, card.firstChild);
+                };
+                img.onerror = function() {}; // 読込失敗時は帯なし（従来表示）
+                img.src = url;
+            } catch (e) {}
+        };
+        window.__v66DeathBg = function(isPremium) {
+            const scr = document.getElementById(isPremium ? 'premium-screen' : 'gameover-screen'); if (!scr) return;
+            const url = isPremium ? './assets/death/daiojo.webp' : './assets/death/death.webp';
+            const img = new Image();
+            img.onload = function() {
+                if (isPremium) { const art = document.getElementById('premium-bg-art'); if (art) art.style.backgroundImage = 'linear-gradient(180deg, rgba(8,7,6,0.30), rgba(8,7,6,0.72)), url("' + url + '")'; }
+                else { scr.style.backgroundImage = 'linear-gradient(180deg, rgba(5,4,4,0.55), rgba(5,4,4,0.82)), url("' + url + '")'; scr.style.backgroundSize = 'cover'; scr.style.backgroundPosition = 'center'; }
+            };
+            img.onerror = function() { if (!isPremium) scr.style.backgroundImage = ''; }; // 読込失敗時は従来表示
+            img.src = url;
+        };
+        try { window.__v66TitleArt(); } catch (e) {}
+
         function updateUI() {
             if (!uiAge) return;
+            if (window.__v66ClassBg) window.__v66ClassBg();
             if (uiPlayerName) uiPlayerName.innerText = `【 ${state.playerName} 】`;
             
             uiAge.innerText = state.age; uiClass.innerText = state.classInfo ? state.classInfo.name : '--'; uiHealth.innerText = Math.max(0, state.health); uiMoney.innerText = state.money;
@@ -6761,6 +7110,7 @@ setTimeout(() => __startDraw(null), 5000);
             } catch (e) { try { setSceneBGM('death'); } catch (e2) {} }
             const screen = document.getElementById('gameover-screen'); const mainTitle = document.getElementById('go-main-title'); const subTitle = document.getElementById('go-sub-title');
             screen.className = 'hidden absolute inset-0 z-50 flex flex-col items-center justify-center p-5 text-white text-center backdrop-blur-md overflow-y-auto pointer-events-auto transition-colors duration-700'; mainTitle.className = 'text-5xl sm:text-6xl font-black mb-1 mt-2 tracking-[0.25em]';
+            if (window.__v66DeathBg) window.__v66DeathBg(false); // v66 C: 通常死の背景絵（演出タイミングは不変）
 
             if (deathCause === 'starvation') { screen.classList.add('death-bg-starvation'); mainTitle.classList.add('death-text-starvation'); mainTitle.innerText = '餓死'; subTitle.innerText = '- 飢えに苛まれし末路 -'; }
             else if (deathCause === 'execution') { screen.classList.add('death-bg-execution'); mainTitle.classList.add('death-text-execution'); mainTitle.innerText = '斬首'; subTitle.innerText = '- 野望の果て、刑場の露と消ゆ -'; }
@@ -6865,6 +7215,7 @@ setTimeout(() => __startDraw(null), 5000);
             if (gameScreen) gameScreen.classList.add('hidden');
             const screen = document.getElementById('premium-screen'); const content = document.getElementById('premium-content');
             screen.classList.remove('hidden'); content.classList.remove('opacity-100'); content.classList.add('opacity-0');
+            if (window.__v66DeathBg) window.__v66DeathBg(true); // v66 C: 大往生の背景絵
 
             const premNameEl = document.getElementById('premium-player-name');
             if(premNameEl) premNameEl.innerText = state.playerName || '名無しの権兵衛';
@@ -8402,6 +8753,7 @@ if (target) target.classList.remove('hidden');
                         className: className,
                         factionName: factionName,
                         sukanpin: (finalState.flags && finalState.flags.sukanpin) ? true : false,
+                        rinneCount: parseInt(window.currentReincarnationCount || 0, 10) || 0,
                         chronology: finalState.chronology || [],
                         timestamp: firebase.firestore.FieldValue.serverTimestamp()
                     });
