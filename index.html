@@ -459,10 +459,10 @@ body.pc-on #ranking-screen { font-size: 15px; }
         
         <!-- スタート画面 -->
         <div id="start-screen" class="title-bg absolute inset-0 z-30 flex flex-col px-5 py-5 overflow-y-auto pb-8 scroll-smooth">
-            <div class="w-full text-center flex-shrink-0 mt-1 relative">
+            <div class="w-full text-center flex-shrink-0 mt-9 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 66.1</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 66.2</span></div>
             </div>
 
             <div class="hidden">
@@ -596,7 +596,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
         <!-- ゲーム画面 -->
         <div id="game-screen" class="hidden h-full w-full flex flex-col relative z-10 overflow-hidden">
             <div id="class-bg-layer" aria-hidden="true"></div>
-            <header class="shrink-0 bg-[#14110F] border-b border-[#3A322A] p-3 z-20 shadow-md transition-colors duration-300">
+            <header class="shrink-0 bg-[#14110F] border-b border-[#3A322A] px-3 pb-3 pt-5 z-20 shadow-md transition-colors duration-300">
                 <div class="flex justify-between items-end mb-2.5">
                     <div>
                         <div id="ui-player-name" class="text-[11px] text-gold font-bold mb-0.5 tracking-widest drop-shadow-md"></div>
@@ -669,8 +669,8 @@ body.pc-on #ranking-screen { font-size: 15px; }
             </div>
         </div>
 
-        <div id="gameover-screen" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center p-5 text-white text-center backdrop-blur-md overflow-y-auto pointer-events-auto transition-colors duration-700">
-            <h2 id="go-main-title" class="text-5xl sm:text-6xl font-black mb-1 mt-2 tracking-[0.25em]">討死</h2>
+        <div id="gameover-screen" class="hidden absolute inset-0 z-50 flex flex-col items-center p-5 text-white text-center backdrop-blur-md overflow-y-auto pointer-events-auto transition-colors duration-700">
+            <h2 id="go-main-title" style="margin-top:auto" class="text-5xl sm:text-6xl font-black mb-1 mt-2 tracking-[0.25em]">討死</h2>
             <p id="go-sub-title" class="text-[10px] text-gray-500 mb-2 tracking-widest">- 乱世の泡と消ゆ -</p>
             <div class="w-full max-w-sm mb-2 go-stage" data-stage="2"><p id="go-reason" class="text-[15px] leading-relaxed text-gray-100 text-center px-2"></p></div>
             <p id="go-jisei" class="go-stage w-full max-w-sm text-center text-[13px] tracking-[0.2em] text-amber-100/80 mb-3 px-2" data-stage="3"></p>
@@ -716,7 +716,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <button type="button" onclick="window.openSupport(event)" class="mb-3 action-button-main go-stage" data-stage="5" w-full max-w-sm bg-[#2A0E12] border border-rose-900 text-rose-200 hover:bg-[#3A1218] py-2.5 text-sm font-bold tracking-widest rounded-sm shadow-md transition-all flex items-center justify-center gap-2 z-50">
                 💖 作者を応援する
             </button>
-            <button type="button" onclick="window.resetGame(event)" class="action-button-main go-stage w-full max-w-sm border-2 border-red-700" data-stage="5" bg-red-950/80 hover:bg-red-900 text-white py-3.5 text-base font-bold tracking-widest rounded-sm transition-all active:scale-95 shadow-[0_0_15px_rgba(139,0,0,0.6)] z-50">次なる輪廻へ</button>
+            <button type="button" onclick="window.resetGame(event)" style="margin-bottom:auto" class="action-button-main go-stage w-full max-w-sm border-2 border-red-700" data-stage="5" bg-red-950/80 hover:bg-red-900 text-white py-3.5 text-base font-bold tracking-widest rounded-sm transition-all active:scale-95 shadow-[0_0_15px_rgba(139,0,0,0.6)] z-50">次なる輪廻へ</button>
         </div>
 
         <div id="premium-screen" class="hidden absolute inset-0 z-50 premium-bg flex flex-col items-center text-center overflow-y-auto pointer-events-auto py-6">
@@ -4703,7 +4703,6 @@ choices: [
             if (e) { e.preventDefault(); e.stopPropagation(); }
             const d = document.getElementById('heirloom-detail');
             if (d) { d.classList.add('hidden'); d.style.display = 'none'; }
-            ['sa-auto-btn', 'sa-speed-btn', 'bgm-toggle-btn', 'layout-toggle-btn'].forEach(function(pid) { var b = document.getElementById(pid); if (b) b.style.display = ''; });
         };
         // 詳細オーバーレイ。表示内容・出し分けは図鑑レンダラの作法に合わせる：
         // 所持＝フル表示（絵カラー＋図鑑＋装備・強化）／名前判明＝名前・hint・効果・flavor・図鑑は出すが絵はシルエット、装備・強化は出さず「未所持」表示／
@@ -4807,7 +4806,6 @@ choices: [
             }
             detail.classList.remove('hidden');
             detail.style.display = 'flex';
-            ['sa-auto-btn', 'sa-speed-btn', 'bgm-toggle-btn', 'layout-toggle-btn'].forEach(function(pid) { var b = document.getElementById(pid); if (b) b.style.display = 'none'; });
             const content = detail.querySelector('.hlv-d-content');
             if (content) content.scrollTop = 0;
         };
@@ -4825,7 +4823,6 @@ choices: [
 
             hScreen.classList.remove('hidden');
             window.__closeHeirloomDetail();
-            ['sa-auto-btn', 'sa-speed-btn', 'bgm-toggle-btn', 'layout-toggle-btn'].forEach(function(pid) { var b = document.getElementById(pid); if (b) b.style.display = 'none'; });
             hList.innerHTML = '';
             hList.classList.add('hlv-vault');
 
@@ -4895,7 +4892,7 @@ choices: [
             window.switchHeirloomTab(window.__heirloomTab || 'equip');
         };
 
-        window.closeHeirloomStorage = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('heirloom-screen').classList.add('hidden'); ['sa-auto-btn', 'sa-speed-btn', 'bgm-toggle-btn', 'layout-toggle-btn'].forEach(function(pid) { var b = document.getElementById(pid); if (b) b.style.display = ''; }); if (window.__renderPrep) window.__renderPrep(); };
+        window.closeHeirloomStorage = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('heirloom-screen').classList.add('hidden'); if (window.__renderPrep) window.__renderPrep(); };
         // v54.1: 旧タイトル画面の「家宝合成」ボタン用。v57.1でボタンは撤去され、初回チュートリアルの発火は switchHeirloomTab（合成タブ）へ移設済み。本関数は互換のため残置（現在は参照なし）
         window.openSynthTutorial = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } const m = document.getElementById('synth-tutorial-screen'); if (m) m.classList.remove('hidden'); };
         window.closeSynthTutorial = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } const m = document.getElementById('synth-tutorial-screen'); if (m) m.classList.add('hidden'); try { localStorage.setItem('sengoku_synth_tutorial_seen', '1'); } catch (err) {} };
@@ -5184,8 +5181,8 @@ choices: [
 
         window.closeItemStorage = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('item-screen').classList.add('hidden'); if (window.__renderPrep) window.__renderPrep(); };
 
-        window.openEncyclopedia = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('encyclopedia-screen').classList.remove('hidden'); ['sa-auto-btn', 'sa-speed-btn', 'bgm-toggle-btn', 'layout-toggle-btn'].forEach(function(pid) { var b = document.getElementById(pid); if (b) b.style.display = 'none'; }); window.switchEncycTab('heirloom'); };
-        window.closeEncyclopedia = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('encyclopedia-screen').classList.add('hidden'); ['sa-auto-btn', 'sa-speed-btn', 'bgm-toggle-btn', 'layout-toggle-btn'].forEach(function(pid) { var b = document.getElementById(pid); if (b) b.style.display = ''; }); };
+        window.openEncyclopedia = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('encyclopedia-screen').classList.remove('hidden'); window.switchEncycTab('heirloom'); };
+        window.closeEncyclopedia = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('encyclopedia-screen').classList.add('hidden'); };
 
         window.switchEncycTab = function(tabName) {
             const tabH = document.getElementById('tab-heirloom');
@@ -7112,7 +7109,7 @@ setTimeout(() => __startDraw(null), 5000);
                 window.__goDeathBgmTimer = setTimeout(function() { try { setSceneBGM('death'); } catch (e) {} }, 650);
             } catch (e) { try { setSceneBGM('death'); } catch (e2) {} }
             const screen = document.getElementById('gameover-screen'); const mainTitle = document.getElementById('go-main-title'); const subTitle = document.getElementById('go-sub-title');
-            screen.className = 'hidden absolute inset-0 z-50 flex flex-col items-center justify-center p-5 text-white text-center backdrop-blur-md overflow-y-auto pointer-events-auto transition-colors duration-700'; mainTitle.className = 'text-5xl sm:text-6xl font-black mb-1 mt-2 tracking-[0.25em]';
+            screen.className = 'hidden absolute inset-0 z-50 flex flex-col items-center p-5 text-white text-center backdrop-blur-md overflow-y-auto pointer-events-auto transition-colors duration-700'; mainTitle.className = 'text-5xl sm:text-6xl font-black mb-1 mt-2 tracking-[0.25em]';
             if (window.__v66DeathBg) window.__v66DeathBg(false); // v66 C: 通常死の背景絵（演出タイミングは不変）
 
             if (deathCause === 'starvation') { screen.classList.add('death-bg-starvation'); mainTitle.classList.add('death-text-starvation'); mainTitle.innerText = '餓死'; subTitle.innerText = '- 飢えに苛まれし末路 -'; }
@@ -9318,6 +9315,46 @@ watchStop('start-screen');
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildUI);
 else buildUI();
+})();
+</script>
+<script>
+// v66.2: 全画面オーバーレイ表示中は浮動ピル（オート／音声／表示／速さ）を隠す中央ガード。
+// ヘッダー型オーバーレイのタイトル・×ボタンにピルが重なる問題への一括対策（v66.1の個別対策を置換）。
+(function () {
+    var OVERLAY_IDS = ['heirloom-screen', 'heirloom-detail', 'encyclopedia-screen', 'shop-screen', 'item-screen', 'help-screen', 'ranking-screen', 'history-screen', 'support-screen', 'rank-detail-screen', 'gameover-screen', 'premium-screen'];
+    var PILL_IDS = ['sa-auto-btn', 'sa-speed-btn', 'bgm-toggle-btn', 'layout-toggle-btn'];
+    function isCovering(el) {
+        if (!el || el.classList.contains('hidden')) return false;
+        if (el.getClientRects && el.getClientRects().length === 0) return false;
+        var cs = window.getComputedStyle(el);
+        if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+        return true;
+    }
+    function sync() {
+        var covered = OVERLAY_IDS.some(function (id) { return isCovering(document.getElementById(id)); });
+        PILL_IDS.forEach(function (pid) {
+            var b = document.getElementById(pid);
+            if (!b) return;
+            if (covered) { b.style.display = 'none'; return; }
+            if (pid === 'sa-auto-btn') {
+                // 本編中はオートピルを出さない既存仕様（syncPill）に合わせる
+                var gs = document.getElementById('game-screen');
+                b.style.display = (gs && !gs.classList.contains('hidden')) ? 'none' : '';
+            } else {
+                b.style.display = '';
+            }
+        });
+    }
+    window.__syncPillsForOverlays = sync;
+    function arm() {
+        OVERLAY_IDS.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el && window.MutationObserver) new MutationObserver(function () { try { sync(); } catch (e) {} }).observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+        });
+        sync();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm);
+    else arm();
 })();
 </script>
 
