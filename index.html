@@ -373,7 +373,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
 
 <style>
 /* ===== v66 heirloom vault UI (mock-derived) ===== */
-#heirloom-list.hlv-vault { background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 64px), linear-gradient(180deg, #241a10 0%, #171008 55%, #100b06 100%); }
+#heirloom-list.hlv-vault, .hlv-vault-bg { background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 64px), linear-gradient(180deg, #241a10 0%, #171008 55%, #100b06 100%); }
 .hlv-shelf-label { font-size:11px; color:#8d7c5c; letter-spacing:.3em; margin:16px 2px 0; }
 .hlv-shelf { margin-top:14px; }
 .hlv-shelf-items { display:flex; justify-content:space-around; align-items:flex-end; padding:0 6px; min-height:118px; }
@@ -462,7 +462,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-9 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 66.2</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 66.3</span></div>
             </div>
 
             <div class="hidden">
@@ -790,16 +790,14 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <span><span class="text-xs text-gray-300">所持冥銭:</span><span class="text-sm font-bold text-purple-300" id="modal-meisen-count">0</span></span>
             </div>
             <div class="flex border-b border-[#3A322A] bg-[#1A1613] shrink-0">
-                <button type="button" onclick="window.switchHeirloomTab('equip', event)" id="hltab-equip" class="flex-1 py-2.5 text-xs font-bold text-gold border-b-2 border-gold transition-colors">装備・強化</button>
+                <button type="button" onclick="window.switchHeirloomTab('equip', event)" id="hltab-equip" class="flex-1 py-2.5 text-xs font-bold text-gold border-b-2 border-gold transition-colors">家宝蔵</button>
                 <button type="button" onclick="window.switchHeirloomTab('synth', event)" id="hltab-synth" class="flex-1 py-2.5 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors">合成・素材</button>
-                <button type="button" onclick="window.switchHeirloomTab('dex', event)" id="hltab-dex" class="flex-1 py-2.5 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors">お宝図鑑</button>
             </div>
             <div id="heirloom-sortbar" class="bg-[#14110F] px-3 py-2 border-b border-[#3A322A] flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] text-gray-400">並び替え:</span><button type="button" data-hlsort="" onclick="window.setHeirloomSort(null, event)" class="hl-sort-chip text-[10px] px-2 py-1 rounded border border-[#3A322A] text-gray-300">標準</button><button type="button" data-hlsort="valor" onclick="window.setHeirloomSort('valor', event)" class="hl-sort-chip text-[10px] px-2 py-1 rounded border border-[#3A322A] text-gray-300">武功</button><button type="button" data-hlsort="karma" onclick="window.setHeirloomSort('karma', event)" class="hl-sort-chip text-[10px] px-2 py-1 rounded border border-[#3A322A] text-gray-300">悪逆</button><button type="button" data-hlsort="strategy" onclick="window.setHeirloomSort('strategy', event)" class="hl-sort-chip text-[10px] px-2 py-1 rounded border border-[#3A322A] text-gray-300">知略</button><button type="button" data-hlsort="virtue" onclick="window.setHeirloomSort('virtue', event)" class="hl-sort-chip text-[10px] px-2 py-1 rounded border border-[#3A322A] text-gray-300">人徳</button><button type="button" data-hlsort="luck" onclick="window.setHeirloomSort('luck', event)" class="hl-sort-chip text-[10px] px-2 py-1 rounded border border-[#3A322A] text-gray-300">運</button><button type="button" data-hlsort="health" onclick="window.setHeirloomSort('health', event)" class="hl-sort-chip text-[10px] px-2 py-1 rounded border border-[#3A322A] text-gray-300">体力</button><button type="button" data-hlsort="money" onclick="window.setHeirloomSort('money', event)" class="hl-sort-chip text-[10px] px-2 py-1 rounded border border-[#3A322A] text-gray-300">銭</button>
             </div>
             <div id="heirloom-list" class="flex-grow overflow-y-auto p-4 space-y-3 pb-8"></div>
             <div id="heirloom-synth-list" class="hidden flex-grow overflow-y-auto p-4 space-y-3 pb-8"></div>
-            <div id="heirloom-dex-list" class="hidden flex-grow overflow-y-auto p-4 pb-8 space-y-3"></div>
             <!-- v66 detail overlay (mock #detail) -->
             <div id="heirloom-detail" class="hidden">
                 <div class="hlv-d-bg" id="hlv-d-bg"></div>
@@ -1983,7 +1981,7 @@ const HEIRLOOM_COMPENDIUM = {
             let html = '<div class="mb-2"><span class="text-gold font-black tracking-[0.3em] text-xs">― 家宝の合成 ―</span><span class="text-[9px] text-gray-500 ml-2">全' + SYNTH_HEIRLOOMS_DB.length + '種</span></div>';
             html += '<div class="text-[10px] text-gray-400 mb-3">被った家宝は素材として納められます。素材と冥銭が揃えば、通常では決して手に入らない合成家宝が生まれます。</div>';
             html += '<button type=\"button\" onclick=\"window.openSynthTutorial(event)\" class=\"mb-3 text-[10px] font-bold px-2.5 py-1.5 rounded-sm border bg-[#241C10] text-[#E8C268] border-yellow-800/60\">？ 合成のしかた</button>';
-            html += '<button type=\"button\" onclick=\"window.openHeirloomDexTab(event)\" class=\"mb-3 ml-2 text-[10px] font-bold px-2.5 py-1.5 rounded-sm border bg-[#181513] text-gray-300 border-[#3A322A]\">図鑑で家宝を見る</button>';
+            html += '<button type=\"button\" onclick=\"window.openHeirloomDexTab(event)\" class=\"mb-3 ml-2 text-[10px] font-bold px-2.5 py-1.5 rounded-sm border bg-[#181513] text-gray-300 border-[#3A322A]\">家宝蔵で家宝を見る</button>';
             SYNTH_HEIRLOOMS_DB.forEach(def => {
                 const owned = (window.unlockedHeirlooms || []).some(h => h.id === def.id);
                 const ownedInst = (window.unlockedHeirlooms || []).find(h => h.id === def.id);
@@ -1992,24 +1990,31 @@ const HEIRLOOM_COMPENDIUM = {
                 (def.recipe || []).forEach(mid => { needs[mid] = (needs[mid] || 0) + 1; });
                 const plan = synthPlan(def);
                 let canMake = !owned && plan.ok;
-                const matTexts = [];
+                const matChips = [];
                 Object.keys(needs).forEach(mid => {
                     const have = window.__hlMaterialCount(mid);
                     const mc = HEIRLOOMS_DB.find(x => x.id === mid);
-                    const bodyMark = (have < needs[mid] && plan.bodyUse.some(b => b.id === mid)) ? '・本体' : '';
-                    matTexts.push((mc ? mc.name : mid) + '（' + have + '/' + needs[mid] + bodyMark + '）');
+                    const useBody = have < needs[mid] && plan.bodyUse.some(b => b.id === mid);
+                    const ok = have >= needs[mid];
+                    matChips.push('<div style=\"width:78px;\" class=\"flex flex-col items-center shrink-0\">'
+                        + '<img src=\"./assets/heirlooms/h-' + mid + '-cut.webp\" alt=\"' + (mc ? mc.name : mid) + '\" style=\"height:40px;max-width:74px;object-fit:contain;\">'
+                        + '<div class=\"text-[10px] text-gray-300 mt-1 text-center leading-tight\">' + (mc ? mc.name : mid) + '</div>'
+                        + '<span class=\"text-[10px] font-bold px-2 py-0.5 rounded-full border mt-1 ' + (ok ? 'text-[#E8C268] border-yellow-700' : 'text-red-300 border-red-800') + '\">' + have + '/' + needs[mid] + '</span>'
+                        + (useBody ? '<div class=\"text-[9px] text-orange-300/90 mt-0.5\">※本体でまかなう</div>' : '')
+                        + '</div>');
                 });
                 if ((window.meisen || 0) < def.cost) canMake = false;
-                html += '<div class="border p-3 rounded-sm mb-3 ' + (owned ? 'bg-yellow-900/30 border-gold' : 'bg-[#181513] border-[#3A322A]') + '">'
-                    + '<div class="flex justify-between items-center mb-1 gap-2">'
-                    + '<div class="font-bold ' + (owned ? 'text-gold' : 'text-gray-200') + ' text-sm">' + dispName + '</div>'
+                html += '<div class=\"border p-3 rounded-sm mb-3 ' + (owned ? 'bg-yellow-900/30 border-gold' : 'bg-[#181513] border-[#3A322A]') + '\">'
+                    + '<div class=\"flex items-center gap-3 mb-1\">'
+                    + '<div class=\"shrink-0 flex items-center justify-center rounded-sm border border-[#3A322A]\" style=\"width:60px;height:60px;background:rgba(0,0,0,.4);overflow:hidden;\"><img src=\"./assets/heirlooms/h-' + def.id + '-cut.webp\" alt=\"' + def.name + '\" style=\"max-height:54px;max-width:54px;object-fit:contain;\"></div>'
+                    + '<div class=\"flex-1\" style=\"min-width:0;\"><div class=\"font-bold ' + (owned ? 'text-gold' : 'text-gray-200') + ' text-sm\">' + dispName + '</div>'
+                    + '<div class=\"text-xs text-gray-400 mt-0.5\">' + (plan.inhEnh > 0 && !owned ? synthEffectText({ type: def.type, value: heirloomEnhValueAt(def.value, plan.inhEnh), type2: def.type2, value2: def.type2 ? heirloomEnhValueAt(def.value2, plan.inhEnh) : undefined }) + '（強化引き継ぎ）' : synthEffectText(def)) + '</div></div>'
                     + (owned
-                        ? '<span class="text-[9px] bg-gold text-black px-1.5 py-0.5 font-bold rounded shrink-0">所持中</span>'
-                        : '<button type="button" data-synth-id="' + def.id + '" class="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-sm border ' + (canMake ? 'bg-yellow-800 hover:bg-yellow-700 text-white border-yellow-500' : 'bg-gray-800 text-gray-500 border-gray-700 cursor-not-allowed') + '"' + (canMake ? '' : ' disabled') + '>合成する（' + def.cost + ' 冥銭）</button>')
+                        ? '<span class=\"text-[9px] bg-gold text-black px-1.5 py-0.5 font-bold rounded shrink-0\">所持中</span>'
+                        : '<button type=\"button\" data-synth-id=\"' + def.id + '\" class=\"shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-sm border ' + (canMake ? 'bg-yellow-800 hover:bg-yellow-700 text-white border-yellow-500' : 'bg-gray-800 text-gray-500 border-gray-700 cursor-not-allowed') + '\"' + (canMake ? '' : ' disabled') + '>合成する（' + def.cost + ' 冥銭）</button>')
                     + '</div>'
-                    + '<div class="text-xs text-gray-400">' + (plan.inhEnh > 0 && !owned ? synthEffectText({ type: def.type, value: heirloomEnhValueAt(def.value, plan.inhEnh), type2: def.type2, value2: def.type2 ? heirloomEnhValueAt(def.value2, plan.inhEnh) : undefined }) + '（強化引き継ぎ）' : synthEffectText(def)) + '</div>'
-                    + '<div class="text-[10px] text-gray-500 mt-1">素材：' + matTexts.join(' ＋ ') + '</div>'
-                    + (plan.bodyUse.length ? '<div class=\"text-[10px] text-orange-300/90 mt-1\">※不足分は所持中の家宝を消費します' + (plan.inhEnh > 0 ? '（強化+' + plan.inhEnh + 'を引き継ぎます）' : '') + '</div>' : '')
+                    + '<div class=\"flex items-start gap-1 mt-2 pt-2\" style=\"border-top:1px solid #2A241E;\"><span class=\"text-[10px] text-gray-500 shrink-0\" style=\"padding-top:14px;\">素材</span>' + matChips.join('<span class=\"text-gray-600 shrink-0\" style=\"padding-top:12px;\">＋</span>') + '</div>'
+                    + (plan.bodyUse.length ? '<div class=\\"text-[10px] text-orange-300/90 mt-1\\">※不足分は所持中の家宝を消費します' + (plan.inhEnh > 0 ? '（強化+' + plan.inhEnh + 'を引き継ぎます）' : '') + '</div>' : '')
                     + '</div>';
             });
             html += '<div class="mt-5 mb-2"><span class="text-purple-300 font-black tracking-[0.3em] text-xs">― 素材 ―</span></div>';
@@ -2021,7 +2026,7 @@ const HEIRLOOM_COMPENDIUM = {
                     const mc = HEIRLOOMS_DB.find(x => x.id === id);
                     const rate = window.__hlConvertRate(id);
                     html += '<div class="border border-[#3A322A] bg-[#15120E] p-2.5 rounded-sm mb-2 flex items-center justify-between gap-2">'
-                        + '<div><span class="text-xs font-bold text-gray-200">' + (mc ? mc.name : id) + '</span><span class="text-[10px] text-gray-400 ml-2">× ' + window.__hlMaterialCount(id) + '</span><div class="text-[10px] text-gray-500">1個を冥銭 ' + rate + ' に還元できます</div></div>'
+                        + '<img src="./assets/heirlooms/h-' + id + '-cut.webp" alt="' + (mc ? mc.name : id) + '" style="height:38px;max-width:52px;object-fit:contain;" class="shrink-0">' + '<div class="flex-1" style="min-width:0;"><span class="text-xs font-bold text-gray-200">' + (mc ? mc.name : id) + '</span><span class="text-[10px] text-gray-400 ml-2">× ' + window.__hlMaterialCount(id) + '</span><div class="text-[10px] text-gray-500">1個を冥銭 ' + rate + ' に還元できます</div></div>'
                         + '<button type="button" data-mat-id="' + id + '" class="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-sm border bg-purple-900 hover:bg-purple-700 text-white border-purple-500">冥銭に還元（' + rate + '）</button>'
                         + '</div>';
                 });
@@ -4611,28 +4616,24 @@ choices: [
         window.__heirloomTab = 'equip';
         window.switchHeirloomTab = function(tab, e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
-            if (tab !== 'equip' && tab !== 'synth' && tab !== 'dex') tab = 'equip';
+            if (tab !== 'equip' && tab !== 'synth') tab = 'equip'; // v66.3: 図鑑タブは廃止し棚＋詳細へ統合。旧 'dex' 指定は家宝蔵タブとして受ける
             const changed = window.__heirloomTab !== tab;
             window.__heirloomTab = tab;
             const onCls = 'flex-1 py-2.5 text-xs font-bold text-gold border-b-2 border-gold transition-colors';
             const offCls = 'flex-1 py-2.5 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors';
             const bE = document.getElementById('hltab-equip'); if (bE) bE.className = tab === 'equip' ? onCls : offCls;
             const bS = document.getElementById('hltab-synth'); if (bS) bS.className = tab === 'synth' ? onCls : offCls;
-            const bD = document.getElementById('hltab-dex'); if (bD) bD.className = tab === 'dex' ? onCls : offCls;
             const listEl = document.getElementById('heirloom-list');
             const synthEl = document.getElementById('heirloom-synth-list');
-            const dexEl = document.getElementById('heirloom-dex-list');
             const sortEl = document.getElementById('heirloom-sortbar');
             if (listEl) listEl.classList.toggle('hidden', tab !== 'equip');
             if (synthEl) synthEl.classList.toggle('hidden', tab !== 'synth');
-            if (dexEl) dexEl.classList.toggle('hidden', tab !== 'dex');
             if (sortEl) sortEl.classList.add('hidden'); // v66 sortbar hidden on all tabs
-            if (tab === 'dex' && dexEl) dexEl.innerHTML = window.__heirloomDexHtml();
             // v57.1: 初回チュートリアルは合成タブを開いた時に出す（旧タイトル「家宝合成」ボタン経由の導線を移設。既読なら出ない）
             if (tab === 'synth') { setTimeout(() => { let seen = null; try { seen = localStorage.getItem('sengoku_synth_tutorial_seen'); } catch (err) {} if (seen !== '1' && window.openSynthTutorial) window.openSynthTutorial(); }, 80); }
-            if (changed) { const p = tab === 'equip' ? listEl : (tab === 'synth' ? synthEl : dexEl); if (p) p.scrollTop = 0; }
+            if (changed) { const p = tab === 'equip' ? listEl : synthEl; if (p) p.scrollTop = 0; }
         };
-        window.openHeirloomDexTab = function(e) { window.switchHeirloomTab('dex', e); };
+        window.openHeirloomDexTab = function(e) { window.switchHeirloomTab('equip', e); }; // v66.3: 旧「図鑑で家宝を見る」導線は家宝蔵タブへ
         // v57: 図鑑のお宝表示から家宝蔵へ（図鑑内なら図鑑を閉じて蔵を開き、蔵内なら装備タブへ切り替える。H-3 相互リンク）
         window.__hlDexGoStorage = function(e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -4810,6 +4811,46 @@ choices: [
             if (content) content.scrollTop = 0;
         };
 
+        // v66.3: 棚グリッドの生成を共通化（家宝蔵タブと絵巻図鑑のお宝タブで共有）。onPick 省略時は詳細オーバーレイを直接開く
+        window.__buildHeirloomShelves = function(container, onPick) {
+            if (!container) return;
+            const SHELVES = ['刀剣', '茶器', '書物', '具足・装束', '珍品', '合成家宝'];
+            const allDefs = HEIRLOOMS_DB.concat(SYNTH_HEIRLOOMS_DB); // 各棚内の並びはDB定義順
+            SHELVES.forEach(shelfName => {
+                const defs = allDefs.filter(d => window.__hlShelfOf(d) === shelfName);
+                if (!defs.length) return;
+                const label = document.createElement('div');
+                label.className = 'hlv-shelf-label';
+                label.textContent = '― ' + shelfName + 'の棚 ―';
+                container.appendChild(label);
+                for (let i = 0; i < defs.length; i += 3) {
+                    const shelf = document.createElement('div');
+                    shelf.className = 'hlv-shelf';
+                    const items = document.createElement('div');
+                    items.className = 'hlv-shelf-items';
+                    defs.slice(i, i + 3).forEach(def => {
+                        const state = window.__hlStateOf(def.id);
+                        const inst = state === 'owned' ? (window.unlockedHeirlooms || []).find(h => h.id === def.id) : null;
+                        const enh = inst ? heirloomEnhOf(inst) : 0;
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'hlv-item' + (state === 'known' ? ' hlv-unowned' : '') + (state === 'unknown' ? ' hlv-unknown' : '');
+                        const tagHtml = state === 'unknown'
+                            ? '<span class="hlv-tag">？？？</span>'
+                            : '<span class="hlv-tag">' + def.name + (state === 'owned' && enh > 0 ? '<small>+' + enh + '</small>' : '') + (state === 'known' ? '<small>（未所持）</small>' : '') + '</span>';
+                        item.innerHTML = '<span class="hlv-fig"><span class="hlv-shadow"></span><img src="./assets/heirlooms/h-' + def.id + '-cut.webp" alt="' + (state === 'unknown' ? '？？？' : def.name) + '"></span>' + tagHtml;
+                        item.onclick = (ev) => { if (onPick) onPick(def.id, ev); else window.__openHeirloomDetail(def.id, ev); };
+                        items.appendChild(item);
+                    });
+                    shelf.appendChild(items);
+                    const plank = document.createElement('div');
+                    plank.className = 'hlv-plank';
+                    shelf.appendChild(plank);
+                    container.appendChild(shelf);
+                }
+            });
+        };
+
         window.openHeirloomStorage = function(e, tab) {
             if(e){ e.preventDefault(); e.stopPropagation(); }
             if (typeof tab === 'string') window.__heirloomTab = tab;
@@ -4851,42 +4892,8 @@ choices: [
             }
 
             // v66: 全45種（HEIRLOOMS_DB 32＋SYNTH_HEIRLOOMS_DB 13）をカテゴリ別の棚グリッドで常時表示する。
-            // 所持品のみ表示／蔵が空なら空メッセージで早期return、という現行の挙動は棚表示に置き換える。
-            const SHELVES = ['刀剣', '茶器', '書物', '具足・装束', '珍品', '合成家宝'];
-            const allDefs = HEIRLOOMS_DB.concat(SYNTH_HEIRLOOMS_DB); // 各棚内の並びはDB定義順
-            SHELVES.forEach(shelfName => {
-                const defs = allDefs.filter(d => window.__hlShelfOf(d) === shelfName);
-                if (!defs.length) return;
-                const label = document.createElement('div');
-                label.className = 'hlv-shelf-label';
-                label.textContent = '― ' + shelfName + 'の棚 ―';
-                hList.appendChild(label);
-                for (let i = 0; i < defs.length; i += 3) {
-                    const shelf = document.createElement('div');
-                    shelf.className = 'hlv-shelf';
-                    const items = document.createElement('div');
-                    items.className = 'hlv-shelf-items';
-                    defs.slice(i, i + 3).forEach(def => {
-                        const state = window.__hlStateOf(def.id);
-                        const inst = state === 'owned' ? (window.unlockedHeirlooms || []).find(h => h.id === def.id) : null;
-                        const enh = inst ? heirloomEnhOf(inst) : 0;
-                        const item = document.createElement('button');
-                        item.type = 'button';
-                        item.className = 'hlv-item' + (state === 'known' ? ' hlv-unowned' : '') + (state === 'unknown' ? ' hlv-unknown' : '');
-                        const tagHtml = state === 'unknown'
-                            ? '<span class="hlv-tag">？？？</span>'
-                            : '<span class="hlv-tag">' + def.name + (state === 'owned' && enh > 0 ? '<small>+' + enh + '</small>' : '') + (state === 'known' ? '<small>（未所持）</small>' : '') + '</span>';
-                        item.innerHTML = '<span class="hlv-fig"><span class="hlv-shadow"></span><img src="./assets/heirlooms/h-' + def.id + '-cut.webp" alt="' + (state === 'unknown' ? '？？？' : def.name) + '"></span>' + tagHtml;
-                        item.onclick = (ev) => { window.__openHeirloomDetail(def.id, ev); };
-                        items.appendChild(item);
-                    });
-                    shelf.appendChild(items);
-                    const plank = document.createElement('div');
-                    plank.className = 'hlv-plank';
-                    shelf.appendChild(plank);
-                    hList.appendChild(shelf);
-                }
-            });
+            // v66.3: 生成は __buildHeirloomShelves に共通化（絵巻図鑑のお宝タブと共有）
+            window.__buildHeirloomShelves(hList);
             // v54: 家宝の合成区画（レシピ一覧＋素材一覧）。v57: 合成・素材タブのペインへ描画する（従来どおり維持）
             if (sList) { sList.innerHTML = ''; window.__renderSynthSection(sList); }
             window.switchHeirloomTab(window.__heirloomTab || 'equip');
@@ -5189,6 +5196,7 @@ choices: [
             const tabT = document.getElementById('tab-title');
             const tabD = document.getElementById('tab-death');
             const content = document.getElementById('encyc-content');
+            content.style.padding = (tabName === 'heirloom') ? '0' : ''; // v66.3: お宝タブは棚グリッドを全面表示にする
             
             tabH.className = "flex-1 py-3 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors";
             tabT.className = "flex-1 py-3 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors";
@@ -5196,7 +5204,10 @@ choices: [
 
             if(tabName === 'heirloom') {
                 tabH.className = "flex-1 py-3 text-xs font-bold text-gold border-b-2 border-gold transition-colors";
-                content.innerHTML = window.__heirloomDexHtml();
+                content.innerHTML = '<div><div class="p-4 pb-0"><div class="text-[10px] text-gray-400 mb-2">※未取得の家宝は名前が伏せて表示されます。家宝をタップすると詳細が見られます</div>'
+                    + '<div><button type="button" onclick="window.__hlDexGoStorage(event)" class="text-[10px] font-bold px-2.5 py-1.5 rounded-sm border bg-[#241C10] text-[#E8C268] border-yellow-800/60">家宝蔵で装備・合成する</button></div></div>'
+                    + '<div id="encyc-hl-shelves" class="hlv-vault-bg" style="padding:2px 10px 24px;"></div></div>';
+                window.__buildHeirloomShelves(document.getElementById('encyc-hl-shelves'), function(id) { window.closeEncyclopedia(); window.openHeirloomStorage(null, 'equip'); window.__openHeirloomDetail(id); });
 
             } else if (tabName === 'title') {
                 tabT.className = "flex-1 py-3 text-xs font-bold text-blue-400 border-b-2 border-blue-400 transition-colors";
@@ -7365,6 +7376,7 @@ setTimeout(() => __startDraw(null), 5000);
             const tabT = document.getElementById('tab-title');
             const tabD = document.getElementById('tab-death');
             const content = document.getElementById('encyc-content');
+            content.style.padding = (tabName === 'heirloom') ? '0' : ''; // v66.3: お宝タブは棚グリッドを全面表示にする
             
             tabH.className = "flex-1 py-3 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors";
             tabT.className = "flex-1 py-3 text-xs font-bold text-gray-500 border-b-2 border-transparent transition-colors";
@@ -7372,7 +7384,10 @@ setTimeout(() => __startDraw(null), 5000);
 
             if(tabName === 'heirloom') {
                 tabH.className = "flex-1 py-3 text-xs font-bold text-gold border-b-2 border-gold transition-colors";
-                content.innerHTML = window.__heirloomDexHtml();
+                content.innerHTML = '<div><div class="p-4 pb-0"><div class="text-[10px] text-gray-400 mb-2">※未取得の家宝は名前が伏せて表示されます。家宝をタップすると詳細が見られます</div>'
+                    + '<div><button type="button" onclick="window.__hlDexGoStorage(event)" class="text-[10px] font-bold px-2.5 py-1.5 rounded-sm border bg-[#241C10] text-[#E8C268] border-yellow-800/60">家宝蔵で装備・合成する</button></div></div>'
+                    + '<div id="encyc-hl-shelves" class="hlv-vault-bg" style="padding:2px 10px 24px;"></div></div>';
+                window.__buildHeirloomShelves(document.getElementById('encyc-hl-shelves'), function(id) { window.closeEncyclopedia(); window.openHeirloomStorage(null, 'equip'); window.__openHeirloomDetail(id); });
 
             } else if (tabName === 'title') {
                 tabT.className = "flex-1 py-3 text-xs font-bold text-blue-400 border-b-2 border-blue-400 transition-colors";
