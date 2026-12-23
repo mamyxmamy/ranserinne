@@ -408,6 +408,76 @@ body.pc-on #ranking-screen { font-size: 15px; }
 #heirloom-detail .hlv-d-comp .hlv-c-body { margin-top:2px; }
 #heirloom-detail .hlv-d-unowned { margin-top:16px; text-align:center; font-size:13px; font-weight:700; letter-spacing:.2em; color:#a99f8a; background:rgba(20,14,8,.78); border:1px solid #453b2c; border-radius:8px; padding:13px 0; }
 </style>
+
+<style id="v67-style">
+/* ===== v67: 番付の格上げA+B / 図鑑 二つ名・死因 v2 ===== */
+#ranking-screen { background: #0C0A09 url('./assets/rank/rank-bg.webp') center/cover; }
+#rank-content { background: linear-gradient(180deg, rgba(10,8,6,.60), rgba(10,8,6,.80) 40%, rgba(10,8,6,.90)); }
+.rk67-podium { display:flex; align-items:flex-end; justify-content:center; gap:8px; margin-bottom:12px; }
+.rk67-pod { flex:1; max-width:33%; text-align:center; border-radius:8px; padding:8px 4px 9px; background:rgba(20,16,10,.85); cursor:pointer; min-width:0; }
+.rk67-pod img { width:44px; height:44px; border-radius:50%; }
+.rk67-pod-nm { font-size:13px; font-weight:bold; margin:2px 0 1px; color:#E7E5E4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rk67-pod-tt { font-size:9.5px; color:#FCA5A5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rk67-pod-sc { font-size:16px; font-weight:bold; }
+.rk67-pod-meta { font-size:9px; color:#A8A29E; }
+.rk67-p1 { border:1.5px solid #D6A94E; transform:translateY(-8px); }
+.rk67-p1 .rk67-pod-sc { color:#F5D67B; }
+.rk67-p1 img { width:54px; height:54px; }
+.rk67-p2 { border:1px solid #A1A1AA; }
+.rk67-p2 .rk67-pod-sc { color:#E4E4E7; }
+.rk67-p3 { border:1px solid #B0763B; }
+.rk67-p3 .rk67-pod-sc { color:#E8A56B; }
+.rk67-row { display:flex; align-items:center; gap:9px; padding:6px 9px; margin-bottom:5px; background:rgba(24,20,16,.90); border:1px solid rgba(120,100,60,.35); border-left:3px solid #57534E; border-radius:6px; cursor:pointer; }
+.rk67-row-mine { border-color:rgba(214,169,78,.75); background:linear-gradient(90deg, rgba(58,44,16,.92), rgba(24,20,16,.92)); }
+.rk67-rk { width:20px; text-align:center; font-size:13px; color:#E9C767; font-weight:bold; flex:none; }
+.rk67-crest { width:34px; height:34px; border-radius:50%; flex:none; border:2px solid #57534E; background:#14100C; }
+.rk67-who { flex:1; min-width:0; }
+.rk67-nm { font-size:12.5px; font-weight:bold; color:#E7E5E4; }
+.rk67-tt { font-size:9.5px; color:#FCA5A5; margin-left:5px; }
+.rk67-meta { font-size:9px; color:#A8A29E; }
+.rk67-sc { font-size:13.5px; font-weight:bold; color:#F5D67B; white-space:nowrap; }
+.rk67-badge-mine { display:inline-block; font-size:9px; font-weight:bold; color:#1A1408; background:#D6A94E; padding:1px 5px; border-radius:2px; margin-left:5px; vertical-align:middle; }
+.rk67-me { margin:8px 12px 10px; background:linear-gradient(90deg, rgba(58,44,16,.96), rgba(87,69,26,.96), rgba(58,44,16,.96)); border:1.5px solid #D6A94E; border-radius:8px; padding:9px 12px; display:flex; align-items:center; gap:10px; box-shadow:0 0 18px rgba(214,169,78,.3); flex:none; }
+.rk67-me-rk { color:#F5D67B; font-size:15px; font-weight:bold; white-space:nowrap; }
+.rk67-me-who { flex:1; min-width:0; }
+.rk67-me-nm { font-size:12.5px; font-weight:bold; color:#E7E5E4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rk67-me-meta { font-size:9.5px; color:#D6C48F; }
+.rk67-me-gap { font-size:10.5px; color:#FDE68A; white-space:nowrap; }
+.ec67-summary { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:7px; }
+.ec67-lab { font-size:11px; color:#9A917F; letter-spacing:.08em; }
+.ec67-num { font-size:15px; font-weight:700; color:#EDE4D0; font-variant-numeric:tabular-nums; }
+.ec67-num small { font-size:11px; color:#9A917F; font-weight:400; }
+.ec67-sub { font-size:11px; color:#9A917F; font-variant-numeric:tabular-nums; }
+.ec67-sub b { color:#C9A227; font-weight:700; }
+.ec67-bar { height:5px; background:#2A251F; border-radius:2px; overflow:hidden; margin-bottom:6px; }
+.ec67-bar i { display:block; height:100%; background:#C9A227; }
+.ec67-bar-red i { background:#B3402F; }
+.ec67-note { font-size:10px; color:#8A8378; margin-bottom:4px; }
+.ec67-sec { display:flex; align-items:baseline; justify-content:space-between; margin:16px 0 7px; padding-bottom:5px; border-bottom:1px solid #2C2620; }
+.ec67-sec-t { font-size:11px; font-weight:700; color:#A68B4B; letter-spacing:.14em; }
+.ec67-sec-c { font-size:11px; color:#8A8378; font-variant-numeric:tabular-nums; }
+.ec67-list { border:1px solid #322B23; background:#171310; }
+.ec67-row { display:flex; align-items:center; gap:11px; padding:10px 12px; border-bottom:1px solid #26201A; }
+.ec67-row:last-child { border-bottom:none; }
+.ec67-medal { width:30px; height:30px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; }
+.ec67-m-gold { background:#C9A227; }
+.ec67-m-silver { background:#A9AEB4; }
+.ec67-m-bronze { background:#9C6B34; }
+.ec67-m-lock { background:#2E2B26; }
+.ec67-body { flex:1; min-width:0; }
+.ec67-name { font-size:14px; font-weight:700; color:#EDE4D0; letter-spacing:.02em; }
+.ec67-hint { font-size:11px; color:#9A917F; margin-top:2px; line-height:1.5; }
+.ec67-lock .ec67-name { color:#6E675C; }
+.ec67-lock .ec67-hint { color:#5D574D; }
+.ec67-tag { flex:none; font-size:10px; font-weight:700; color:#E8C268; border:1px solid #8A6D3B; border-radius:2px; padding:2px 6px; }
+.ec67-plate { display:inline-block; background:#C9A227; color:#1A1408; font-size:14px; font-weight:800; letter-spacing:.04em; padding:3px 10px; border-radius:2px; }
+.ec67-tile { width:38px; height:38px; flex:none; background:#1E1712; border:1px solid #38302A; border-radius:3px; display:flex; align-items:center; justify-content:center; color:#D9C6A5; }
+.ec67-tile svg { width:23px; height:23px; }
+.ec67-lock .ec67-tile { background:#16130F; border-color:#2A2620; color:#5A544B; }
+.ec67-dname { font-size:14px; font-weight:700; color:#E08A7D; letter-spacing:.02em; }
+.ec67-lock .ec67-dname { color:#6E675C; }
+.ec67-dtag { flex:none; font-size:10px; font-weight:700; color:#E08A7D; border:1px solid #7A3B2E; border-radius:2px; padding:2px 6px; }
+</style>
 </head>
 <body>
     <!-- オープニング・スプラッシュ（v10追加：タイトル画面の前に筆文字タイトルを表示。独立スクリプトで自己完結） -->
@@ -462,7 +532,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-9 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 66.3</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 67</span></div>
             </div>
 
             <div class="hidden">
@@ -970,7 +1040,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <section>
                     <h3 class="text-green-300 font-bold mb-1 border-b border-green-900/50 pb-1">◆ 絵巻図鑑と天下の番付</h3>
                     <ul class="list-disc pl-4 space-y-1">
-                        <li><span class="text-gold font-bold">絵巻図鑑</span>: 集めた家宝・死因・二つ名（全51種）を記録。まだ手に入れていない家宝は名前が伏せられます。</li>
+                        <li><span class="text-gold font-bold">絵巻図鑑</span>: 集めた家宝・死因・二つ名（全56種）を記録。まだ手に入れていない家宝は名前が伏せられます。</li>
                         <li><span class="text-yellow-400 font-bold">天下の番付</span>: 総合・長寿・富国と、五道（武功・悪逆・知略・人徳・運）のオンラインランキング。富国長者で所持金100万文を超えた記録は「殿堂入り」として別枠に祀られます。記録をタップすると登録時の能力と生涯年表が見られます。名前は初回プレイ時に決め、タイトル画面でいつでも変更できます。</li>
                     </ul>
                 </section>
@@ -1061,6 +1131,11 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <button type="button" onclick="window.switchRankMode('recent')" id="rank-mode-recent" class="flex-1 py-2 text-[11px] font-bold text-gray-500 border-b-2 border-transparent transition-colors">🕐 最近の記録</button>
             </div>
             <div id="rank-content" class="flex-grow overflow-y-auto p-4 pb-8 bg-[#090807]"></div>
+            <div id="rank-me-band" class="rk67-me hidden">
+                <div class="rk67-me-rk" id="rank-me-rk"></div>
+                <div class="rk67-me-who"><div class="rk67-me-nm" id="rank-me-nm"></div><div class="rk67-me-meta" id="rank-me-meta"></div></div>
+                <div class="rk67-me-gap" id="rank-me-gap"></div>
+            </div>
         </div>
 
         <!-- v31: 番付の詳細モーダル（登録時の能力と生涯年表） -->
@@ -5191,7 +5266,93 @@ choices: [
         window.openEncyclopedia = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('encyclopedia-screen').classList.remove('hidden'); window.switchEncycTab('heirloom'); };
         window.closeEncyclopedia = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('encyclopedia-screen').classList.add('hidden'); };
 
-        window.switchEncycTab = function(tabName) {
+                // v67: 番付の紋アイコン・身分色帯
+        window.__rkCrestOf = function(className) {
+            const map = { '農民': 'crest-rice.png', '足軽': 'crest-spear.png', '商人': 'crest-abacus.png', '武将': 'crest-katana.png', '忍者': 'crest-shuriken.png', '僧侶': 'crest-beads.png', '公家': 'crest-fan.png', '大名': 'crest-castle.png', '野盗': 'crest-mask.png', '浪人': 'crest-kasa.png', '素寒貧': 'crest-bowl.png' };
+            return map[className] || 'crest-crown.png';
+        };
+        window.__rkClassColor = function(className) {
+            const map = { '大名': '#D6A94E', '公家': '#9A86C8', '武将': '#C0452F', '忍者': '#6C7BB8', '僧侶': '#C77B3F', '商人': '#2E8B74', '農民': '#77913C', '足軽': '#A08B57', '野盗': '#8A4258', '浪人': '#8A9199', '素寒貧': '#B09A6A' };
+            return map[className] || '#57534E';
+        };
+        // v67: 図鑑・二つ名タブ（進捗＋グループ＋星メダル）
+        window.__encycStarSvg = function(lock) {
+            return '<svg viewBox="0 0 30 30" width="13" height="13"><polygon points="15,5.5 17.6,11.8 24.3,12.4 19.2,16.9 20.9,23.5 15,19.9 9.1,23.5 10.8,16.9 5.7,12.4 12.4,11.8" fill="' + (lock ? '#4E463C' : '#171310') + '"/></svg>';
+        };
+        window.__encycTitlesHtml = function() {
+            const unlockedT = window.unlockedTitles || [];
+            const unlockedK = window.unlockedKiwami || [];
+            const kw = window.KIWAMI_DB || [];
+            const total = TITLES_DB.length;
+            const got = TITLES_DB.filter(t => unlockedT.includes(t.name)).length;
+            const kwGot = kw.filter(k => unlockedK.includes(k.name)).length;
+            const star = window.__encycStarSvg(false);
+            const starLock = window.__encycStarSvg(true);
+            const groups = [
+                { label: '頂の称号', medal: 'ec67-m-gold', test: (t) => t.hint.includes('頂に立つ') },
+                { label: '能力の称号', medal: 'ec67-m-silver', test: (t) => t.hint.includes('優れる') },
+                { label: '生涯の称号', medal: 'ec67-m-bronze', test: (t) => !t.hint.includes('頂に立つ') && !t.hint.includes('優れる') }
+            ];
+            let html = '<div class="ec67-summary"><div><span class="ec67-lab">収得&nbsp;</span><span class="ec67-num">' + got + ' <small>/ ' + total + '</small></span></div><div class="ec67-sub">極 <b>' + kwGot + '</b> / ' + kw.length + '</div></div>'
+                + '<div class="ec67-bar"><i style="width:' + (total ? Math.round(got / total * 100) : 0) + '%"></i></div>'
+                + '<div class="ec67-note">※これまでの輪廻で獲得した称号（全' + total + '種）が記録されます</div>';
+            groups.forEach(g => {
+                const items = TITLES_DB.filter(g.test);
+                if (!items.length) return;
+                const gGot = items.filter(t => unlockedT.includes(t.name)).length;
+                html += '<div class="ec67-sec"><span class="ec67-sec-t">' + g.label + '</span><span class="ec67-sec-c">' + gGot + ' / ' + items.length + '</span></div><div class="ec67-list">';
+                items.forEach(t => {
+                    if (unlockedT.includes(t.name)) {
+                        html += '<div class="ec67-row"><div class="ec67-medal ' + g.medal + '">' + star + '</div><div class="ec67-body"><div class="ec67-name">' + t.name + '</div><div class="ec67-hint">' + t.hint + '</div></div><div class="ec67-tag">取得済</div></div>';
+                    } else {
+                        html += '<div class="ec67-row ec67-lock"><div class="ec67-medal ec67-m-lock">' + starLock + '</div><div class="ec67-body"><div class="ec67-name">未収得の称号</div><div class="ec67-hint">【ヒント】 ' + t.hint + '</div></div></div>';
+                    }
+                });
+                html += '</div>';
+            });
+            if (kw.length) {
+                html += '<div class="ec67-sec"><span class="ec67-sec-t">極・二つ名</span><span class="ec67-sec-c">' + kwGot + ' / ' + kw.length + '</span></div>'
+                    + '<div class="ec67-note">※通常の二つ名を超えた、輪廻の極みにのみ届く称号が記録されます</div><div class="ec67-list">';
+                kw.forEach(k => {
+                    if (unlockedK.includes(k.name)) {
+                        html += '<div class="ec67-row"><div class="ec67-medal ec67-m-gold">' + star + '</div><div class="ec67-body"><div><span class="ec67-plate">' + k.name + '</span></div><div class="ec67-hint">【条件】 ' + k.cond + '</div></div><div class="ec67-tag">取得済</div></div>';
+                    } else {
+                        html += '<div class="ec67-row ec67-lock"><div class="ec67-medal ec67-m-lock">' + starLock + '</div><div class="ec67-body"><div class="ec67-name">未収得の極</div><div class="ec67-hint">【条件】 ' + k.cond + '</div></div></div>';
+                    }
+                });
+                html += '</div>';
+            }
+            return '<div>' + html + '</div>';
+        };
+        // v67: 図鑑・死因タブ（線画SVGアイコン＋到達進捗）
+        window.__encycDeathIcons = {
+            battle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 16.5 L16 6"/><path d="M16 6 L20 3.4"/><path d="M8.8 13.2 L12 16.4"/><path d="M4.2 16.8 L7.4 20"/><path d="M5.6 15.4 L8.8 18.6"/></svg>',
+            starvation: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5 H20.5"/><path d="M4.8 11.5 C4.8 16 8 19 12 19 C16 19 19.2 16 19.2 11.5"/><path d="M9.2 3.8 L10.6 8"/><path d="M14.2 3.8 L13.2 8"/></svg>',
+            execution: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 20.5 L15.5 6.5"/><path d="M11 3.8 C14.3 2.8 18.3 4 20.3 7.2 C17.7 7.4 14.8 6.8 12.3 8.4"/></svg>',
+            hunted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 18.5 L16.5 7.5"/><path d="M11 5.2 H18.8 V13"/><path d="M5.5 18.5 C5.5 16 5.8 14.4 6.6 13"/><path d="M5.5 18.5 C8 18.5 9.6 18.2 11 17.4"/><path d="M3.8 21 H15"/></svg>',
+            plague: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 18.2 C6.2 10.5 11 5.8 18.8 5.2 C18.6 13 14.3 18 7.6 18.6"/><path d="M6.8 17.2 C9.6 13.4 12.8 9.8 16.6 6.8"/></svg>',
+            oldage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.6 C13.2 5.3 13.5 6.6 12.2 8.4 C10.9 6.6 11.2 5.3 12.2 3.6 Z"/><path d="M9.8 20.2 V11.5 H14.6 V20.2"/><path d="M6.8 20.2 H17.6"/></svg>'
+        };
+        window.__encycDeathsHtml = function() {
+            const unlockedD = window.unlockedDeaths || [];
+            const total = DEATH_CAUSES_DB.length;
+            const got = DEATH_CAUSES_DB.filter(dc => unlockedD.includes(dc.id)).length;
+            let html = '<div class="ec67-summary"><div><span class="ec67-lab">到達&nbsp;</span><span class="ec67-num">' + got + ' <small>/ ' + total + '</small></span></div></div>'
+                + '<div class="ec67-bar ec67-bar-red"><i style="width:' + (total ? Math.round(got / total * 100) : 0) + '%"></i></div>'
+                + '<div class="ec67-note">※これまで迎えた最期が記録されます</div><div class="ec67-list">';
+            DEATH_CAUSES_DB.forEach(dc => {
+                const icon = window.__encycDeathIcons[dc.id] || '';
+                if (unlockedD.includes(dc.id)) {
+                    html += '<div class="ec67-row"><div class="ec67-tile">' + icon + '</div><div class="ec67-body"><div class="ec67-dname">' + dc.name + '</div><div class="ec67-hint">' + dc.hint + '</div></div><div class="ec67-dtag">到達済</div></div>';
+                } else {
+                    html += '<div class="ec67-row ec67-lock"><div class="ec67-tile">' + icon + '</div><div class="ec67-body"><div class="ec67-dname">未到達の死</div><div class="ec67-hint">まだこの結末を迎えていない</div></div></div>';
+                }
+            });
+            html += '</div>';
+            return '<div>' + html + '</div>';
+        };
+
+window.switchEncycTab = function(tabName) {
             const tabH = document.getElementById('tab-heirloom');
             const tabT = document.getElementById('tab-title');
             const tabD = document.getElementById('tab-death');
@@ -5211,40 +5372,11 @@ choices: [
 
             } else if (tabName === 'title') {
                 tabT.className = "flex-1 py-3 text-xs font-bold text-blue-400 border-b-2 border-blue-400 transition-colors";
-                let html = '<div class="text-[10px] text-gray-400 mb-2">※これまでの輪廻で獲得した称号（全51種）が記録されます</div>';
-                TITLES_DB.forEach(t => {
-                    const isUnlocked = window.unlockedTitles && window.unlockedTitles.includes(t.name);
-                    if(isUnlocked) {
-                        html += `<div class="bg-[#181513] border border-[#3A322A] p-3 rounded-sm flex items-center gap-3 shadow-md"><div class="w-10 h-10 bg-blue-900/30 border border-blue-800 flex items-center justify-center rounded text-blue-400 font-bold text-sm flex-shrink-0">銘</div><div><div class="font-bold text-blue-300 text-sm">${t.name}</div><div class="text-xs text-gray-300 mt-0.5">取得済み</div></div></div>`;
-                    } else {
-                        html += `<div class="bg-[#12100E] border border-[#221E19] p-3 rounded-sm flex items-center gap-3 opacity-60"><div class="w-10 h-10 bg-gray-900 border border-gray-700 flex items-center justify-center rounded text-gray-600 text-sm font-bold flex-shrink-0">？</div><div><div class="font-bold text-gray-500 text-sm">未収得の称号</div><div class="text-[10px] text-gray-600 mt-0.5">【ヒント】 ${t.hint}</div></div></div>`;
-                    }
-                });
-                // v52: 極・二つ名の枠（金枠・別枠。通常の二つ名と同じ作法で、未収得は名前を伏せて条件だけ出す）
-                html += '<div class="mt-5 mb-2"><span class="text-gold font-black tracking-[0.3em] text-xs">― 極・二つ名 ―</span><span class="text-[9px] text-gray-500 ml-2">全10種</span></div>';
-                html += '<div class="text-[10px] text-gray-400 mb-2">※通常の二つ名を超えた、輪廻の極みにのみ届く称号が記録されます</div>';
-                (window.KIWAMI_DB || []).forEach(k => {
-                    const isKw = window.unlockedKiwami && window.unlockedKiwami.includes(k.name);
-                    if (isKw) {
-                        html += `<div class=\"bg-yellow-950/30 border-2 border-gold p-3 rounded-sm flex items-center gap-3 shadow-[0_0_14px_rgba(197,160,89,0.35)]\"><div class=\"w-10 h-10 bg-gold/25 border border-gold flex items-center justify-center rounded text-gold font-black text-sm flex-shrink-0\">極</div><div><div class=\"font-black text-gold text-sm\">${k.name}</div><div class=\"text-[10px] text-gray-300 mt-0.5\">【条件】 ${k.cond}</div></div></div>`;
-                    } else {
-                        html += `<div class=\"bg-[#12100E] border border-[#221E19] p-3 rounded-sm flex items-center gap-3 opacity-60\"><div class=\"w-10 h-10 bg-gray-900 border border-gray-700 flex items-center justify-center rounded text-gray-600 text-sm font-bold flex-shrink-0\">？</div><div><div class=\"font-bold text-gray-500 text-sm\">未収得の極</div><div class=\"text-[10px] text-gray-600 mt-0.5\">【条件】 ${k.cond}</div></div></div>`;
-                    }
-                });
-                content.innerHTML = html;
+                content.innerHTML = window.__encycTitlesHtml();
 
             } else {
                 tabD.className = "flex-1 py-3 text-xs font-bold text-red-500 border-b-2 border-red-500 transition-colors";
-                let html = '<div class="text-[10px] text-gray-400 mb-2">※これまで迎えた最期が記録されます</div>';
-                DEATH_CAUSES_DB.forEach(dc => {
-                    const isUnlocked = window.unlockedDeaths.includes(dc.id);
-                    if(isUnlocked) {
-                        html += `<div class="bg-[#181513] border border-[#3A322A] p-3 rounded-sm flex items-center gap-3 shadow-md"><div class="w-10 h-10 bg-red-900/30 border border-red-800 flex items-center justify-center rounded text-lg flex-shrink-0">💀</div><div><div class="font-bold text-red-400 text-sm">${dc.name}</div><div class="text-xs text-gray-300 mt-0.5">${dc.hint}</div></div></div>`;
-                    } else {
-                        html += `<div class="bg-[#12100E] border border-[#221E19] p-3 rounded-sm flex items-center gap-3 opacity-60"><div class="w-10 h-10 bg-gray-900 border border-gray-700 flex items-center justify-center rounded text-gray-600 text-lg flex-shrink-0">？</div><div><div class="font-bold text-gray-500 text-sm">未到達の死</div><div class="text-[10px] text-gray-600 mt-0.5">まだこの結末を迎えていない</div></div></div>`;
-                    }
-                });
-                content.innerHTML = html;
+                content.innerHTML = window.__encycDeathsHtml();
             }
         };
 
@@ -5439,6 +5571,7 @@ choices: [
             if (modeRecentBtn) modeRecentBtn.className = "flex-1 py-2 text-[11px] font-bold transition-colors " + (isRecentMode ? "text-gold border-b-2 border-gold" : "text-gray-500 border-b-2 border-transparent");
 
             const content = document.getElementById('rank-content');
+            const bandEl0 = document.getElementById('rank-me-band'); if (bandEl0) bandEl0.classList.add('hidden');
             content.innerHTML = '<div class="text-center text-gray-500 mt-10 text-xs animate-pulse">飛脚が日本中の記録を集めております...</div>';
 
             try {
@@ -5517,6 +5650,19 @@ choices: [
                         dendoRecords = records.filter(d => (Number(d.money) || 0) >= 1000000);
                         records = records.filter(d => (Number(d.money) || 0) < 1000000);
                     }
+                    // v67: 自分の順位（富国殿堂を除く全件中の位置）を金帯表示用に控える
+                    window.__rankMyInfo = null;
+                    {
+                        const myNameB = window.__myBoardName();
+                        const myPidB = window.__myPlayerId();
+                        const isMineB = (d) => (d.pid) ? (myPidB !== '' && d.pid === myPidB) : (!!myNameB && (d.playerName || '') === myNameB);
+                        const myDendo = dendoRecords.find(isMineB);
+                        if (myDendo) { window.__rankMyInfo = { dendo: true, data: myDendo }; }
+                        else {
+                            const myPos = records.findIndex(isMineB);
+                            if (myPos >= 0) window.__rankMyInfo = { rank: myPos + 1, data: records[myPos], gap: myPos > 0 ? (metricOf(records[myPos - 1]) - metricOf(records[myPos])) : 0 };
+                        }
+                    }
                     records = records.slice(0, 30);
                 }
 
@@ -5552,63 +5698,82 @@ choices: [
                     </div>`;
                     });
                 }
-                records.forEach(data => {
-                    let rankStyle = 'text-gray-400 text-sm';
-                    let rankIcon = `${rank}位`;
-                    let bgStyle = 'bg-[#181513] border-[#3A322A]';
-
-                    if (!isRecentMode) {
-                        if(rank === 1) { rankStyle = 'text-yellow-400 text-xl drop-shadow-[0_0_5px_rgba(250,204,21,0.8)]'; rankIcon = '🥇'; bgStyle = 'bg-gradient-to-r from-yellow-900/30 to-[#181513] border-yellow-700/50'; }
-                        else if(rank === 2) { rankStyle = 'text-gray-300 text-lg'; rankIcon = '🥈'; bgStyle = 'bg-gradient-to-r from-gray-700/30 to-[#181513] border-gray-600/50'; }
-                        else if(rank === 3) { rankStyle = 'text-orange-400 text-lg'; rankIcon = '🥉'; bgStyle = 'bg-gradient-to-r from-orange-900/30 to-[#181513] border-orange-800/50'; }
+                // v67: 番付の格上げA+B（表彰台＋紋アイコン行＋自分の金帯）。取得・並び・詳細遷移は従来どおり
+                const fmtNum = (n) => (Number(n) || 0).toLocaleString('ja-JP');
+                const metricTextOf = (data) => {
+                    if (type === 'total' || type === 'newcomer') return fmtNum(calculateLifeRank(data).score) + '点';
+                    if (type === 'age') return fmtNum(data.age) + '歳';
+                    if (type === 'money') return fmtNum(data.money) + '文';
+                    return fmtNum(data[statField]);
+                };
+                const statLabelOf = { valor: '武功', karma: '悪逆', strategy: '知略', virtue: '人徳', luck: '運' };
+                const metaOf = (data) => '享年' + (data.age || 0) + '・' + (data.className || '') + (data.factionName ? '／' + data.factionName : '');
+                const isMineR = (data) => (data.pid) ? (myPid !== '' && data.pid === myPid) : (!!myBoardName && (data.playerName || '') === myBoardName);
+                const badgesOf = (data, isMine) => {
+                    let b = '';
+                    if (data.sukanpin) b += '<span class="text-[9px] font-bold text-amber-300 bg-amber-900/60 border border-amber-600/50 px-1 py-0.5 rounded ml-1 align-middle">素寒貧</span>';
+                    if (type === 'money' && (Number(data.money) || 0) >= 1000000) b += '<span class="text-[9px] font-black text-yellow-900 bg-yellow-400 px-1 py-0.5 rounded ml-1 align-middle">殿堂入り</span>';
+                    if (isMine) b += '<span class="rk67-badge-mine">自分</span>';
+                    return b;
+                };
+                const rowHtml = (data, rankNum, showNew) => {
+                    const isMine = isMineR(data);
+                    const crest = window.__rkCrestOf(data.className);
+                    const color = window.__rkClassColor(data.className);
+                    let dateMeta = '';
+                    if (showNew) { try { if (data.timestamp && typeof data.timestamp.toDate === 'function') dateMeta = ' ・' + data.timestamp.toDate().toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }) + ' 達成'; } catch (e) {} }
+                    const newBadge = (showNew && rankNum <= 3) ? '<span class="inline-block text-[9px] font-black text-white bg-red-700 border border-red-400 px-1 py-0.5 rounded-sm tracking-wider shadow ml-1 align-middle">NEW</span>' : '';
+                    return '<div onclick="window.openRankDetail(\'' + data._docId + '\')" class="rk67-row' + (isMine ? ' rk67-row-mine' : '') + '" style="border-left-color:' + color + '">'
+                        + (showNew ? '' : '<div class="rk67-rk">' + rankNum + '</div>')
+                        + '<img class="rk67-crest" style="border-color:' + color + '" src="./assets/rank/' + crest + '" alt="">'
+                        + '<div class="rk67-who"><div><span class="rk67-nm">' + (data.playerName || '名無し') + '</span><span class="rk67-tt">' + (data.title || '') + '</span>' + badgesOf(data, isMine) + newBadge + '</div>'
+                        + '<div class="rk67-meta">' + metaOf(data) + dateMeta + '</div></div>'
+                        + '<div class="rk67-sc">' + metricTextOf(data) + '</div></div>';
+                };
+                const podHtml = (data, place) => {
+                    const isMine = isMineR(data);
+                    const medal = place === 1 ? 'medal-gold.png' : (place === 2 ? 'medal-silver.png' : 'medal-bronze.png');
+                    return '<div onclick="window.openRankDetail(\'' + data._docId + '\')" class="rk67-pod rk67-p' + place + '">'
+                        + '<img src="./assets/rank/' + medal + '" alt="">'
+                        + '<div class="rk67-pod-nm">' + (data.playerName || '名無し') + (isMine ? '<span class="rk67-badge-mine">自分</span>' : '') + '</div>'
+                        + '<div class="rk67-pod-tt">' + (data.title || '') + '</div>'
+                        + '<div class="rk67-pod-sc">' + metricTextOf(data) + '</div>'
+                        + '<div class="rk67-pod-meta">' + metaOf(data) + '</div></div>';
+                };
+                if (!isRecentMode && records.length) {
+                    let pod = '';
+                    if (records[1]) pod += podHtml(records[1], 2);
+                    if (records[0]) pod += podHtml(records[0], 1);
+                    if (records[2]) pod += podHtml(records[2], 3);
+                    html += '<div class="rk67-podium">' + pod + '</div>';
+                    records.slice(3).forEach((data, i) => { html += rowHtml(data, i + 4, false); });
+                } else {
+                    records.forEach((data, i) => { html += rowHtml(data, i + 1, isRecentMode); });
+                }
+                // v67: 自分の順位の金帯（画面下部に固定表示）
+                const band = document.getElementById('rank-me-band');
+                if (band) {
+                    const info = isRecentMode ? null : window.__rankMyInfo;
+                    if (info) {
+                        const d = info.data;
+                        document.getElementById('rank-me-rk').textContent = info.dendo ? '殿堂' : (info.rank + '位');
+                        document.getElementById('rank-me-nm').textContent = 'あなた（' + (d.playerName || '名無し') + '）';
+                        let meta = '';
+                        if (type === 'total' || type === 'newcomer') meta = '最高 ' + fmtNum(calculateLifeRank(d).score) + '点・享年' + (d.age || 0);
+                        else if (type === 'age') meta = '享年 ' + (d.age || 0) + '歳';
+                        else if (type === 'money') meta = '所持金 ' + fmtNum(d.money) + '文・享年' + (d.age || 0);
+                        else meta = (statLabelOf[statField] || '') + ' ' + fmtNum(d[statField]) + '・享年' + (d.age || 0);
+                        document.getElementById('rank-me-meta').textContent = meta;
+                        let gap = '';
+                        if (info.dendo) gap = '富国殿堂入り';
+                        else if (info.rank <= 1) gap = '首位';
+                        else { const unit = (type === 'total' || type === 'newcomer') ? '点' : (type === 'age' ? '歳' : (type === 'money' ? '文' : '')); gap = 'あと ' + fmtNum(info.gap) + unit + 'で ' + (info.rank - 1) + '位'; }
+                        document.getElementById('rank-me-gap').textContent = gap;
+                        band.classList.remove('hidden');
                     } else {
-                        // v39: 最近の記録は順位・通し番号を出さない（新しい順の番号が「順位」に見えてしまうため）。
-                        // 代わりに新しい記録（先頭3件）にだけ「NEW」バッジを付ける。
-                        rankStyle = '';
-                        rankIcon = (rank <= 3) ? '<span class="inline-block text-[9px] font-black text-white bg-red-700 border border-red-400 px-1 py-0.5 rounded-sm tracking-wider shadow">NEW</span>' : '';
+                        band.classList.add('hidden');
                     }
-
-                    // v38: 自分の記録は「自分」バッジ＋紫の色付けでハイライトする（最高・最近の両表示共通）
-                    const isMine = (data.pid) ? (myPid !== '' && data.pid === myPid) : (!!myBoardName && (data.playerName || '') === myBoardName);
-                    const mineBadge = isMine ? '<span class="text-[9px] font-bold text-black bg-purple-400 px-1 py-0.5 rounded ml-1 align-middle">自分</span>' : '';
-                    if (isMine && (isRecentMode || rank > 3)) { bgStyle = 'bg-gradient-to-r from-purple-900/40 to-[#181513] border-purple-400/70'; }
-
-                    let scoreText = '';
-                    if(type === 'total' || type === 'newcomer') { const lr = calculateLifeRank(data); scoreText = `総合 <strong class="text-gold text-xl">${lr.score}</strong> <span class="text-xs">点</span> <span class="text-[10px] font-bold text-yellow-200 bg-yellow-900/50 border border-yellow-700/50 px-1 py-0.5 rounded align-middle">${lr.rank}ランク</span>`; }
-                    if(type === 'age') scoreText = `享年 <strong class="text-blood text-xl">${data.age}</strong> <span class="text-xs">歳</span>`;
-                    if(type === 'money') scoreText = `所持金 <strong class="text-gold text-xl">${data.money}</strong> <span class="text-xs">文</span>`;
-                    if(statField === 'valor') scoreText = `武功 <strong class="text-red-400 text-xl">${data.valor}</strong>`;
-                    if(statField === 'karma') scoreText = `悪逆 <strong class="text-purple-400 text-xl">${data.karma}</strong>`;
-                    if(statField === 'strategy') scoreText = `知略 <strong class="text-sky-400 text-xl">${data.strategy}</strong>`;
-                    if(statField === 'virtue') scoreText = `人徳 <strong class="text-emerald-400 text-xl">${data.virtue}</strong>`;
-                    if(statField === 'luck') scoreText = `運 <strong class="text-pink-400 text-xl">${data.luck}</strong>`;
-
-                    const sukanpinBadge = data.sukanpin ? '<span class="text-[9px] font-bold text-amber-300 bg-amber-900/60 border border-amber-600/50 px-1 py-0.5 rounded ml-1 align-middle">素寒貧</span>' : '';
-                    const dendoBadge = (type === 'money' && (Number(data.money) || 0) >= 1000000) ? '<span class="text-[9px] font-black text-yellow-900 bg-yellow-400 px-1 py-0.5 rounded ml-1 align-middle">殿堂入り</span>' : '';
-
-                    let dateHtml = '';
-                    try {
-                        if (data.timestamp && typeof data.timestamp.toDate === 'function') {
-                            const dateStr = data.timestamp.toDate().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-                            dateHtml = `<div class="text-right text-[9px] text-gray-500 mt-0.5">${dateStr} 達成</div>`;
-                        }
-                    } catch (dateErr) { dateHtml = ''; }
-
-                    html += `
-                    <div onclick="window.openRankDetail('${data._docId}')" class="${bgStyle} border p-2.5 rounded-sm flex items-center gap-3 shadow-md mb-2 relative overflow-hidden cursor-pointer">
-                        <div class="font-black ${rankStyle} w-8 text-center flex-shrink-0 z-10">${rankIcon}</div>
-                        <div class="flex-grow z-10">
-                            <div class="flex justify-between items-end mb-0.5">
-                                <span class="text-sm font-bold ${isMine ? 'text-purple-200' : 'text-white'} tracking-widest">${data.playerName || '名無し'}${sukanpinBadge}${dendoBadge}${mineBadge}</span>
-                                <span class="text-[9px] text-gray-400 bg-black/50 px-1 py-0.5 rounded">${data.title}</span>
-                            </div>
-                            <div class="text-right text-gray-300 mt-1">${scoreText}</div>
-                            ${dateHtml}
-                        </div>
-                    </div>`;
-                    rank++;
-                });
-                
+                }
                 if (records.length === 0 && dendoRecords.length === 0) { content.innerHTML = (type === 'total')
                     ? '<div class="text-center text-gray-500 mt-10 text-xs">まだ総合の記録がありません。<br>これからの人生の記録が、ここに刻まれます。</div>'
                     : '<div class="text-center text-gray-500 mt-10 text-xs">まだ記録がありません。</div>'; }
@@ -7391,40 +7556,11 @@ setTimeout(() => __startDraw(null), 5000);
 
             } else if (tabName === 'title') {
                 tabT.className = "flex-1 py-3 text-xs font-bold text-blue-400 border-b-2 border-blue-400 transition-colors";
-                let html = '<div class="text-[10px] text-gray-400 mb-2">※これまでの輪廻で獲得した称号（全51種）が記録されます</div>';
-                TITLES_DB.forEach(t => {
-                    const isUnlocked = window.unlockedTitles && window.unlockedTitles.includes(t.name);
-                    if(isUnlocked) {
-                        html += `<div class="bg-[#181513] border border-[#3A322A] p-3 rounded-sm flex items-center gap-3 shadow-md"><div class="w-10 h-10 bg-blue-900/30 border border-blue-800 flex items-center justify-center rounded text-blue-400 font-bold text-sm flex-shrink-0">銘</div><div><div class="font-bold text-blue-300 text-sm">${t.name}</div><div class="text-xs text-gray-300 mt-0.5">取得済み</div></div></div>`;
-                    } else {
-                        html += `<div class="bg-[#12100E] border border-[#221E19] p-3 rounded-sm flex items-center gap-3 opacity-60"><div class="w-10 h-10 bg-gray-900 border border-gray-700 flex items-center justify-center rounded text-gray-600 text-sm font-bold flex-shrink-0">？</div><div><div class="font-bold text-gray-500 text-sm">未収得の称号</div><div class="text-[10px] text-gray-600 mt-0.5">【ヒント】 ${t.hint}</div></div></div>`;
-                    }
-                });
-                // v52: 極・二つ名の枠（金枠・別枠。通常の二つ名と同じ作法で、未収得は名前を伏せて条件だけ出す）
-                html += '<div class="mt-5 mb-2"><span class="text-gold font-black tracking-[0.3em] text-xs">― 極・二つ名 ―</span><span class="text-[9px] text-gray-500 ml-2">全10種</span></div>';
-                html += '<div class="text-[10px] text-gray-400 mb-2">※通常の二つ名を超えた、輪廻の極みにのみ届く称号が記録されます</div>';
-                (window.KIWAMI_DB || []).forEach(k => {
-                    const isKw = window.unlockedKiwami && window.unlockedKiwami.includes(k.name);
-                    if (isKw) {
-                        html += `<div class=\"bg-yellow-950/30 border-2 border-gold p-3 rounded-sm flex items-center gap-3 shadow-[0_0_14px_rgba(197,160,89,0.35)]\"><div class=\"w-10 h-10 bg-gold/25 border border-gold flex items-center justify-center rounded text-gold font-black text-sm flex-shrink-0\">極</div><div><div class=\"font-black text-gold text-sm\">${k.name}</div><div class=\"text-[10px] text-gray-300 mt-0.5\">【条件】 ${k.cond}</div></div></div>`;
-                    } else {
-                        html += `<div class=\"bg-[#12100E] border border-[#221E19] p-3 rounded-sm flex items-center gap-3 opacity-60\"><div class=\"w-10 h-10 bg-gray-900 border border-gray-700 flex items-center justify-center rounded text-gray-600 text-sm font-bold flex-shrink-0\">？</div><div><div class=\"font-bold text-gray-500 text-sm\">未収得の極</div><div class=\"text-[10px] text-gray-600 mt-0.5\">【条件】 ${k.cond}</div></div></div>`;
-                    }
-                });
-                content.innerHTML = html;
+                content.innerHTML = window.__encycTitlesHtml();
 
             } else {
                 tabD.className = "flex-1 py-3 text-xs font-bold text-red-500 border-b-2 border-red-500 transition-colors";
-                let html = '<div class="text-[10px] text-gray-400 mb-2">※これまで迎えた最期が記録されます</div>';
-                DEATH_CAUSES_DB.forEach(dc => {
-                    const isUnlocked = window.unlockedDeaths.includes(dc.id);
-                    if(isUnlocked) {
-                        html += `<div class="bg-[#181513] border border-[#3A322A] p-3 rounded-sm flex items-center gap-3 shadow-md"><div class="w-10 h-10 bg-red-900/30 border border-red-800 flex items-center justify-center rounded text-lg flex-shrink-0">💀</div><div><div class="font-bold text-red-400 text-sm">${dc.name}</div><div class="text-xs text-gray-300 mt-0.5">${dc.hint}</div></div></div>`;
-                    } else {
-                        html += `<div class="bg-[#12100E] border border-[#221E19] p-3 rounded-sm flex items-center gap-3 opacity-60"><div class="w-10 h-10 bg-gray-900 border border-gray-700 flex items-center justify-center rounded text-gray-600 text-lg flex-shrink-0">？</div><div><div class="font-bold text-gray-500 text-sm">未到達の死</div><div class="text-[10px] text-gray-600 mt-0.5">まだこの結末を迎えていない</div></div></div>`;
-                    }
-                });
-                content.innerHTML = html;
+                content.innerHTML = window.__encycDeathsHtml();
             }
         };
 
