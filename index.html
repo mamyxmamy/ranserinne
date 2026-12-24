@@ -532,7 +532,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-9 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 67</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 67.1</span></div>
             </div>
 
             <div class="hidden">
@@ -586,6 +586,11 @@ body.pc-on #ranking-screen { font-size: 15px; }
                     <p class="text-[10px] tracking-[0.3em] text-[#CEB27A]">新米輪廻者への加護</p>
                     <p class="text-[14px] font-bold tracking-[0.12em] text-[#F5D97E] mt-0.5">輪廻30回まで ― 寿命限界 +30</p>
                     <p class="text-[10px] text-[#E8D9A8]/85 tracking-widest mt-1">輪廻30回未満の方が始める人生は寿命限界 +30（素寒貧を除く）<br>冥銭 +300 は初回のみの贈り物</p>
+                </div>
+                <div id="xmas-banner" class="hidden w-full border border-red-900/70 bg-[#1A0B0B]/85 rounded-sm px-3 py-2 text-center shadow-[0_0_14px_rgba(185,28,28,0.3)] mt-2">
+                    <p class="text-[10px] tracking-[0.3em] text-red-300/90">メリークリスマス ― 聖夜の加護</p>
+                    <p class="text-[14px] font-bold tracking-[0.12em] text-[#F5D97E] mt-0.5">本日12/25に始める人生は ― 寿命限界 +25</p>
+                    <p class="text-[10px] text-[#E8D9A8]/85 tracking-widest mt-1">クリスマスキャンペーン：12月25日に始めた人生はずっと寿命限界 +25（素寒貧を除く）</p>
                 </div>
                 <p id="notice-more" class="hidden text-center mt-1.5"><button type="button" onclick="window.__noticeSwap(event)" class="text-[10px] text-gray-400 tracking-widest underline decoration-dotted underline-offset-4 hover:text-gray-200">もう1件のお知らせ：<span id="notice-more-label"></span></button></p>
                 </div>
@@ -3894,7 +3899,7 @@ logFail: (g, l) => '襲撃の刃に傷を負い、荷の一部を奪われた。
                 choices: [
                     { text: '家督を譲り、現役を退く', condition: () => true, hint: '即座に大往生クリア', effect: (s) => { 
                         s.flags.inherit50 = true; s.deathCause = 'oldage'; 
-                        const absoluteMaxAge = (s.flags && s.flags.isDailyChallenge) ? (s.flags.dailyShortLife ? 60 : 70) : (70 + Math.floor((window.greatDeathCount || 0) / 10) * 5 + ((s.flags && s.flags.dailyAgeBonus) || 0) + ((s.flags && s.flags.campaignAgeBonus) || 0) + ((s.flags && s.flags.blessingAgeBonus) || 0));
+                        const absoluteMaxAge = (s.flags && s.flags.isDailyChallenge) ? (s.flags.dailyShortLife ? 60 : 70) : (70 + Math.floor((window.greatDeathCount || 0) / 10) * 5 + ((s.flags && s.flags.dailyAgeBonus) || 0) + ((s.flags && s.flags.campaignAgeBonus) || 0) + ((s.flags && s.flags.blessingAgeBonus) || 0) + ((s.flags && s.flags.xmasAgeBonus) || 0));
                         s.age = absoluteMaxAge; 
                         return { hp: -999, log: 'すべてを後進に託し、戦乱の世から完全に身を引いた。縁側で茶をすする平和な余生が始まった……。' }; 
                     } },
@@ -4636,8 +4641,11 @@ choices: [
             const dailyAge = window.__kawaraDailyAge ? window.__kawaraDailyAge() : 0;
             const campaignAge = window.__campaignTitleAge ? window.__campaignTitleAge() : 0;
             const blessingAge = window.__blessingAge ? window.__blessingAge() : 0;
-            const absoluteMaxAge = 70 + bonusAge + raidPendingAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyAge + campaignAge + blessingAge;
-            const randomDeathStart = 60 + bonusAge + raidPendingAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyAge + campaignAge + blessingAge;
+            const xmasAge = window.__xmasTitleAge ? window.__xmasTitleAge() : 0;
+            const absoluteMaxAge = 70 + bonusAge + raidPendingAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyAge + campaignAge + blessingAge + xmasAge;
+            const randomDeathStart = 60 + bonusAge + raidPendingAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyAge + campaignAge + blessingAge + xmasAge;
+            const xmasBanner = document.getElementById('xmas-banner');
+            if (xmasBanner) xmasBanner.classList.toggle('hidden', !(window.__xmasDayJST && window.__xmasDayJST()));
 
             const maxAgeElem = document.getElementById('ui-max-age-limit');
             if (maxAgeElem) maxAgeElem.innerText = absoluteMaxAge;
@@ -6427,6 +6435,7 @@ setTimeout(() => __startDraw(null), 5000);
             try { const rb = parseInt(localStorage.getItem('sengoku_raid_lifebonus') || '0', 10) || 0; if (rb > 0) { state.flags.raidLifeBonus = rb; localStorage.removeItem('sengoku_raid_lifebonus'); recordChronology('番人の加護を受け、寿命の糸が十歳延びた'); } } catch (e) {}
             try { if (window.__kawaraClaimedToday && window.__kawaraClaimedToday() && state.classInfo.id !== 'sukanpin') { state.flags.dailyAgeBonus = 5; recordChronology('今日の瓦版の加護を受け、寿命の糸が五歳延びた'); } } catch (e) {}
             try { const cb = window.__campaignAgeBonus ? window.__campaignAgeBonus(state.classInfo.id) : 0; if (cb > 0) { state.flags.campaignAgeBonus = cb; recordChronology('新米輪廻者への加護を受け、寿命の糸が三十歳延びた'); } } catch (e) {}
+                    try { const xb = window.__xmasAgeBonus ? window.__xmasAgeBonus(state.classInfo.id) : 0; if (xb > 0) { state.flags.xmasAgeBonus = xb; recordChronology('聖夜の加護を受け、寿命の糸が二十五歳延びた'); } } catch (e) {}
             // v65 A-2: 新米の加護。最初の3つの人生（開始時点の総輪廻0・1・2）だけ、開始時に立てて固定する。出生時素寒貧は対象外。瓦版チャレンジは開始経路が別なので自然に対象外
             try { const rc0 = parseInt(window.currentReincarnationCount || 0, 10) || 0; if (rc0 < 3 && state.classInfo.id !== 'sukanpin') state.flags.rookieBlessing = true; } catch (e) {}
 
@@ -7065,8 +7074,9 @@ setTimeout(() => __startDraw(null), 5000);
             const dailyBonusAge = __isDailyLife ? 0 : ((state.flags && state.flags.dailyAgeBonus) || 0);
             const campaignBonusAge = __isDailyLife ? 0 : ((state.flags && state.flags.campaignAgeBonus) || 0);
             const blessingBonusAge = __isDailyLife ? 0 : ((state.flags && state.flags.blessingAgeBonus) || 0);
-            const absoluteMaxAge = __isDailyLife ? (state.flags.dailyShortLife ? 60 : 70) : (70 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge);
-            const randomDeathStart = __isDailyLife ? (state.flags.dailyShortLife ? 50 : 60) : (60 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge);
+            const xmasBonusAge = __isDailyLife ? 0 : ((state.flags && state.flags.xmasAgeBonus) || 0);
+            const absoluteMaxAge = __isDailyLife ? (state.flags.dailyShortLife ? 60 : 70) : (70 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge + xmasBonusAge);
+            const randomDeathStart = __isDailyLife ? (state.flags.dailyShortLife ? 50 : 60) : (60 + bonusAge + raidBonusAge + (window.__raidPermAge ? window.__raidPermAge() : 0) + dailyBonusAge + campaignBonusAge + blessingBonusAge + xmasBonusAge);
 
             let __agingLethal = false; // v65 J-7: この呼び出しで老衰ダメージが致死量に達したか（地蔵・奇跡の除外判定に使う）
             if (state.age >= absoluteMaxAge && state.deathCause !== 'oldage') { 
@@ -9017,6 +9027,10 @@ if (target) target.classList.remove('hidden');
 window.__campaignEligible = function() { const c = parseInt(window.currentReincarnationCount || 0, 10) || 0; return c < 30; };
 window.__campaignActive = function() { return window.__campaignEligible(); };
 window.__campaignAgeBonus = function(classId) { return (window.__campaignEligible() && classId !== 'sukanpin') ? 30 : 0; };
+// v67.1: クリスマスキャンペーン（2026-12-25 JST の1日だけ）。その日に始める人生は寿命限界+25（素寒貧を除く／瓦版チャレンジは完全隔離のため対象外）
+window.__xmasDayJST = function() { try { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' })); return d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 25; } catch (e) { return false; } };
+window.__xmasAgeBonus = function(classId) { return (window.__xmasDayJST() && classId !== 'sukanpin') ? 25 : 0; };
+window.__xmasTitleAge = function() { return window.__xmasDayJST() ? 25 : 0; };
 window.__campaignTitleAge = function() { return window.__campaignEligible() ? 30 : 0; };
 window.__campaignRefresh = function() {
     const b = document.getElementById('campaign-banner');
