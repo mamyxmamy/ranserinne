@@ -189,6 +189,7 @@
         :root{--emaki:url("./assets/emaki.webp");}
         #kawara-btn.kawara-slim{padding-top:0.3rem;padding-bottom:0.3rem;}
         #kawara-btn.kawara-slim #kawara-btn-note{display:inline;margin-top:0;margin-left:0.6em;}
+        #others-screen #kawara-btn #kawara-btn-note{display:block;margin-top:0.3em;margin-left:0;}
         #start-screen.title-bg{background:linear-gradient(180deg,rgba(8,6,5,0.50) 0%,rgba(8,6,5,0.34) 30%,rgba(8,6,5,0.55) 55%,rgba(8,6,5,0.90) 82%,rgba(8,6,5,0.96) 100%),var(--emaki) center 22%/cover no-repeat #0B0908;}
         #splash-bg {
             position: absolute; inset: 0; z-index: 0;
@@ -259,7 +260,7 @@
         /* タイトル: 1枚絵は JS が --title-art に差し替える（未設定／失敗時は従来の emaki） */
         #start-screen.title-bg{background:linear-gradient(180deg,rgba(8,6,5,0.50) 0%,rgba(8,6,5,0.34) 30%,rgba(8,6,5,0.55) 55%,rgba(8,6,5,0.90) 82%,rgba(8,6,5,0.96) 100%),var(--title-art, var(--emaki)) center 22%/cover no-repeat #0B0908;}
         /* タイトル: 配置換えなし。余白・区切り線・文字階層だけで整理する */
-        #start-screen > div:first-child{padding-bottom:16px;border-bottom:1px solid rgba(197,160,89,0.38);box-shadow:0 1px 0 rgba(0,0,0,0.45);}
+        #start-screen > div:first-child{padding-bottom:16px;}
         #start-screen > div:first-child h1{letter-spacing:0.22em;text-indent:0.22em;}
         #start-screen > div:first-child .text-gold{letter-spacing:0.55em;text-indent:0.55em;margin-top:10px;}
         #start-screen > div:first-child span{letter-spacing:0.35em;color:#b9aec6;}
@@ -532,7 +533,7 @@ body.pc-on #ranking-screen { font-size: 15px; }
             <div class="w-full text-center flex-shrink-0 mt-9 relative">
                 <h1 class="text-[2.55rem] leading-none font-black text-[#E9DCC0] tracking-[0.1em]" style="text-shadow: 0 2px 16px rgba(0,0,0,0.85), 0 0 42px rgba(120,30,20,0.35);">戦国人生絵巻</h1>
                 <div class="text-gold text-[15px] font-bold tracking-[0.42em] mt-2" style="text-shadow: 0 1px 10px rgba(0,0,0,0.9);">- 乱世の輪廻 -</div>
-                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 67.1</span></div>
+                <div class="mt-1.5"><span class="text-[10px] text-gray-400 tracking-[0.3em]">ver 67.2</span></div>
             </div>
 
             <div class="hidden">
@@ -601,11 +602,6 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <button id="start-btn" type="button" onclick="window.__openPrep()" class="action-button-main w-full bg-[#6B1717] hover:bg-[#8B0000] text-white border border-[#A32020] py-3.5 text-xl font-bold active:scale-95 transition-all shadow-[0_0_20px_rgba(139,0,0,0.5)] tracking-[0.25em] rounded-sm">
                     乱世に堕ちる
                 </button>
-                <button id="kawara-btn" type="button" onclick="window.openKawara(event)" class="w-full border border-[#6B5A2E] bg-[#171208]/85 rounded-sm px-3 py-2 text-center shadow-md cursor-pointer">
-                    <span class="text-[12px] font-bold tracking-[0.25em] text-[#E8D9A8]">📰 今日の瓦版</span>
-                    <span id="kawara-btn-note" class="block text-[10px] text-gray-400 tracking-widest mt-0.5">本日の瓦版はまだ届いていない</span>
-                </button>
-
                 <div class="grid grid-cols-3 gap-2 w-full">
                     <button type="button" onclick="window.openHeirloomStorage(event, 'equip')" class="action-button-main bg-black/55 text-[#E8C268] border-yellow-800/60 hover:text-white border py-2.5 text-[11px] font-bold tracking-widest rounded-sm transition-all shadow-md">
                         家宝蔵
@@ -619,17 +615,8 @@ body.pc-on #ranking-screen { font-size: 15px; }
                     <button type="button" onclick="window.openShop(event)" class="action-button-main bg-black/55 text-purple-300 border-purple-900/60 hover:text-white border py-2.5 text-[11px] font-bold tracking-widest rounded-sm transition-all shadow-md">
                         冥府の商人
                     </button>
-                    <button type="button" onclick="window.openHelp(event)" class="action-button-main bg-black/55 text-green-300 border-green-900/60 hover:text-white border py-2.5 text-[11px] font-bold tracking-widest rounded-sm transition-all shadow-md">
-                        遊戯指南
-                    </button>
-                    <button type="button" onclick="window.openSupport(event)" class="action-button-main bg-black/55 text-gray-300 border-[#3A322A] hover:text-white border py-2.5 text-[11px] font-bold tracking-widest rounded-sm transition-all shadow-md">
-                        作者録・支援
-                    </button>
-                    <button type="button" onclick="window.openSave(event)" class="action-button-main bg-black/55 text-gray-300 border-[#3A322A] hover:text-white border py-2.5 text-[11px] font-bold tracking-widest rounded-sm transition-all shadow-md">
-                        記録の引き継ぎ
-                    </button>
-                    <button type="button" onclick="window.openHistory(event)" class="action-button-main bg-black/55 text-gray-300 border-[#3A322A] hover:text-white border py-2.5 text-[11px] font-bold tracking-widest rounded-sm transition-all shadow-md">
-                        輪廻の回想
+                    <button type="button" onclick="window.openOthers(event)" class="action-button-main col-span-2 bg-black/55 text-gray-200 border-[#3A322A] hover:text-white border py-2.5 text-[11px] font-bold tracking-widest rounded-sm transition-all shadow-md">
+                        その他
                     </button>
                 </div>
                 <p class="w-full text-center text-gray-500 text-[9px] tracking-widest pb-1">道具・名乗りの支度は「乱世に堕ちる」から ／ ♪ BGMつき・音量注意</p>
@@ -944,6 +931,18 @@ body.pc-on #ranking-screen { font-size: 15px; }
                 <button type="button" onclick="window.closeItemStorage(event)" class="action-button-main text-gray-400 hover:text-white text-3xl px-2 leading-none">&times;</button>
             </div>
             <div id="item-list" class="flex-grow overflow-y-auto p-4 space-y-3 pb-8"></div>
+        </div>
+
+        <div id="others-screen" class="hidden absolute inset-0 z-50 bg-black/70 flex items-center justify-center pointer-events-auto" onclick="if(event.target===this)window.closeOthers(event)">
+            <div class="w-[82%] max-w-[320px] bg-[#12101E] border border-[#8A6D2F]/70 rounded-sm p-4 shadow-2xl">
+                <p class="text-center text-[#F5D97E] font-bold tracking-[0.3em] text-sm mb-3">― その他 ―</p>
+                <button id="kawara-btn" type="button" onclick="window.closeOthers(event); window.openKawara(event)" class="action-button-main block w-full bg-[#1A1826] border border-[#6B5A2E] text-[#E8D9A8] py-2.5 mb-2 text-[12px] font-bold tracking-[0.2em] rounded-sm">📰 今日の瓦版<span id="kawara-btn-note" class="block text-[10px] text-gray-400 tracking-widest mt-0.5 font-normal">本日の瓦版はまだ届いていない</span></button>
+                <button type="button" onclick="window.closeOthers(event); window.openHelp(event)" class="action-button-main block w-full bg-[#1A1826] border border-[#3A322A] text-[#E8D9A8] py-2.5 mb-2 text-[12px] font-bold tracking-[0.2em] rounded-sm">遊戯指南</button>
+                <button type="button" onclick="window.closeOthers(event); window.openSupport(event)" class="action-button-main block w-full bg-[#1A1826] border border-[#3A322A] text-[#E8D9A8] py-2.5 mb-2 text-[12px] font-bold tracking-[0.2em] rounded-sm">作者録・支援</button>
+                <button type="button" onclick="window.closeOthers(event); window.openSave(event)" class="action-button-main block w-full bg-[#1A1826] border border-[#3A322A] text-[#E8D9A8] py-2.5 mb-2 text-[12px] font-bold tracking-[0.2em] rounded-sm">記録の引き継ぎ</button>
+                <button type="button" onclick="window.closeOthers(event); window.openHistory(event)" class="action-button-main block w-full bg-[#1A1826] border border-[#3A322A] text-[#E8D9A8] py-2.5 mb-2 text-[12px] font-bold tracking-[0.2em] rounded-sm">輪廻の回想</button>
+                <button type="button" onclick="window.closeOthers(event)" class="block w-full bg-transparent border-none text-gray-400 py-1.5 text-[11px] tracking-[0.25em]">閉じる</button>
+            </div>
         </div>
 
         <div id="help-screen" class="hidden absolute inset-0 z-50 bg-[#0C0A09] flex flex-col pointer-events-auto">
@@ -5389,6 +5388,8 @@ window.switchEncycTab = function(tabName) {
         };
 
         window.openHelp = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('help-screen').classList.remove('hidden'); };
+        window.openOthers = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('others-screen').classList.remove('hidden'); };
+        window.closeOthers = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('others-screen').classList.add('hidden'); };
         window.closeHelp = function(e) { if(e){ e.preventDefault(); e.stopPropagation(); } document.getElementById('help-screen').classList.add('hidden'); };
 
         window.openRanking = function(e) {
@@ -8976,7 +8977,7 @@ if (target) target.classList.remove('hidden');
     window.__applyLayoutMode();
 
     // ---- キーボード操作（数字キー=選択肢／Enter・Space=進める） ----
-    var OVERLAYS = ['start-screen','splash-screen','ranking-screen','encyclopedia-screen','heirloom-screen','item-screen','shop-screen','help-screen','history-screen','premium-screen','roulette-screen','support-screen','rank-detail-screen','gameover-screen','name-entry-screen','intro-screen','raid-screen','raid-thanks-screen','raid-rank-screen'];
+    var OVERLAYS = ['start-screen','splash-screen','ranking-screen','encyclopedia-screen','heirloom-screen','item-screen','shop-screen','help-screen','history-screen','premium-screen','roulette-screen','support-screen','rank-detail-screen','gameover-screen','name-entry-screen','intro-screen','raid-screen','raid-thanks-screen','raid-rank-screen','others-screen'];
     function isVisible(el) { return !!el && !el.classList.contains('hidden'); }
     // 実際に画面を覆っているか（透明度で出し入れされる要素を「表示中」と誤認しない）
     function isCovering(el) {
@@ -9486,7 +9487,7 @@ else buildUI();
 // v66.2: 全画面オーバーレイ表示中は浮動ピル（オート／音声／表示／速さ）を隠す中央ガード。
 // ヘッダー型オーバーレイのタイトル・×ボタンにピルが重なる問題への一括対策（v66.1の個別対策を置換）。
 (function () {
-    var OVERLAY_IDS = ['heirloom-screen', 'heirloom-detail', 'encyclopedia-screen', 'shop-screen', 'item-screen', 'help-screen', 'ranking-screen', 'history-screen', 'support-screen', 'rank-detail-screen', 'gameover-screen', 'premium-screen'];
+    var OVERLAY_IDS = ['heirloom-screen', 'heirloom-detail', 'encyclopedia-screen', 'shop-screen', 'item-screen', 'help-screen', 'ranking-screen', 'history-screen', 'support-screen', 'rank-detail-screen', 'gameover-screen', 'premium-screen', 'others-screen'];
     var PILL_IDS = ['sa-auto-btn', 'sa-speed-btn', 'bgm-toggle-btn', 'layout-toggle-btn'];
     function isCovering(el) {
         if (!el || el.classList.contains('hidden')) return false;
